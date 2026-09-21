@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    :root {
+        --bg:#05050A;
+        --panel:#0E0E18;
+        --panel2:#13131F;
+        --border:rgba(255,255,255,0.08);
+        --neon:#00F5C4;
+        --blue:#00C4FF;
+        --gold:#FFD166;
+        --red:#FF6B6B;
+        --text:#EEEEF5;
+        --muted:#8B8BA8;
+    }
+
+    .checkout-page {
+        min-height: calc(100vh - 76px);
+        background:
+            linear-gradient(rgba(0,245,196,.025) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,245,196,.025) 1px, transparent 1px),
+            var(--bg);
+        background-size:40px 40px;
+        padding:32px;
+        color:var(--text);
+    }
+
+    .checkout-top {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-bottom:28px;
+    }
+
+    .checkout-title {
+        font-size:32px;
+        font-weight:900;
+    }
+
+    .back-link {
+        color:var(--neon);
+        text-decoration:none;
+        background:rgba(0,245,196,.12);
+        border:1px solid rgba(0,245,196,.25);
+        padding:12px 18px;
+        border-radius:14px;
+        font-weight:800;
+    }
+
+    .checkout-grid {
+        display:grid;
+        grid-template-columns:1fr 380px;
+        gap:24px;
+        align-items:start;
+    }
+
+    .panel {
+        background:var(--panel);
+        border:1px solid var(--border);
+        border-radius:22px;
+        overflow:hidden;
+        box-shadow:0 18px 50px rgba(0,0,0,.35);
+    }
+
+    .panel-head {
+        padding:20px 24px;
+        border-bottom:1px solid var(--border);
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+    }
+
+    .panel-head h2 {
+        font-size:20px;
+    }
+
+    .item-list {
+        padding:10px 24px;
+    }
+
+    .checkout-item {
+        display:grid;
+        grid-template-columns:70px 1fr auto;
+        gap:16px;
+        align-items:center;
+        padding:18px 0;
+        border-bottom:1px solid var(--border);
+    }
+
+    .checkout-item:last-child {
+        border-bottom:none;
+    }
+
+    .item-img {
+        width:70px;
+        height:70px;
+        border-radius:16px;
+        object-fit:cover;
+        background:rgba(0,196,255,.08);
+    }
+
+    .item-placeholder {
+        width:70px;
+        height:70px;
+        border-radius:16px;
+        background:rgba(0,196,255,.08);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:28px;
+    }
+
+    .item-name {
+        font-size:16px;
+        font-weight:900;
+        margin-bottom:6px;
+    }
+
+    .item-meta {
+        color:var(--muted);
+        font-size:13px;
+    }
+
+    .item-price {
+        color:var(--neon);
+        font-size:20px;
+        font-weight:900;
+        text-align:right;
+    }
+
+    .summary {
+        padding:24px;
+    }
+
+    .summary-line {
+        display:flex;
+        justify-content:space-between;
+        margin-bottom:14px;
+        color:var(--muted);
+    }
+
+    .summary-line strong {
+        color:var(--text);
+    }
+
+    .summary-total {
+        display:flex;
+        justify-content:space-between;
+        border-top:1px solid var(--border);
+        padding-top:18px;
+        margin-top:18px;
+        font-size:26px;
+        font-weight:900;
+    }
+
+    .summary-total span {
+        color:var(--neon);
+    }
+
+    .confirm-btn {
+        width:100%;
+        margin-top:24px;
+        padding:17px;
+        border:none;
+        border-radius:16px;
+        background:linear-gradient(135deg,var(--neon),var(--blue));
+        color:#05050A;
+        font-weight:900;
+        font-size:16px;
+        cursor:pointer;
+    }
+
+    .empty {
+        padding:60px 24px;
+        text-align:center;
+        color:var(--muted);
+    }
+
+    .error-box {
+        background:rgba(255,107,107,.12);
+        border:1px solid rgba(255,107,107,.35);
+        color:#ffb4b4;
+        padding:14px;
+        border-radius:14px;
+        margin-bottom:20px;
+    }
+
+    @media(max-width:900px) {
+        .checkout-grid {
+            grid-template-columns:1fr;
+        }
+    }
+</style>
+
+<div class="checkout-page">
+
+    <div class="checkout-top">
+        <h1 class="checkout-title">Confirmar pedido 🧾</h1>
+        <a href="{% url 'catalogo' %}" class="back-link">← Volver al catálogo</a>
+    </div>
+
+    {% if error %}
+        <div class="error-box">{{ error }}</div>
+    {% endif %}
+
+    <div class="checkout-grid">
+
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Productos seleccionados</h2>
+                <span id="itemCount">0 productos</span>
+            </div>
+
+            <div class="item-list" id="checkoutItems">
+                <div class="empty">No hay productos en el carrito.</div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Resumen</h2>
+            </div>
+
+            <div class="summary">
+                <div class="summary-line">
+                    <span>Subtotal</span>
+                    <strong id="subtotal">$0.00</strong>
+                </div>
+
+                <div class="summary-line">
+                    <span>Envío</span>
+                    <strong style="color:var(--neon);">Gratis</strong>
+                </div>
+
+                <div class="summary-total">
+                    <strong>Total</strong>
+                    <span id="checkoutTotal">$0.00</span>
+                </div>
+
+                <form method="POST" action="{% url 'checkout' %}" onsubmit="prepararPedido()">
+                    {% csrf_token %}
+                    <input type="hidden" name="cart_data" id="cartData">
+
+                    <button type="submit" class="confirm-btn">
+                        Confirmar compra →
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+    const cart = JSON.parse(sessionStorage.getItem('campusgo_cart')) || [];
+
+    const checkoutItems = document.getElementById('checkoutItems');
+    const checkoutTotal = document.getElementById('checkoutTotal');
+    const subtotalText = document.getElementById('subtotal');
+    const itemCount = document.getElementById('itemCount');
+
+    let total = 0;
+    let cantidadTotal = 0;
+
+    if (cart.length === 0) {
+        checkoutItems.innerHTML = '<div class="empty">No hay productos en el carrito.</div>';
+    } else {
+        checkoutItems.innerHTML = cart.map(item => {
+            const subtotal = item.precio * item.cantidad;
+            total += subtotal;
+            cantidadTotal += item.cantidad;
+
+            return `
+                <div class="checkout-item">
+                    ${
+                        item.imagen
+                        ? `<img src="${item.imagen}" class="item-img">`
+                        : `<div class="item-placeholder">📦</div>`
+                    }
+
+                    <div>
+                        <div class="item-name">${item.nombre}</div>
+                        <div class="item-meta">
+                            Cantidad: ${item.cantidad} · Precio unitario: $${item.precio.toFixed(2)}
+                        </div>
+                    </div>
+
+                    <div class="item-price">
+                        $${subtotal.toFixed(2)}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    itemCount.innerText = cantidadTotal + ' productos';
+    subtotalText.innerText = '$' + total.toFixed(2);
+    checkoutTotal.innerText = '$' + total.toFixed(2);
+
+    function prepararPedido() {
+        document.getElementById('cartData').value = JSON.stringify(cart);
+        sessionStorage.removeItem('campusgo_cart');
+    }
+</script>
+
+{% endblock %}

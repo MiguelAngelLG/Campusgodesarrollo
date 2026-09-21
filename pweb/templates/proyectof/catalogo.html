@@ -1,0 +1,779 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    :root {
+        --bg:#05050A;
+        --panel:#0E0E18;
+        --panel2:#13131F;
+        --sidebar:#090B13;
+        --border:rgba(255,255,255,0.08);
+        --neon:#00F5C4;
+        --blue:#00C4FF;
+        --gold:#FFD166;
+        --red:#FF6B6B;
+        --text:#EEEEF5;
+        --muted:#8B8BA8;
+    }
+
+    .app-shell {
+        min-height: calc(100vh - 76px);
+        background:
+            linear-gradient(rgba(0,245,196,.025) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,245,196,.025) 1px, transparent 1px),
+            var(--bg);
+        background-size:40px 40px;
+        color:var(--text);
+        display:grid;
+        grid-template-columns:230px 1fr;
+    }
+
+    .sidebar {
+        background:linear-gradient(180deg, #090B13, #070912);
+        border-right:1px solid var(--border);
+        padding:24px 18px;
+        display:flex;
+        flex-direction:column;
+        justify-content:space-between;
+        min-height:calc(100vh - 76px);
+    }
+
+    .side-brand {
+        display:flex;
+        align-items:center;
+        gap:10px;
+        margin-bottom:32px;
+        font-weight:900;
+        font-size:20px;
+    }
+
+    .side-logo {
+        width:38px;
+        height:38px;
+        border-radius:12px;
+        background:linear-gradient(135deg, var(--neon), var(--blue));
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        color:#04110e;
+        box-shadow:0 0 20px rgba(0,245,196,.35);
+    }
+
+    .side-brand span {
+        color:var(--neon);
+    }
+
+    .side-section-title {
+        color:var(--muted);
+        font-size:11px;
+        text-transform:uppercase;
+        letter-spacing:.14em;
+        margin:20px 0 10px;
+    }
+
+    .side-link {
+        display:flex;
+        align-items:center;
+        gap:10px;
+        padding:12px 14px;
+        border-radius:14px;
+        color:var(--muted);
+        text-decoration:none;
+        font-weight:700;
+        margin-bottom:8px;
+        transition:.2s;
+    }
+
+    .side-link:hover,
+    .side-link.active {
+        background:rgba(0,245,196,.12);
+        color:var(--neon);
+    }
+
+    .side-user {
+        background:var(--panel);
+        border:1px solid var(--border);
+        border-radius:18px;
+        padding:16px;
+    }
+
+    .side-user strong {
+        display:block;
+        color:white;
+        margin-bottom:4px;
+    }
+
+    .side-user span {
+        color:var(--muted);
+        font-size:13px;
+    }
+
+    .catalogo-wrap {
+        padding:28px;
+        overflow:hidden;
+    }
+
+    .catalogo-top {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        margin-bottom:26px;
+    }
+
+    .page-title {
+        font-size:30px;
+        font-weight:800;
+    }
+
+    .search-cart {
+        display:flex;
+        gap:12px;
+        align-items:center;
+    }
+
+    .search-cart input {
+        width:260px;
+        height:44px;
+        background:var(--panel);
+        border:1px solid var(--border);
+        border-radius:12px;
+        color:white;
+        padding:0 16px;
+    }
+
+    .cart-btn {
+        height:44px;
+        padding:0 18px;
+        border:none;
+        border-radius:12px;
+        background:rgba(0,245,196,.12);
+        color:var(--neon);
+        cursor:pointer;
+        font-weight:700;
+        position:relative;
+    }
+
+    .stats-row {
+        display:grid;
+        grid-template-columns:repeat(4,1fr);
+        gap:14px;
+        margin-bottom:22px;
+    }
+
+    .stat-card {
+        background:var(--panel);
+        border:1px solid var(--border);
+        border-radius:18px;
+        padding:20px;
+    }
+
+    .stat-label {
+        font-size:12px;
+        color:var(--muted);
+        text-transform:uppercase;
+    }
+
+    .stat-value {
+        font-size:28px;
+        color:var(--neon);
+        font-weight:800;
+        margin-top:8px;
+    }
+
+    .stat-sub {
+        font-size:12px;
+        color:var(--muted);
+    }
+
+    .filters {
+        display:flex;
+        gap:10px;
+        margin-bottom:22px;
+        flex-wrap:wrap;
+    }
+
+    .filter-btn {
+        background:var(--panel);
+        border:1px solid var(--border);
+        color:var(--muted);
+        padding:10px 16px;
+        border-radius:999px;
+        cursor:pointer;
+    }
+
+    .filter-btn.active {
+        background:var(--neon);
+        color:#05050A;
+        font-weight:800;
+    }
+
+    .section-title {
+        color:var(--muted);
+        text-transform:uppercase;
+        letter-spacing:.12em;
+        font-size:13px;
+        margin-bottom:16px;
+        font-weight:800;
+    }
+
+    .products-grid {
+        display:grid;
+        grid-template-columns:repeat(auto-fill,minmax(185px,1fr));
+        gap:16px;
+    }
+
+    .prod-card {
+        background:var(--panel);
+        border:1px solid var(--border);
+        border-radius:20px;
+        overflow:hidden;
+        transition:.2s;
+    }
+
+    .prod-card:hover {
+        transform:translateY(-5px);
+        border-color:rgba(0,245,196,.35);
+        box-shadow:0 18px 40px rgba(0,0,0,.45);
+    }
+
+    .prod-img {
+        height:165px;
+        background:rgba(0,196,255,.07);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:48px;
+        position:relative;
+        overflow:hidden;
+    }
+
+    .prod-img img {
+        width:100%;
+        height:100%;
+        object-fit:cover;
+        position:absolute;
+        inset:0;
+    }
+
+    .prod-body {
+        padding:14px;
+    }
+
+    .prod-cat {
+        font-size:10px;
+        color:var(--muted);
+        text-transform:uppercase;
+        letter-spacing:.12em;
+        margin-bottom:6px;
+    }
+
+    .prod-name {
+        font-size:15px;
+        font-weight:700;
+        white-space:nowrap;
+        overflow:hidden;
+        text-overflow:ellipsis;
+    }
+
+    .prod-seller {
+        font-size:12px;
+        color:var(--muted);
+        margin:6px 0 14px;
+    }
+
+    .prod-footer {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+    }
+
+    .prod-price {
+        color:var(--neon);
+        font-size:18px;
+        font-weight:900;
+    }
+
+    .add-btn {
+        width:34px;
+        height:34px;
+        border-radius:10px;
+        border:1px solid rgba(0,245,196,.25);
+        background:rgba(0,245,196,.12);
+        color:var(--neon);
+        cursor:pointer;
+        font-size:20px;
+        font-weight:900;
+    }
+
+    .cart-panel {
+        position:fixed;
+        top:0;
+        right:-440px;
+        width:420px;
+        height:100vh;
+        background:var(--panel2);
+        border-left:1px solid var(--border);
+        z-index:999;
+        transition:.25s;
+        display:flex;
+        flex-direction:column;
+        box-shadow:-20px 0 60px rgba(0,0,0,.55);
+    }
+
+    .cart-panel.open {
+        right:0;
+    }
+
+    .cart-head {
+        padding:24px;
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+        border-bottom:1px solid var(--border);
+    }
+
+    .cart-close {
+        background:none;
+        border:none;
+        color:var(--muted);
+        font-size:22px;
+        cursor:pointer;
+    }
+
+    .cart-items {
+        flex:1;
+        padding:20px;
+        overflow:auto;
+    }
+
+    .cart-empty {
+        color:var(--muted);
+        text-align:center;
+        margin-top:40px;
+    }
+
+    .cart-item {
+        display:grid;
+        grid-template-columns:60px 1fr 34px;
+        gap:14px;
+        align-items:center;
+        border-bottom:1px solid var(--border);
+        padding:14px 0;
+    }
+
+    .cart-thumb {
+        width:60px;
+        height:60px;
+        border-radius:14px;
+        background:rgba(0,196,255,.08);
+        object-fit:cover;
+    }
+
+    .cart-info strong {
+        display:block;
+        font-size:14px;
+        margin-bottom:6px;
+    }
+
+    .cart-info span {
+        color:var(--neon);
+        font-weight:800;
+    }
+
+    .qty-row {
+        display:flex;
+        align-items:center;
+        gap:10px;
+        margin-top:8px;
+    }
+
+    .qty-row button {
+        width:28px;
+        height:28px;
+        border:none;
+        border-radius:8px;
+        background:rgba(255,255,255,.08);
+        color:white;
+        cursor:pointer;
+    }
+
+    .remove-btn {
+        background:none;
+        border:none;
+        color:var(--muted);
+        cursor:pointer;
+        font-size:18px;
+    }
+
+    .cart-foot {
+        padding:24px;
+        border-top:1px solid var(--border);
+    }
+
+    .cart-line {
+        display:flex;
+        justify-content:space-between;
+        color:var(--muted);
+        margin-bottom:10px;
+    }
+
+    .cart-total {
+        display:flex;
+        justify-content:space-between;
+        font-size:26px;
+        font-weight:900;
+        margin-top:18px;
+    }
+
+    .cart-total span {
+        color:var(--neon);
+    }
+
+    .checkout-btn {
+        width:100%;
+        padding:17px;
+        border:none;
+        border-radius:16px;
+        background:var(--neon);
+        color:#05050A;
+        font-weight:900;
+        cursor:pointer;
+        margin-top:22px;
+        font-size:16px;
+    }
+
+    @media(max-width:1000px) {
+        .app-shell {
+            grid-template-columns:1fr;
+        }
+
+        .sidebar {
+            min-height:auto;
+        }
+
+        .stats-row {
+            grid-template-columns:repeat(2,1fr);
+        }
+    }
+</style>
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+
+        <div>
+            <div class="side-brand">
+                <div class="side-logo">🏫</div>
+                Campus <span>Go</span>
+            </div>
+
+            <div class="side-section-title">Menú</div>
+
+            <a href="/catalogo" class="side-link active">🛍️ Catálogo</a>
+            <a href="/favoritos/" class="side-link">❤️ Favoritos</a>
+            <a href="/mis-compras/" class="side-link">📦 Mis compras</a>
+
+            {% if usuario_rol == 'vendedor' or usuario_rol == 'admin' %}
+                <div class="side-section-title">Ventas</div>
+                <a href="/publicar-producto/" class="side-link">➕ Publicar producto</a>
+                <a href="/mis-ventas/" class="side-link">📊 Mis ventas</a>
+            {% endif %}
+
+            {% if usuario_rol == 'admin' %}
+                <div class="side-section-title">Admin</div>
+                <a href="/administrar-usuarios/" class="side-link">👥 Administrar usuarios</a>
+            {% endif %}
+        </div>
+
+        <div class="side-user">
+            <strong>{{ usuario_nombre }}</strong>
+            <span>{{ usuario_rol }}</span>
+        </div>
+
+    </aside>
+
+    <main class="catalogo-wrap">
+
+        <div class="catalogo-top">
+            <h1 class="page-title">Catálogo 🛍️</h1>
+
+            <div class="search-cart">
+                <input type="text" id="searchInput" placeholder="Buscar producto..." oninput="filtrarProductos()">
+                <button class="cart-btn" onclick="toggleCart()">
+                    🛒 <span id="cartCount">0</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">Productos</div>
+                <div class="stat-value">{{ productos|length }}</div>
+                <div class="stat-sub">disponibles</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Rol</div>
+                <div class="stat-value" style="color:var(--gold);">{{ usuario_rol }}</div>
+                <div class="stat-sub">{{ usuario_nombre }}</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">Categorías</div>
+                <div class="stat-value" style="color:var(--blue);">6</div>
+                <div class="stat-sub">disponibles</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">En tu carrito</div>
+                <div class="stat-value" style="color:var(--red);" id="cartTotalMini">$0</div>
+                <div class="stat-sub">total acumulado</div>
+            </div>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" onclick="filtrarCategoria('todos', this)">Todos</button>
+            <button class="filter-btn" onclick="filtrarCategoria('tecnologia', this)">💻 Tecnología</button>
+            <button class="filter-btn" onclick="filtrarCategoria('libros', this)">📚 Libros</button>
+            <button class="filter-btn" onclick="filtrarCategoria('comida', this)">🍕 Comida</button>
+            <button class="filter-btn" onclick="filtrarCategoria('ropa', this)">👕 Ropa</button>
+            <button class="filter-btn" onclick="filtrarCategoria('servicios', this)">🔧 Servicios</button>
+        </div>
+
+        <div class="section-title">✦ Productos disponibles</div>
+
+        <div class="products-grid" id="productsGrid">
+
+            {% for p in productos %}
+            <div class="prod-card"
+                 data-nombre="{{ p.nombre|lower }}"
+                 data-categoria="{{ p.categoria|lower }}">
+
+                <div class="prod-img">
+                    {% if p.imagen %}
+                        <img src="/{{ p.imagen }}" alt="{{ p.nombre }}">
+                    {% else %}
+                        📦
+                    {% endif %}
+                </div>
+
+                <div class="prod-body">
+                    <div class="prod-cat">{{ p.categoria }}</div>
+                    <div class="prod-name">{{ p.nombre }}</div>
+                    <div class="prod-seller">👤 @{{ p.vendedor_nombre }}</div>
+
+                    <div class="prod-footer">
+
+    <div class="prod-price">
+        ${{ p.precio }}
+    </div>
+
+    <div style="display:flex; gap:8px;">
+
+        <a
+            href="/agregar-favorito/{{ p.id }}/"
+            style="
+                width:34px;
+                height:34px;
+                border-radius:10px;
+                border:1px solid rgba(255,80,120,.25);
+                background:rgba(255,80,120,.12);
+                color:#ff5c8a;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                text-decoration:none;
+                font-size:16px;
+                font-weight:900;
+            ">
+            ♥
+        </a>
+
+        <button
+            class="add-btn"
+            onclick="agregarCarrito(
+                '{{ p.id }}',
+                '{{ p.nombre|escapejs }}',
+                '{{ p.precio }}'
+            )">
+            +
+        </button>
+
+    </div>
+
+</div>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+</div>
+
+<div class="cart-panel" id="cartPanel">
+    <div class="cart-head">
+        <h2>🛒 Mi Carrito</h2>
+        <button class="cart-close" onclick="toggleCart()">✕</button>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+        <p class="cart-empty">Tu carrito está vacío</p>
+    </div>
+
+    <div class="cart-foot">
+        <div class="cart-line">
+            <span>Subtotal</span>
+            <strong id="cartSubtotal">$0.00</strong>
+        </div>
+
+        <div class="cart-line">
+            <span>Envío</span>
+            <strong style="color:var(--neon);">Gratis 🎉</strong>
+        </div>
+
+        <div class="cart-total">
+            <strong>Total</strong>
+            <span id="cartTotal">$0.00</span>
+        </div>
+
+        <button class="checkout-btn" onclick="irCheckout()">
+            Confirmar pedido →
+        </button>
+    </div>
+</div>
+
+<script>
+    let carrito = [];
+    let categoriaActual = 'todos';
+
+    function toggleCart() {
+        document.getElementById('cartPanel').classList.toggle('open');
+    }
+
+    function agregarCarrito(id, nombre, precio, imagen) {
+        precio = parseFloat(precio);
+
+        let item = carrito.find(p => p.id === id);
+
+        if (item) {
+            item.cantidad += 1;
+        } else {
+            carrito.push({
+                id: id,
+                nombre: nombre,
+                precio: precio,
+                imagen: imagen,
+                cantidad: 1
+            });
+        }
+
+        actualizarCarrito();
+        document.getElementById('cartPanel').classList.add('open');
+    }
+
+    function actualizarCarrito() {
+        const contenedor = document.getElementById('cartItems');
+        const count = document.getElementById('cartCount');
+        const subtotal = document.getElementById('cartSubtotal');
+        const total = document.getElementById('cartTotal');
+        const mini = document.getElementById('cartTotalMini');
+
+        let cantidadTotal = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+        let totalPrecio = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);
+
+        count.innerText = cantidadTotal;
+        subtotal.innerText = '$' + totalPrecio.toFixed(2);
+        total.innerText = '$' + totalPrecio.toFixed(2);
+        mini.innerText = '$' + totalPrecio.toFixed(0);
+
+        if (carrito.length === 0) {
+            contenedor.innerHTML = '<p class="cart-empty">Tu carrito está vacío</p>';
+            return;
+        }
+
+        contenedor.innerHTML = carrito.map(item => `
+            <div class="cart-item">
+                ${
+                    item.imagen
+                    ? `<img class="cart-thumb" src="${item.imagen}" alt="${item.nombre}">`
+                    : `<div class="cart-thumb"></div>`
+                }
+
+                <div class="cart-info">
+                    <strong>${item.nombre}</strong>
+                    <span>$${item.precio.toFixed(2)}</span>
+
+                    <div class="qty-row">
+                        <button onclick="cambiarCantidad('${item.id}', -1)">−</button>
+                        <b>${item.cantidad}</b>
+                        <button onclick="cambiarCantidad('${item.id}', 1)">+</button>
+                    </div>
+                </div>
+
+                <button class="remove-btn" onclick="quitarCarrito('${item.id}')">🗑️</button>
+            </div>
+        `).join('');
+    }
+
+    function cambiarCantidad(id, cambio) {
+        let item = carrito.find(p => p.id === id);
+
+        if (!item) return;
+
+        item.cantidad += cambio;
+
+        if (item.cantidad <= 0) {
+            quitarCarrito(id);
+            return;
+        }
+
+        actualizarCarrito();
+    }
+
+    function quitarCarrito(id) {
+        carrito = carrito.filter(item => item.id !== id);
+        actualizarCarrito();
+    }
+
+    function irCheckout() {
+        if (carrito.length === 0) {
+            alert('Tu carrito está vacío.');
+            return;
+        }
+             sessionStorage.setItem('campusgo_cart', JSON.stringify(carrito));
+        window.location.href = '/checkout/';
+    }
+
+    function filtrarCategoria(categoria, boton) {
+        categoriaActual = categoria;
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        boton.classList.add('active');
+
+        filtrarProductos();
+    }
+
+    function filtrarProductos() {
+        const busqueda = document.getElementById('searchInput').value.toLowerCase();
+        const cards = document.querySelectorAll('.prod-card');
+
+        cards.forEach(card => {
+            const nombre = card.dataset.nombre;
+            const categoria = card.dataset.categoria;
+
+            const coincideBusqueda = nombre.includes(busqueda);
+            const coincideCategoria = categoriaActual === 'todos' || categoria === categoriaActual;
+
+            card.style.display = coincideBusqueda && coincideCategoria ? 'block' : 'none';
+        });
+    }
+</script>
+
+{% endblock %}

@@ -1,0 +1,341 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+    :root {
+        --bg:#05050A;
+        --panel:#0E0E18;
+        --border:rgba(255,255,255,0.08);
+        --neon:#00F5C4;
+        --blue:#00C4FF;
+        --red:#FF5C8A;
+        --text:#EEEEF5;
+        --muted:#8B8BA8;
+    }
+
+    .app-shell {
+        min-height: calc(100vh - 76px);
+        background:
+            linear-gradient(rgba(0,245,196,.025) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,245,196,.025) 1px, transparent 1px),
+            var(--bg);
+        background-size:40px 40px;
+        color:var(--text);
+        display:grid;
+        grid-template-columns:230px 1fr;
+    }
+
+    .sidebar {
+        background:linear-gradient(180deg, #090B13, #070912);
+        border-right:1px solid var(--border);
+        padding:24px 18px;
+        display:flex;
+        flex-direction:column;
+        justify-content:space-between;
+        min-height:calc(100vh - 76px);
+    }
+
+    .side-brand {
+        display:flex;
+        align-items:center;
+        gap:10px;
+        margin-bottom:32px;
+        font-weight:900;
+        font-size:20px;
+    }
+
+    .side-logo {
+        width:38px;
+        height:38px;
+        border-radius:12px;
+        background:linear-gradient(135deg, var(--neon), var(--blue));
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        color:#04110e;
+    }
+
+    .side-brand span {
+        color:var(--neon);
+    }
+
+    .side-section-title {
+        color:var(--muted);
+        font-size:11px;
+        text-transform:uppercase;
+        letter-spacing:.14em;
+        margin:20px 0 10px;
+    }
+
+    .side-link {
+        display:flex;
+        align-items:center;
+        gap:10px;
+        padding:12px 14px;
+        border-radius:14px;
+        color:var(--muted);
+        text-decoration:none;
+        font-weight:700;
+        margin-bottom:8px;
+    }
+
+    .side-link:hover,
+    .side-link.active {
+        background:rgba(0,245,196,.12);
+        color:var(--neon);
+    }
+
+    .side-user {
+        background:var(--panel);
+        border:1px solid var(--border);
+        border-radius:18px;
+        padding:16px;
+    }
+
+    .side-user strong {
+        display:block;
+        color:white;
+        margin-bottom:4px;
+    }
+
+    .side-user span {
+        color:var(--muted);
+        font-size:13px;
+    }
+
+    .content {
+        padding:28px;
+    }
+
+    .page-title {
+        font-size:30px;
+        font-weight:900;
+        margin-bottom:24px;
+    }
+
+    .section-title {
+        color:var(--muted);
+        text-transform:uppercase;
+        letter-spacing:.12em;
+        font-size:13px;
+        margin-bottom:16px;
+        font-weight:800;
+    }
+
+    .products-grid {
+        display:grid;
+        grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+        gap:16px;
+    }
+
+    .prod-card {
+        background:var(--panel);
+        border:1px solid var(--border);
+        border-radius:20px;
+        overflow:hidden;
+        transition:.2s;
+    }
+
+    .prod-card:hover {
+        transform:translateY(-5px);
+        border-color:rgba(255,92,138,.35);
+        box-shadow:0 18px 40px rgba(0,0,0,.45);
+    }
+
+    .prod-img {
+        height:165px;
+        background:rgba(0,196,255,.07);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        font-size:48px;
+        position:relative;
+        overflow:hidden;
+    }
+
+    .prod-img img {
+        width:100%;
+        height:100%;
+        object-fit:cover;
+        position:absolute;
+        inset:0;
+    }
+
+    .prod-body {
+        padding:14px;
+    }
+
+    .prod-cat {
+        font-size:10px;
+        color:var(--muted);
+        text-transform:uppercase;
+        letter-spacing:.12em;
+        margin-bottom:6px;
+    }
+
+    .prod-name {
+        font-size:15px;
+        font-weight:800;
+        margin-bottom:6px;
+    }
+
+    .prod-desc {
+        color:var(--muted);
+        font-size:12px;
+        line-height:1.4;
+        height:34px;
+        overflow:hidden;
+        margin-bottom:12px;
+    }
+
+    .prod-seller {
+        font-size:12px;
+        color:var(--muted);
+        margin-bottom:14px;
+    }
+
+    .prod-footer {
+        display:flex;
+        justify-content:space-between;
+        align-items:center;
+    }
+
+    .prod-price {
+        color:var(--neon);
+        font-size:18px;
+        font-weight:900;
+    }
+
+    .remove-fav {
+        width:36px;
+        height:36px;
+        border-radius:10px;
+        background:rgba(255,92,138,.12);
+        border:1px solid rgba(255,92,138,.25);
+        color:var(--red);
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        text-decoration:none;
+        font-weight:900;
+    }
+
+    .empty-state {
+        background:var(--panel);
+        border:1px solid var(--border);
+        border-radius:22px;
+        padding:50px;
+        text-align:center;
+        color:var(--muted);
+    }
+
+    .empty-state a {
+        display:inline-block;
+        margin-top:18px;
+        color:#05050A;
+        background:var(--neon);
+        padding:12px 18px;
+        border-radius:14px;
+        font-weight:900;
+        text-decoration:none;
+    }
+</style>
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+
+        <div>
+            <div class="side-brand">
+                <div class="side-logo">🏫</div>
+                Campus <span>Go</span>
+            </div>
+
+            <div class="side-section-title">Menú</div>
+
+            <a href="/catalogo" class="side-link">🛍️ Catálogo</a>
+            <a href="/favoritos" class="side-link active">❤️ Favoritos</a>
+            <a href="/mis-compras" class="side-link">📦 Mis compras</a>
+
+            {% if usuario_rol == 'vendedor' or usuario_rol == 'admin' %}
+                <div class="side-section-title">Ventas</div>
+                <a href="/publicar-producto/" class="side-link">➕ Publicar producto</a>
+                <a href="/mis-ventas/" class="side-link">📊 Mis ventas</a>
+            {% endif %}
+
+            {% if usuario_rol == 'admin' %}
+                <div class="side-section-title">Admin</div>
+                <a href="/administrar-usuarios/" class="side-link">👥 Administrar usuarios</a>
+            {% endif %}
+        </div>
+
+        <div class="side-user">
+            <strong>{{ usuario_nombre }}</strong>
+            <span>{{ usuario_rol }}</span>
+        </div>
+
+    </aside>
+
+    <main class="content">
+
+        <h1 class="page-title">Favoritos ❤️</h1>
+
+        <div class="section-title">✦ Productos guardados</div>
+
+        {% if favoritos %}
+
+            <div class="products-grid">
+
+                {% for p in favoritos %}
+                    <div class="prod-card">
+
+                        <div class="prod-img">
+                            {% if p.imagen %}
+                                <img src="/{{ p.imagen }}" alt="{{ p.nombre }}">
+                            {% else %}
+                                📦
+                            {% endif %}
+                        </div>
+
+                        <div class="prod-body">
+                            <div class="prod-cat">{{ p.categoria }}</div>
+                            <div class="prod-name">{{ p.nombre }}</div>
+
+                            <div class="prod-desc">
+                                {{ p.descripcion }}
+                            </div>
+
+                            <div class="prod-seller">
+                                👤 @{{ p.vendedor_nombre }}
+                            </div>
+
+                            <div class="prod-footer">
+                                <div class="prod-price">${{ p.precio }}</div>
+
+                                <a href="/quitar-favorito/{{ p.id }}/" class="remove-fav">
+                                    ✕
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="empty-state">
+                <h2>No tienes favoritos todavía</h2>
+                <p>Agrega productos desde el catálogo usando el botón de corazón.</p>
+                <a href="{% url 'catalogo' %}">Ir al catálogo<a>
+            </div>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+{% endblock %}

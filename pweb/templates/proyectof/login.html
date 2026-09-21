@@ -1,0 +1,355 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<style>
+
+    .login-page{
+        min-height:calc(100vh - 76px);
+
+        background:
+        radial-gradient(circle at 15% 20%, rgba(0,214,163,0.18), transparent 28%),
+        radial-gradient(circle at 85% 75%, rgba(0,140,255,0.16), transparent 30%),
+        #080b14;
+
+        display:grid;
+        grid-template-columns:1fr 430px;
+
+        gap:60px;
+
+        align-items:center;
+
+        padding:60px 9%;
+    }
+
+    .login-hero h1{
+        font-size:62px;
+        line-height:1.02;
+
+        margin-bottom:24px;
+
+        color:#ffffff;
+    }
+
+    .login-hero h1 span{
+        color:#00d6a3;
+        font-style:italic;
+    }
+
+    .login-hero p{
+        max-width:560px;
+
+        font-size:18px;
+        line-height:1.6;
+
+        color:#b7c1d6;
+    }
+
+    .login-card{
+        background:rgba(13,20,35,0.92);
+
+        border:1px solid rgba(0,214,163,0.18);
+
+        border-radius:24px;
+
+        padding:34px;
+
+        box-shadow:0 24px 70px rgba(0,0,0,0.45);
+    }
+
+    .login-card h2{
+        font-size:30px;
+        margin-bottom:8px;
+    }
+
+    .subtitle{
+        color:#9ba8bf;
+        margin-bottom:26px;
+    }
+
+    .field{
+        margin-bottom:18px;
+    }
+
+    .field label{
+        display:block;
+
+        color:#dce4f5;
+
+        font-size:14px;
+
+        margin-bottom:8px;
+    }
+
+    .field input,
+    .field select{
+
+        width:100%;
+        height:50px;
+
+        border-radius:14px;
+
+        background:#0a1020;
+
+        border:1px solid rgba(255,255,255,0.12);
+
+        color:white;
+
+        padding:0 16px;
+
+        outline:none;
+
+        font-size:15px;
+    }
+
+    .field input:focus,
+    .field select:focus{
+
+        border-color:#00d6a3;
+
+        box-shadow:0 0 0 3px rgba(0,214,163,0.13);
+    }
+
+    .btn-login,
+    .btn-test{
+
+        width:100%;
+        height:50px;
+
+        border:none;
+
+        border-radius:14px;
+
+        cursor:pointer;
+
+        font-weight:700;
+
+        font-size:15px;
+    }
+
+    .btn-login{
+
+        background:linear-gradient(135deg,#00d6a3,#008cff);
+
+        color:#061018;
+
+        margin-top:10px;
+    }
+
+    .btn-test{
+
+        background:transparent;
+
+        color:#00d6a3;
+
+        border:1px solid rgba(0,214,163,0.35);
+
+        margin-top:10px;
+    }
+
+    .alert-error{
+
+        background:rgba(255,60,60,0.12);
+
+        border:1px solid rgba(255,60,60,0.35);
+
+        color:#ffb4b4;
+
+        padding:12px;
+
+        border-radius:12px;
+
+        margin-bottom:18px;
+    }
+
+    .test-buttons{
+        display:flex;
+        flex-direction:column;
+        gap:10px;
+
+        margin-top:14px;
+    }
+
+    @media(max-width:900px){
+
+        .login-page{
+            grid-template-columns:1fr;
+            padding:40px 24px;
+        }
+
+        .login-hero h1{
+            font-size:44px;
+        }
+    }
+
+</style>
+
+<section class="login-page">
+
+    <div class="login-hero">
+
+        <h1>
+            El mercado<br>
+            de tu <span>campus</span>
+        </h1>
+
+        <p>
+            Compra, vende y descubre productos de tus compañeros universitarios
+            en un solo lugar, con una experiencia moderna, rápida y segura.
+        </p>
+
+    </div>
+
+    <div class="login-card">
+
+        <h2>Bienvenido 👋</h2>
+
+        <p class="subtitle">
+            Inicia sesión en tu cuenta
+        </p>
+
+        {% if error %}
+            <div class="alert-error">
+                {{ error }}
+            </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'login' %}">
+
+            {% csrf_token %}
+
+            <div class="field">
+
+                <label for="email">
+                    Correo electrónico
+                </label>
+
+                <input
+                    type="email"
+                    name="email"
+                    id="email"
+                    placeholder="tucorreo@campus.edu"
+                    required
+                >
+
+            </div>
+
+            <div class="field">
+
+                <label for="password">
+                    Contraseña
+                </label>
+
+                <input
+                    type="password"
+                    name="password"
+                    id="password"
+                    placeholder="••••••••"
+                    required
+                >
+
+            </div>
+
+            <div class="field">
+
+                <label>
+                    Tipo de cuenta
+                </label>
+
+                <select name="rol" id="rol">
+
+                    <option value="comprador">
+                        Comprador
+                    </option>
+
+                    <option value="vendedor">
+                        Vendedor
+                    </option>
+
+                    <option value="admin">
+                        Administrador
+                    </option>
+
+                </select>
+
+            </div>
+
+            <button type="submit" class="btn-login">
+                Iniciar sesión →
+            </button>
+
+            <div class="test-buttons">
+
+                <button
+                    type="button"
+                    class="btn-test"
+                    onclick="loginCliente()"
+                >
+                    Probar Cliente
+                </button>
+
+                <button
+                    type="button"
+                    class="btn-test"
+                    onclick="loginVendedor()"
+                >
+                    Probar Vendedor
+                </button>
+
+                <button
+                    type="button"
+                    class="btn-test"
+                    onclick="loginAdmin()"
+                >
+                    Probar Admin
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+<script>
+
+    function loginCliente(){
+
+        document.getElementById('email').value =
+        'cliente@campusgo.com';
+
+        document.getElementById('password').value =
+        '12345678';
+
+        document.getElementById('rol').value =
+        'comprador';
+    }
+
+    function loginVendedor(){
+
+        document.getElementById('email').value =
+        'vendedor_test@campusgo.com';
+
+        document.getElementById('password').value =
+        '12345678';
+
+        document.getElementById('rol').value =
+        'vendedor';
+    }
+
+    function loginAdmin(){
+
+        document.getElementById('email').value =
+        'test@campusgo.com';
+
+        document.getElementById('password').value =
+        '12345678';
+
+        document.getElementById('rol').value =
+        'admin';
+    }
+
+</script>
+
+{% endblock %}
