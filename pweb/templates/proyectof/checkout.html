@@ -1,309 +1,198 @@
-{% extends 'base.html' %}
+{% extends 'app_base.html' %}
 
-{% block content %}
+{% block title %}Confirmar pedido{% endblock %}
 
+{% block extra_css %}
 <style>
-    :root {
-        --bg:#05050A;
-        --panel:#0E0E18;
-        --panel2:#13131F;
-        --border:rgba(255,255,255,0.08);
-        --neon:#00F5C4;
-        --blue:#00C4FF;
-        --gold:#FFD166;
-        --red:#FF6B6B;
-        --text:#EEEEF5;
-        --muted:#8B8BA8;
-    }
-
-    .checkout-page {
-        min-height: calc(100vh - 76px);
-        background:
-            linear-gradient(rgba(0,245,196,.025) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(0,245,196,.025) 1px, transparent 1px),
-            var(--bg);
-        background-size:40px 40px;
-        padding:32px;
-        color:var(--text);
-    }
-
-    .checkout-top {
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        margin-bottom:28px;
-    }
-
-    .checkout-title {
-        font-size:32px;
-        font-weight:900;
-    }
-
-    .back-link {
-        color:var(--neon);
-        text-decoration:none;
-        background:rgba(0,245,196,.12);
-        border:1px solid rgba(0,245,196,.25);
-        padding:12px 18px;
-        border-radius:14px;
-        font-weight:800;
-    }
-
     .checkout-grid {
-        display:grid;
-        grid-template-columns:1fr 380px;
-        gap:24px;
-        align-items:start;
+        display: grid;
+        grid-template-columns: 1fr 360px;
+        gap: 24px;
+        align-items: start;
     }
 
-    .panel {
-        background:var(--panel);
-        border:1px solid var(--border);
-        border-radius:22px;
-        overflow:hidden;
-        box-shadow:0 18px 50px rgba(0,0,0,.35);
+    .checkout-grid .card { padding: 0; overflow: hidden; }
+
+    .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 18px 24px;
+        border-bottom: 1px solid var(--border);
     }
 
-    .panel-head {
-        padding:20px 24px;
-        border-bottom:1px solid var(--border);
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-    }
+    .card-head h2 { font-size: 18px; }
 
-    .panel-head h2 {
-        font-size:20px;
-    }
-
-    .item-list {
-        padding:10px 24px;
-    }
+    .item-list { padding: 4px 24px; }
 
     .checkout-item {
-        display:grid;
-        grid-template-columns:70px 1fr auto;
-        gap:16px;
-        align-items:center;
-        padding:18px 0;
-        border-bottom:1px solid var(--border);
+        display: grid;
+        grid-template-columns: 64px 1fr auto;
+        gap: 16px;
+        align-items: center;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border);
     }
 
-    .checkout-item:last-child {
-        border-bottom:none;
-    }
+    .checkout-item:last-child { border-bottom: none; }
 
     .item-img {
-        width:70px;
-        height:70px;
-        border-radius:16px;
-        object-fit:cover;
-        background:rgba(0,196,255,.08);
+        width: 64px;
+        height: 64px;
+        border-radius: 14px;
+        object-fit: cover;
+        background: rgba(0, 196, 255, .08);
+        display: grid;
+        place-items: center;
+        font-size: 26px;
     }
 
-    .item-placeholder {
-        width:70px;
-        height:70px;
-        border-radius:16px;
-        background:rgba(0,196,255,.08);
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        font-size:28px;
-    }
+    .item-name { font-weight: 700; margin-bottom: 4px; }
 
-    .item-name {
-        font-size:16px;
-        font-weight:900;
-        margin-bottom:6px;
-    }
-
-    .item-meta {
-        color:var(--muted);
-        font-size:13px;
-    }
-
-    .item-price {
-        color:var(--neon);
-        font-size:20px;
-        font-weight:900;
-        text-align:right;
-    }
-
-    .summary {
-        padding:24px;
-    }
-
-    .summary-line {
-        display:flex;
-        justify-content:space-between;
-        margin-bottom:14px;
-        color:var(--muted);
-    }
-
-    .summary-line strong {
-        color:var(--text);
-    }
+    .summary { position: sticky; top: 24px; }
+    .summary-body { padding: 24px; }
+    .summary-line { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 12px; }
+    .summary-line strong { color: var(--text); }
 
     .summary-total {
-        display:flex;
-        justify-content:space-between;
-        border-top:1px solid var(--border);
-        padding-top:18px;
-        margin-top:18px;
-        font-size:26px;
-        font-weight:900;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin: 18px 0 22px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+        font-size: 22px;
+        font-weight: 800;
     }
 
-    .summary-total span {
-        color:var(--neon);
-    }
+    .summary-total .price { font-size: 26px; }
 
-    .confirm-btn {
-        width:100%;
-        margin-top:24px;
-        padding:17px;
-        border:none;
-        border-radius:16px;
-        background:linear-gradient(135deg,var(--neon),var(--blue));
-        color:#05050A;
-        font-weight:900;
-        font-size:16px;
-        cursor:pointer;
-    }
+    .vacio { padding: 48px 24px; text-align: center; color: var(--muted); }
 
-    .empty {
-        padding:60px 24px;
-        text-align:center;
-        color:var(--muted);
-    }
-
-    .error-box {
-        background:rgba(255,107,107,.12);
-        border:1px solid rgba(255,107,107,.35);
-        color:#ffb4b4;
-        padding:14px;
-        border-radius:14px;
-        margin-bottom:20px;
-    }
-
-    @media(max-width:900px) {
-        .checkout-grid {
-            grid-template-columns:1fr;
-        }
+    @media (max-width: 900px) {
+        .checkout-grid { grid-template-columns: 1fr; }
+        .summary { position: static; }
     }
 </style>
+{% endblock %}
 
-<div class="checkout-page">
+{% block page %}
 
-    <div class="checkout-top">
-        <h1 class="checkout-title">Confirmar pedido 🧾</h1>
-        <a href="{% url 'catalogo' %}" class="back-link">← Volver al catálogo</a>
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Confirmar pedido</h1>
+        <p class="page-subtitle">Revisa tus productos antes de comprar.</p>
     </div>
+    <div class="page-actions">
+        <a href="{% url 'catalogo' %}" class="btn btn-ghost">← Seguir comprando</a>
+    </div>
+</div>
 
-    {% if error %}
-        <div class="error-box">{{ error }}</div>
-    {% endif %}
+{% if error %}
+    <div class="alert alert-error">No se pudo completar la compra: {{ error }}</div>
+{% endif %}
 
-    <div class="checkout-grid">
+<div class="checkout-grid">
 
-        <div class="panel">
-            <div class="panel-head">
-                <h2>Productos seleccionados</h2>
-                <span id="itemCount">0 productos</span>
-            </div>
-
-            <div class="item-list" id="checkoutItems">
-                <div class="empty">No hay productos en el carrito.</div>
-            </div>
+    <section class="card">
+        <div class="card-head">
+            <h2>Productos seleccionados</h2>
+            <span class="badge badge-info" id="itemCount">0 productos</span>
         </div>
 
-        <div class="panel">
-            <div class="panel-head">
-                <h2>Resumen</h2>
-            </div>
+        <div class="item-list" id="checkoutItems"></div>
+    </section>
 
-            <div class="summary">
-                <div class="summary-line">
-                    <span>Subtotal</span>
-                    <strong id="subtotal">$0.00</strong>
-                </div>
-
-                <div class="summary-line">
-                    <span>Envío</span>
-                    <strong style="color:var(--neon);">Gratis</strong>
-                </div>
-
-                <div class="summary-total">
-                    <strong>Total</strong>
-                    <span id="checkoutTotal">$0.00</span>
-                </div>
-
-                <form method="POST" action="{% url 'checkout' %}" onsubmit="prepararPedido()">
-                    {% csrf_token %}
-                    <input type="hidden" name="cart_data" id="cartData">
-
-                    <button type="submit" class="confirm-btn">
-                        Confirmar compra →
-                    </button>
-                </form>
-            </div>
+    <section class="card summary">
+        <div class="card-head">
+            <h2>Resumen</h2>
         </div>
 
-    </div>
+        <div class="summary-body">
+            <div class="summary-line"><span>Subtotal</span><strong id="subtotal">$0.00</strong></div>
+            <div class="summary-line"><span>Envío</span><strong class="brand-go">Gratis</strong></div>
+            <div class="summary-total"><span>Total</span><span class="price" id="checkoutTotal">$0.00</span></div>
+
+            <form method="POST" action="{% url 'checkout' %}" onsubmit="return prepararPedido()">
+                {% csrf_token %}
+                <input type="hidden" name="cart_data" id="cartData">
+                <button type="submit" class="btn btn-primary btn-block" id="confirmBtn">Confirmar compra →</button>
+            </form>
+        </div>
+    </section>
 
 </div>
 
-<script>
-    const cart = JSON.parse(sessionStorage.getItem('campusgo_cart')) || [];
+{% endblock %}
 
-    const checkoutItems = document.getElementById('checkoutItems');
-    const checkoutTotal = document.getElementById('checkoutTotal');
-    const subtotalText = document.getElementById('subtotal');
-    const itemCount = document.getElementById('itemCount');
+{% block extra_js %}
+<script>
+    const CLAVE_CARRITO = 'campusgo_cart';
+    const CLAVE_ENVIADO = 'campusgo_cart_enviado';
+
+    {% if error %}
+        // La compra falló: recuperar el carrito que se había enviado
+        if (!sessionStorage.getItem(CLAVE_CARRITO) && sessionStorage.getItem(CLAVE_ENVIADO)) {
+            sessionStorage.setItem(CLAVE_CARRITO, sessionStorage.getItem(CLAVE_ENVIADO));
+        }
+    {% endif %}
+
+    const cart = JSON.parse(sessionStorage.getItem(CLAVE_CARRITO) || '[]');
+
+    function escapar(texto) {
+        const div = document.createElement('div');
+        div.textContent = texto;
+        return div.innerHTML;
+    }
 
     let total = 0;
     let cantidadTotal = 0;
 
+    const lista = document.getElementById('checkoutItems');
+
     if (cart.length === 0) {
-        checkoutItems.innerHTML = '<div class="empty">No hay productos en el carrito.</div>';
+        lista.innerHTML = `
+            <div class="vacio">
+                No hay productos en el carrito.<br><br>
+                <a href="{% url 'catalogo' %}" class="btn btn-soft">Ir al catálogo</a>
+            </div>`;
+        document.getElementById('confirmBtn').disabled = true;
     } else {
-        checkoutItems.innerHTML = cart.map(item => {
+        lista.innerHTML = cart.map(item => {
             const subtotal = item.precio * item.cantidad;
             total += subtotal;
             cantidadTotal += item.cantidad;
 
             return `
                 <div class="checkout-item">
-                    ${
-                        item.imagen
-                        ? `<img src="${item.imagen}" class="item-img">`
-                        : `<div class="item-placeholder">📦</div>`
-                    }
-
+                    ${item.imagen
+                        ? `<img src="${escapar(item.imagen)}" class="item-img" alt="">`
+                        : `<div class="item-img">📦</div>`}
                     <div>
-                        <div class="item-name">${item.nombre}</div>
-                        <div class="item-meta">
-                            Cantidad: ${item.cantidad} · Precio unitario: $${item.precio.toFixed(2)}
-                        </div>
+                        <div class="item-name">${escapar(item.nombre)}</div>
+                        <div class="muted">${item.cantidad} × $${item.precio.toFixed(2)}</div>
                     </div>
-
-                    <div class="item-price">
-                        $${subtotal.toFixed(2)}
-                    </div>
-                </div>
-            `;
+                    <div class="price">$${subtotal.toFixed(2)}</div>
+                </div>`;
         }).join('');
     }
 
-    itemCount.innerText = cantidadTotal + ' productos';
-    subtotalText.innerText = '$' + total.toFixed(2);
-    checkoutTotal.innerText = '$' + total.toFixed(2);
+    document.getElementById('itemCount').innerText = cantidadTotal + (cantidadTotal === 1 ? ' producto' : ' productos');
+    document.getElementById('subtotal').innerText = '$' + total.toFixed(2);
+    document.getElementById('checkoutTotal').innerText = '$' + total.toFixed(2);
 
     function prepararPedido() {
+        if (cart.length === 0) return false;
+
         document.getElementById('cartData').value = JSON.stringify(cart);
-        sessionStorage.removeItem('campusgo_cart');
+        // Se guarda aparte por si la compra falla y hay que recuperarlo
+        sessionStorage.setItem(CLAVE_ENVIADO, JSON.stringify(cart));
+        sessionStorage.removeItem(CLAVE_CARRITO);
+
+        const boton = document.getElementById('confirmBtn');
+        boton.disabled = true;
+        boton.innerText = 'Procesando...';
+        return true;
     }
 </script>
-
 {% endblock %}

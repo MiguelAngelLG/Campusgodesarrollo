@@ -1,0 +1,87 @@
+{% comment %}
+    Tarjeta de producto compartida.
+    Uso: {% include 'partials/product_card.html' with producto=p tipo='catalogo' %}
+    tipo: 'catalogo' | 'favorito' | 'compra' | 'venta' (decide la etiqueta y los botones de abajo)
+{% endcomment %}
+<article class="product-card"{% if tipo == 'catalogo' %} data-nombre="{{ producto.nombre|lower }}" data-categoria="{{ producto.categoria|lower }}"{% endif %}>
+
+    <div class="product-media">
+        {% if producto.imagen %}
+            <img src="/{{ producto.imagen }}" alt="{{ producto.nombre }}" loading="lazy">
+        {% else %}
+            📦
+        {% endif %}
+
+        {% if tipo == 'compra' %}
+            <span class="badge badge-info">× {{ producto.cantidad }}</span>
+        {% elif tipo == 'venta' %}
+            {% if producto.activo == 1 %}
+                <span class="badge badge-ok">● Activo</span>
+            {% else %}
+                <span class="badge badge-off">● Inactivo</span>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <div class="product-body">
+        <div class="product-cat">{{ producto.categoria }}</div>
+        <h3 class="product-name">{{ producto.nombre }}</h3>
+        {% if producto.descripcion %}<p class="product-desc">{{ producto.descripcion }}</p>{% endif %}
+
+        {% if tipo == 'catalogo' or tipo == 'favorito' %}
+            <div class="product-meta">👤 {{ producto.vendedor_nombre|default:"Vendedor" }}</div>
+        {% endif %}
+
+        {% if tipo == 'venta' %}
+
+            <div class="price" style="margin-top: 10px;">${{ producto.precio }}</div>
+
+            <form method="POST" action="{% url 'mis_ventas' %}" class="stock-form">
+                {% csrf_token %}
+                <input type="hidden" name="producto_id" value="{{ producto.id }}">
+
+                <div class="stock">
+                    <div>
+                        <div class="muted" style="font-size: 12px;">Inventario</div>
+                        <div class="stock-num">{{ producto.inventario }}</div>
+                    </div>
+
+                    <div class="stock-controls">
+                        <button type="submit" name="accion" value="restar" class="btn btn-icon btn-warn"
+                                title="Restar uno" aria-label="Restar uno" {% if producto.inventario <= 0 %}disabled{% endif %}>−</button>
+                        <button type="submit" name="accion" value="sumar" class="btn btn-icon btn-soft"
+                                title="Sumar uno" aria-label="Sumar uno">+</button>
+                    </div>
+                </div>
+
+                <button type="submit" name="accion" value="eliminar" class="btn btn-sm btn-danger btn-block" style="margin-top: 10px;"
+                        onclick="return confirm('¿Seguro que quieres eliminar «{{ producto.nombre|escapejs }}»?')">
+                    Eliminar producto
+                </button>
+            </form>
+
+        {% else %}
+
+            <div class="product-footer">
+                <div class="price">${% if tipo == 'compra' %}{{ producto.precio_pagado }}{% else %}{{ producto.precio }}{% endif %}</div>
+
+                {% if tipo == 'catalogo' %}
+                    <div class="product-actions">
+                        <a href="{% url 'agregar_favorito' producto.id %}" class="btn btn-icon btn-fav" title="Agregar a favoritos" aria-label="Agregar a favoritos">♥</a>
+                        <button type="button" class="btn btn-icon btn-soft js-agregar" title="Agregar al carrito" aria-label="Agregar al carrito"
+                                data-id="{{ producto.id }}"
+                                data-nombre="{{ producto.nombre }}"
+                                data-precio="{{ producto.precio }}"
+                                data-imagen="{% if producto.imagen %}/{{ producto.imagen }}{% endif %}">+</button>
+                    </div>
+                {% elif tipo == 'favorito' %}
+                    <a href="{% url 'quitar_favorito' producto.id %}" class="btn btn-sm btn-danger" title="Quitar de favoritos">✕ Quitar</a>
+                {% elif tipo == 'compra' %}
+                    <span class="product-meta">{{ producto.fecha|date:"d M Y, H:i" }}</span>
+                {% endif %}
+            </div>
+
+        {% endif %}
+    </div>
+
+</article>

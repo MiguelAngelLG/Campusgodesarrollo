@@ -1,88 +1,23 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Campus Go</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Campus Go{% endblock %} · Campus Go</title>
 
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+    <link rel="stylesheet" href="{% static 'proyectof/campusgo.css' %}">
 
-        body {
-            background: #080b14;
-            color: #ffffff;
-            font-family: Arial, Helvetica, sans-serif;
-        }
-
-        .topbar {
-            width: 100%;
-            height: 76px;
-            background: #0b111c;
-            border-bottom: 1px solid rgba(0, 255, 200, 0.15);
-            display: flex;
-            align-items: center;
-            padding: 0 32px;
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
-        }
-
-        .brand-link {
-            display: inline-flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-        }
-
-        .brand-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 12px;
-            background: linear-gradient(135deg, #00f5c3, #008cff);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #061018;
-            font-weight: 900;
-            font-size: 18px;
-            box-shadow: 0 0 20px rgba(0, 245, 195, 0.35);
-        }
-
-        .brand-text {
-            font-size: 30px;
-            font-weight: 800;
-            letter-spacing: -1px;
-        }
-
-        .brand-campus {
-            color: #ffffff;
-        }
-
-        .brand-go {
-            color: #00d6a3;
-        }
-    </style>
-
-    {% block extra_css %}
-    {% endblock %}
+    {% block extra_css %}{% endblock %}
 </head>
 
 <body>
+    {% block body %}{% endblock %}
 
-    <header class="topbar">
-        <a href="{% url 'login' %}" class="brand-link">
-            <div class="brand-icon">CG</div>
-
-            <div class="brand-text">
-                <span class="brand-campus">Campus</span>
-                <span class="brand-go">Go</span>
-            </div>
-        </a>
-    </header>
-
-    {% block content %}
-    {% endblock %}
-
+    {% block extra_js %}{% endblock %}
 </body>
 </html>
