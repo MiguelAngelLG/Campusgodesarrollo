@@ -1,0 +1,83 @@
+{% extends 'auth_base.html' %}
+
+{% block title %}Crear cuenta{% endblock %}
+
+{% block auth_css %}
+<style>
+    .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .field .rol-opcion { position: relative; margin: 0; color: var(--text); font-size: 15px; }
+    .rol-opcion input { position: absolute; opacity: 0; }
+
+    .rol-opcion span {
+        display: block;
+        padding: 14px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius);
+        background: var(--input);
+        text-align: center;
+        font-weight: 600;
+        cursor: pointer;
+        transition: border-color .15s, background .15s;
+    }
+
+    .rol-opcion small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; margin-top: 2px; }
+
+    .rol-opcion input:checked + span { border-color: var(--neon); background: rgba(0, 245, 196, .08); color: var(--neon); }
+    .rol-opcion input:focus-visible + span { outline: 2px solid var(--neon); outline-offset: 2px; }
+</style>
+{% endblock %}
+
+{% block card %}
+
+<h2>Crear cuenta ✨</h2>
+<p class="page-subtitle">Únete al mercado de tu campus</p>
+
+<form method="POST" action="{% url 'registro' %}">
+    {% csrf_token %}
+
+    <div class="field">
+        <label for="nombre">Nombre</label>
+        <input type="text" name="nombre" id="nombre" maxlength="100" autocomplete="name"
+               value="{{ request.POST.nombre|default:'' }}" required autofocus>
+    </div>
+
+    <div class="field">
+        <label for="email">Correo electrónico</label>
+        <input type="email" name="email" id="email" maxlength="150" placeholder="tucorreo@campus.edu" autocomplete="email"
+               value="{{ request.POST.email|default:'' }}" required>
+    </div>
+
+    <div class="form-grid" style="margin-bottom: 18px;">
+        <div class="field">
+            <label for="password">Contraseña</label>
+            <input type="password" name="password" id="password" minlength="8" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+            <label for="password2">Repítela</label>
+            <input type="password" name="password2" id="password2" minlength="8" autocomplete="new-password" required>
+        </div>
+    </div>
+
+    <div class="field">
+        <label>¿Qué quieres hacer?</label>
+        <div class="roles">
+            <label class="rol-opcion">
+                <input type="radio" name="rol" value="comprador" {% if request.POST.rol != 'vendedor' %}checked{% endif %}>
+                <span>🛍️ Comprar<small>Explora y compra</small></span>
+            </label>
+            <label class="rol-opcion">
+                <input type="radio" name="rol" value="vendedor" {% if request.POST.rol == 'vendedor' %}checked{% endif %}>
+                <span>📦 Vender<small>También puedes comprar</small></span>
+            </label>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Crear cuenta →</button>
+</form>
+
+<div class="card-foot">
+    ¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,8 @@
+{% comment %}Avisos de django.contrib.messages (se muestran una vez y desaparecen){% endcomment %}
+{% if messages %}
+    {% for m in messages %}
+        <div class="alert {% if m.tags == 'error' %}alert-error{% elif m.tags == 'info' or m.tags == 'warning' %}alert-info{% else %}alert-success{% endif %}">
+            {{ m }}
+        </div>
+    {% endfor %}
+{% endif %}

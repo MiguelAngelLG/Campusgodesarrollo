@@ -10,6 +10,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -87,7 +88,9 @@ DATABASES = {
         'NAME': 'campusgo',
         'USER': 'campusgo_user',
         'PASSWORD': 'password123',
-        'HOST': 'localhost',
+        # "localhost" usa el socket local de MariaDB (Raspberry); en Codespaces y en
+        # las pruebas de GitHub la base está en otro contenedor y se usa DB_HOST=127.0.0.1
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
         'PORT': '3306',
         'OPTIONS': {
             'charset': 'utf8mb4',
@@ -132,6 +135,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+
+TEST_RUNNER = 'proyectof.test_runner.CampusGoTestRunner'
 
 MEDIA_URL ='/uploads/'
 MEDIA_ROOT = '/var/www/html/uploads'

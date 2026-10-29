@@ -1,0 +1,127 @@
+{% extends 'app_base.html' %}
+
+{% block title %}Mi perfil{% endblock %}
+
+{% block extra_css %}
+<style>
+    .perfil-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        align-items: start;
+        max-width: 980px;
+    }
+
+    .perfil-top { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
+    .perfil-top .avatar { width: 84px; height: 84px; font-size: 32px; }
+    .perfil-top h2 { font-size: 20px; }
+
+    .foto-input { font-size: 13px; color: var(--muted); }
+    .foto-input::file-selector-button {
+        margin-right: 10px;
+        padding: 8px 12px;
+        border: 1px solid rgba(0, 245, 196, .25);
+        border-radius: var(--radius-sm);
+        background: rgba(0, 245, 196, .12);
+        color: var(--neon);
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    @media (max-width: 900px) {
+        .perfil-grid { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block page %}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Mi perfil</h1>
+        <p class="page-subtitle">Actualiza tus datos y tu contraseña.</p>
+    </div>
+</div>
+
+<div class="perfil-grid">
+
+    <section class="card">
+        <div class="perfil-top">
+            <span id="avatarPreview">{% include 'partials/avatar.html' with nombre=usuario.nombre imagen=usuario.avatar %}</span>
+            <div>
+                <h2>{{ usuario.nombre }}</h2>
+                <div class="muted">{{ usuario.email }}</div>
+                <span class="badge {% if usuario.rol == 'admin' %}badge-gold{% elif usuario.rol == 'vendedor' %}badge-info{% else %}badge-ok{% endif %}" style="margin-top: 6px;">{{ usuario.rol }}</span>
+            </div>
+        </div>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="datos">
+
+            <div class="field">
+                <label for="avatar">Foto de perfil</label>
+                <input type="file" id="avatar" name="avatar" class="foto-input" accept="image/*" onchange="previewAvatar(event)">
+                <p class="hint">JPG, PNG, GIF o WEBP de hasta 5 MB.</p>
+            </div>
+
+            <div class="field">
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" name="nombre" maxlength="100" value="{{ usuario.nombre }}" required>
+            </div>
+
+            <div class="field">
+                <label for="direccion">Punto de entrega <span class="muted">(opcional)</span></label>
+                <input type="text" id="direccion" name="direccion" maxlength="500" value="{{ usuario.direccion|default:'' }}"
+                       placeholder="Ej. Edificio B, cafetería, biblioteca...">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Guardar cambios</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="card-title">Cambiar contraseña</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="password">
+
+            <div class="field">
+                <label for="password_actual">Contraseña actual</label>
+                <input type="password" id="password_actual" name="password_actual" autocomplete="current-password" required>
+            </div>
+
+            <div class="field">
+                <label for="password_nueva">Nueva contraseña</label>
+                <input type="password" id="password_nueva" name="password_nueva" minlength="8" autocomplete="new-password" required>
+                <p class="hint">Mínimo 8 caracteres.</p>
+            </div>
+
+            <div class="field">
+                <label for="password_confirmar">Confirmar nueva contraseña</label>
+                <input type="password" id="password_confirmar" name="password_confirmar" minlength="8" autocomplete="new-password" required>
+            </div>
+
+            <button type="submit" class="btn btn-soft btn-block">Actualizar contraseña</button>
+        </form>
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function previewAvatar(event) {
+        const archivo = event.target.files && event.target.files[0];
+        if (!archivo) return;
+
+        const img = document.createElement('img');
+        img.className = 'avatar';
+        img.alt = '';
+        img.src = URL.createObjectURL(archivo);
+        document.getElementById('avatarPreview').replaceChildren(img);
+    }
+</script>
+{% endblock %}

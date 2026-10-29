@@ -5,4 +5,5 @@ def usuario_sesion(request):
         'usuario_id': request.session.get('usuario_id'),
         'usuario_nombre': request.session.get('usuario_nombre'),
         'usuario_rol': request.session.get('usuario_rol'),
+        'usuario_avatar': request.session.get('usuario_avatar'),
     }

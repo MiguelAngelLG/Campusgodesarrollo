@@ -4,6 +4,9 @@ services:
     volumes:
       - ..:/workspaces/Campusgodesarrollo:cached
     command: sleep infinity
+    environment:
+      # La base está en el contenedor "db": conectarse por TCP, no por el socket local
+      DB_HOST: 127.0.0.1
     # Comparte la red con la base de datos para que "localhost:3306" funcione igual que en la Raspberry
     network_mode: service:db
 
@@ -19,6 +22,7 @@ services:
     volumes:
       - db-data:/var/lib/mysql
       - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+      - ./permisos-pruebas.sql:/docker-entrypoint-initdb.d/permisos-pruebas.sql:ro
 
 volumes:
   db-data:
