@@ -1,0 +1,24 @@
+services:
+  app:
+    image: mcr.microsoft.com/devcontainers/python:3.13
+    volumes:
+      - ..:/workspaces/Campusgodesarrollo:cached
+    command: sleep infinity
+    # Comparte la red con la base de datos para que "localhost:3306" funcione igual que en la Raspberry
+    network_mode: service:db
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      # Mismos datos que pweb/pweb/settings.py
+      MARIADB_DATABASE: campusgo
+      MARIADB_USER: campusgo_user
+      MARIADB_PASSWORD: password123
+      MARIADB_ROOT_PASSWORD: root
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+
+volumes:
+  db-data:

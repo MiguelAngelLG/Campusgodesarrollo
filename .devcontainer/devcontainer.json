@@ -1,0 +1,17 @@
+{
+  "name": "CampusGo (Django + MariaDB)",
+  "dockerComposeFile": "docker-compose.yml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/Campusgodesarrollo",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Django", "onAutoForward": "openBrowser" }
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y pkg-config libmariadb-dev mariadb-client && pip install -r requirements.txt && sudo mkdir -p /var/www/html/uploads && sudo chown vscode /var/www/html/uploads",
+  "postAttachCommand": "echo 'Para correr el proyecto: cd pweb && python manage.py runserver 0.0.0.0:8000'",
+  "customizations": {
+    "vscode": {
+      "extensions": ["ms-python.python", "batisteo.vscode-django"]
+    }
+  }
+}
