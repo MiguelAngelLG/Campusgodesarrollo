@@ -1,5 +1,10 @@
 # Actualiza el proyecto en la Raspberry cada vez que entra un cambio a main
 # (al aceptar un Pull Request). Corre en el runner instalado en la Raspberry.
+#
+# Antes de actualizar respalda la base de datos; si el proyecto no pasa la
+# revision, regresa solo a la version anterior. Cada despliegue correcto queda
+# marcado con una etiqueta deploy-AAAA-MM-DD-HHMM-commit para poder volver a ella
+# (ver docs/ROLLBACK.md).
 name: Desplegar en Raspberry
 
 on:
@@ -18,9 +23,23 @@ jobs:
       run:
         working-directory: /home/admin/mi_proyecto_django
     steps:
+      - name: Guardar version actual
+        run: |
+          echo "ANTERIOR=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          git log --oneline -1
+
+      - name: Respaldar base de datos
+        run: |
+          mkdir -p ~/respaldos
+          archivo=~/respaldos/campusgo-$(date +%Y-%m-%d-%H%M)-$(git rev-parse --short HEAD).sql.gz
+          mysqldump --no-tablespaces --single-transaction campusgo | gzip > "$archivo"
+          echo "Respaldo: $archivo"
+          # Conservar solo los 15 respaldos mas recientes
+          ls -1t ~/respaldos/campusgo-*.sql.gz | tail -n +16 | xargs -r rm --
+
       - name: Traer los cambios de main
         run: |
-          git fetch origin main
+          git fetch origin main --tags
           git merge --ff-only origin/main
           git log --oneline -1
 
@@ -30,3 +49,23 @@ jobs:
       - name: Revisar el proyecto
         working-directory: /home/admin/mi_proyecto_django/pweb
         run: ../venv/bin/python manage.py check
+
+      - name: Marcar version desplegada
+        # Si solo falla la etiqueta, el proyecto ya quedo actualizado: no regresar
+        continue-on-error: true
+        run: |
+          if git tag --points-at HEAD | grep -q '^deploy-'; then
+            echo "Esta version ya tenia etiqueta"
+          else
+            etiqueta=deploy-$(date +%Y-%m-%d-%H%M)-$(git rev-parse --short HEAD)
+            git tag -a "$etiqueta" -m "Desplegado en la Raspberry" HEAD
+            git push origin "$etiqueta"
+            echo "Etiqueta: $etiqueta"
+          fi
+
+      - name: Regresar a la version anterior (fallo el despliegue)
+        if: failure()
+        run: |
+          echo "::error::El despliegue fallo; regresando a $ANTERIOR"
+          git reset --hard "$ANTERIOR"
+          venv/bin/pip install -r requirements.txt

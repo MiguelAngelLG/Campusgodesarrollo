@@ -1,0 +1,64 @@
+# Regresa el proyecto a una version anterior desplegada (etiqueta deploy-...).
+# Crea un commit en main con el contenido de esa version, asi el historial
+# queda completo y los siguientes Pull Requests siguen funcionando.
+# Se corre a mano desde la pestana Actions (ver docs/ROLLBACK.md).
+name: Rollback
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Etiqueta a la que regresar (ej. deploy-2026-10-29-0551-e2c6d67). Vacio = la anterior a la actual"
+        required: false
+        default: ""
+
+concurrency:
+  group: deploy-raspberry
+  cancel-in-progress: false
+
+jobs:
+  rollback:
+    runs-on: [self-hosted, raspberry]
+    defaults:
+      run:
+        working-directory: /home/admin/mi_proyecto_django
+    steps:
+      - name: Elegir version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          git fetch origin main --tags --force
+          git merge --ff-only origin/main
+          if [ -z "$VERSION" ]; then
+            # La etiqueta deploy- mas reciente que no apunte a la version actual
+            VERSION=$(git tag -l 'deploy-*' --sort=-creatordate --no-contains HEAD | head -n 1)
+          fi
+          if [ -z "$VERSION" ] || ! git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null; then
+            echo "::error::No existe la version '$VERSION'. Versiones disponibles:"
+            git tag -l 'deploy-*' --sort=-creatordate | head -n 15
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "Regresando a $VERSION ($(git log --oneline -1 "$VERSION"))"
+
+      - name: Respaldar base de datos
+        run: |
+          mkdir -p ~/respaldos
+          archivo=~/respaldos/campusgo-$(date +%Y-%m-%d-%H%M)-antes-rollback.sql.gz
+          mysqldump --no-tablespaces --single-transaction campusgo | gzip > "$archivo"
+          echo "Respaldo: $archivo"
+
+      - name: Restaurar archivos de esa version
+        run: |
+          git read-tree -u --reset "$VERSION"
+          if git diff --cached --quiet; then
+            echo "main ya es igual a $VERSION, no hay nada que regresar"
+            exit 0
+          fi
+          git commit -m "Rollback a $VERSION" -m "Hecho con el workflow Rollback por ${{ github.actor }}"
+          git push origin HEAD:main
+
+      - name: Instalar dependencias y revisar
+        run: |
+          venv/bin/pip install -r requirements.txt
+          cd pweb && ../venv/bin/python manage.py check
