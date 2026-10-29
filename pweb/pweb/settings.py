@@ -25,7 +25,11 @@ SECRET_KEY = 'django-insecure-hrrkawwj(9c6erb#w3h78%2wy_z(&jc^a4+bs%uovj-_=d68o2
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+# localhost, la IP de la Raspberry en la red local y los puertos de Codespaces
+ALLOWED_HOSTS = ['localhost', '127.0.0.1', '192.168.1.76', '.app.github.dev']
+
+# Codespaces sirve la página por HTTPS en *.app.github.dev; sin esto fallan los formularios (CSRF)
+CSRF_TRUSTED_ORIGINS = ['https://*.app.github.dev']
 
 
 # Application definition
