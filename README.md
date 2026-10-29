@@ -25,7 +25,6 @@ basado en el historial y perfil de consumo de cada usuario. Ver [docs/materia-ia
 | Osorio Hernández Dulce Verenice | Diseño y análisis del sistema |
 | Parra García Juan Martín | Base de datos y gestión de información |
 | Ramírez Guerra Marcos Yeran | Desarrollo de funciones de la aplicación |
-| Rico Sánchez Sebastián Emiliano | Pruebas e integración del sistema |
 
 ## Documentación
 
