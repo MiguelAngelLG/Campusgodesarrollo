@@ -1,0 +1,32 @@
+# Actualiza el proyecto en la Raspberry cada vez que entra un cambio a main
+# (al aceptar un Pull Request). Corre en el runner instalado en la Raspberry.
+name: Desplegar en Raspberry
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-raspberry
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, raspberry]
+    defaults:
+      run:
+        working-directory: /home/admin/mi_proyecto_django
+    steps:
+      - name: Traer los cambios de main
+        run: |
+          git fetch origin main
+          git merge --ff-only origin/main
+          git log --oneline -1
+
+      - name: Instalar dependencias
+        run: venv/bin/pip install -r requirements.txt
+
+      - name: Revisar el proyecto
+        working-directory: /home/admin/mi_proyecto_django/pweb
+        run: ../venv/bin/python manage.py check
