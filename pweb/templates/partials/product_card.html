@@ -67,7 +67,10 @@
 
                 {% if tipo == 'catalogo' %}
                     <div class="product-actions">
-                        <a href="{% url 'agregar_favorito' producto.id %}" class="btn btn-icon btn-fav" title="Agregar a favoritos" aria-label="Agregar a favoritos">♥</a>
+                        <form method="POST" action="{% url 'agregar_favorito' producto.id %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-icon btn-fav" title="Agregar a favoritos" aria-label="Agregar a favoritos">♥</button>
+                        </form>
                         <button type="button" class="btn btn-icon btn-soft js-agregar" title="Agregar al carrito" aria-label="Agregar al carrito"
                                 data-id="{{ producto.id }}"
                                 data-nombre="{{ producto.nombre }}"
@@ -75,7 +78,10 @@
                                 data-imagen="{% if producto.imagen %}/{{ producto.imagen }}{% endif %}">+</button>
                     </div>
                 {% elif tipo == 'favorito' %}
-                    <a href="{% url 'quitar_favorito' producto.id %}" class="btn btn-sm btn-danger" title="Quitar de favoritos">✕ Quitar</a>
+                    <form method="POST" action="{% url 'quitar_favorito' producto.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-danger" title="Quitar de favoritos">✕ Quitar</button>
+                    </form>
                 {% elif tipo == 'compra' %}
                     <span class="product-meta">{{ producto.fecha|date:"d M Y, H:i" }}</span>
                 {% endif %}

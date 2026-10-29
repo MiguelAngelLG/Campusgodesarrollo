@@ -1,0 +1,6 @@
+{% comment %}Foto de perfil o, si no hay, la inicial del nombre. Uso: {% include 'partials/avatar.html' with nombre=... imagen=... %}{% endcomment %}
+{% if imagen %}
+    <img class="avatar" src="/{{ imagen }}" alt="{{ nombre }}">
+{% else %}
+    <div class="avatar">{{ nombre|default:"?"|slice:":1" }}</div>
+{% endif %}

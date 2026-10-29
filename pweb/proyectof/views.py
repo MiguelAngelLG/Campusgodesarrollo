@@ -1,8 +1,77 @@
-from django.shortcuts import render, redirect
-from .models import Usuarios
-import bcrypt
-from django.db import connection
+import json
+import logging
+import os
+import uuid
 
+import bcrypt
+from django.conf import settings
+from django.contrib import messages
+from django.db import connection, transaction, IntegrityError
+from django.shortcuts import render, redirect
+
+from .models import Usuarios
+
+logger = logging.getLogger(__name__)
+
+
+# ---------- Utilidades ----------
+
+EXTENSIONES_IMAGEN = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
+TAMANO_MAX_IMAGEN = 5 * 1024 * 1024  # 5 MB
+LONGITUD_MIN_PASSWORD = 8
+
+
+def validar_imagen(archivo):
+    """Regresa un mensaje de error si el archivo no es una imagen aceptada, o None si está bien."""
+    extension = os.path.splitext(archivo.name)[1].lower()
+
+    if extension not in EXTENSIONES_IMAGEN:
+        return 'La imagen debe ser JPG, PNG, GIF o WEBP.'
+
+    if archivo.size > TAMANO_MAX_IMAGEN:
+        return 'La imagen no puede pesar más de 5 MB.'
+
+    # Revisar los primeros bytes: que el contenido sea realmente una imagen
+    cabecera = archivo.read(12)
+    archivo.seek(0)
+
+    es_imagen = (
+        cabecera.startswith(b'\xff\xd8\xff')                         # JPG
+        or cabecera.startswith(b'\x89PNG')                           # PNG
+        or cabecera.startswith(b'GIF8')                              # GIF
+        or (cabecera.startswith(b'RIFF') and cabecera[8:12] == b'WEBP')  # WEBP
+    )
+
+    if not es_imagen:
+        return 'El archivo no parece ser una imagen válida.'
+
+    return None
+
+
+def guardar_imagen(archivo, carpeta):
+    """Guarda la imagen en MEDIA_ROOT/<carpeta>/ y regresa la ruta que se guarda en la base de datos."""
+    extension = os.path.splitext(archivo.name)[1].lower()
+    nombre_archivo = f"{carpeta[:4]}_{uuid.uuid4().hex}{extension}"
+
+    carpeta_destino = os.path.join(settings.MEDIA_ROOT, carpeta)
+    os.makedirs(carpeta_destino, exist_ok=True)
+
+    with open(os.path.join(carpeta_destino, nombre_archivo), 'wb+') as destino:
+        for chunk in archivo.chunks():
+            destino.write(chunk)
+
+    return f"uploads/{carpeta}/{nombre_archivo}"
+
+
+def iniciar_sesion(request, usuario):
+    request.session['usuario_id'] = usuario.id
+    request.session['usuario_nombre'] = usuario.nombre
+    request.session['usuario_email'] = usuario.email
+    request.session['usuario_rol'] = usuario.rol
+    request.session['usuario_avatar'] = usuario.avatar
+
+
+# ---------- Cuenta ----------
 
 def index(request):
     return render(request, "proyectof/index.html", {})
@@ -11,46 +80,144 @@ def index(request):
 def login_view(request):
 
     if request.method == 'POST':
-        email = request.POST.get('email')
-        password = request.POST.get('password')
-        rol = request.POST.get('rol')
+        email = request.POST.get('email', '').strip().lower()
+        password = request.POST.get('password', '')
 
-        try:
-            usuario = Usuarios.objects.get(
-                email=email,
-                rol=rol,
-                activo=1
-            )
+        # El correo es único: el rol se toma de la base de datos
+        usuario = Usuarios.objects.filter(email=email, activo=1).first()
 
-            password_ok = bcrypt.checkpw(
-                password.encode('utf-8'),
-                usuario.password.encode('utf-8')
-            )
+        if usuario and bcrypt.checkpw(password.encode('utf-8'), usuario.password.encode('utf-8')):
+            iniciar_sesion(request, usuario)
+            return redirect('catalogo')
 
-            if password_ok:
-                request.session['usuario_id'] = usuario.id
-                request.session['usuario_nombre'] = usuario.nombre
-                request.session['usuario_email'] = usuario.email
-                request.session['usuario_rol'] = usuario.rol
-
-                return redirect('catalogo')
-
-            return render(request, 'proyectof/login.html', {
-                'error': 'Correo, contraseña o rol incorrecto.'
-            })
-
-        except Usuarios.DoesNotExist:
-            return render(request, 'proyectof/login.html', {
-                'error': 'Usuario no encontrado o rol incorrecto.'
-            })
+        return render(request, 'proyectof/login.html', {
+            'error': 'Correo o contraseña incorrectos.'
+        })
 
     return render(request, 'proyectof/login.html')
+
+
+def registro(request):
+
+    if request.session.get('usuario_id'):
+        return redirect('catalogo')
+
+    if request.method == 'POST':
+        nombre = request.POST.get('nombre', '').strip()
+        email = request.POST.get('email', '').strip().lower()
+        password = request.POST.get('password', '')
+        password2 = request.POST.get('password2', '')
+        rol = request.POST.get('rol')
+
+        error = None
+
+        if not nombre or not email:
+            error = 'Escribe tu nombre y correo.'
+        elif rol not in ('comprador', 'vendedor'):
+            error = 'Elige si quieres comprar o vender.'
+        elif len(password) < LONGITUD_MIN_PASSWORD:
+            error = f'La contraseña debe tener al menos {LONGITUD_MIN_PASSWORD} caracteres.'
+        elif password != password2:
+            error = 'Las contraseñas no coinciden.'
+        elif Usuarios.objects.filter(email=email).exists():
+            error = 'Ya existe una cuenta con ese correo.'
+
+        if error:
+            return render(request, 'proyectof/registro.html', {'error': error})
+
+        password_hash = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO usuarios
+                    (nombre, email, password, rol, activo)
+                VALUES
+                    (%s, %s, %s, %s, 1)
+            """, [nombre, email, password_hash, rol])
+
+        iniciar_sesion(request, Usuarios.objects.get(email=email))
+        messages.success(request, f'¡Bienvenido a Campus Go, {nombre}!')
+        return redirect('catalogo')
+
+    return render(request, 'proyectof/registro.html')
+
+
+def perfil(request):
+
+    if not request.session.get('usuario_id'):
+        return redirect('login')
+
+    usuario = Usuarios.objects.filter(id=request.session['usuario_id']).first()
+
+    if not usuario:
+        request.session.flush()
+        return redirect('login')
+
+    if request.method == 'POST':
+        accion = request.POST.get('accion')
+
+        if accion == 'datos':
+            nombre = request.POST.get('nombre', '').strip()
+            direccion = request.POST.get('direccion', '').strip() or None
+            avatar = request.FILES.get('avatar')
+            avatar_ruta = usuario.avatar
+
+            if not nombre:
+                messages.error(request, 'El nombre no puede quedar vacío.')
+                return redirect('perfil')
+
+            if avatar:
+                error = validar_imagen(avatar)
+                if error:
+                    messages.error(request, error)
+                    return redirect('perfil')
+                avatar_ruta = guardar_imagen(avatar, 'avatars')
+
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    UPDATE usuarios
+                    SET nombre = %s, direccion = %s, avatar = %s
+                    WHERE id = %s
+                """, [nombre, direccion, avatar_ruta, usuario.id])
+
+            request.session['usuario_nombre'] = nombre
+            request.session['usuario_avatar'] = avatar_ruta
+            messages.success(request, 'Tus datos se guardaron.')
+
+        elif accion == 'password':
+            actual = request.POST.get('password_actual', '')
+            nueva = request.POST.get('password_nueva', '')
+            confirmar = request.POST.get('password_confirmar', '')
+
+            if not bcrypt.checkpw(actual.encode('utf-8'), usuario.password.encode('utf-8')):
+                messages.error(request, 'La contraseña actual no es correcta.')
+            elif len(nueva) < LONGITUD_MIN_PASSWORD:
+                messages.error(request, f'La nueva contraseña debe tener al menos {LONGITUD_MIN_PASSWORD} caracteres.')
+            elif nueva != confirmar:
+                messages.error(request, 'Las contraseñas nuevas no coinciden.')
+            else:
+                password_hash = bcrypt.hashpw(nueva.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+                with connection.cursor() as cursor:
+                    cursor.execute("""
+                        UPDATE usuarios SET password = %s WHERE id = %s
+                    """, [password_hash, usuario.id])
+
+                messages.success(request, 'Tu contraseña se actualizó.')
+
+        return redirect('perfil')
+
+    return render(request, 'proyectof/perfil.html', {
+        'usuario': usuario,
+    })
 
 
 def logout_view(request):
     request.session.flush()
     return redirect('login')
 
+
+# ---------- Catálogo y favoritos ----------
 
 def catalogo(request):
 
@@ -63,7 +230,7 @@ def catalogo(request):
     with connection.cursor() as cursor:
 
         cursor.execute("""
-            SELECT 
+            SELECT
                 p.id,
                 p.nombre,
                 p.descripcion,
@@ -137,6 +304,10 @@ def agregar_favorito(request, producto_id):
     if not request.session.get('usuario_id'):
         return redirect('login')
 
+    # Solo por POST (con token CSRF): un enlace no debe poder modificar datos
+    if request.method != 'POST':
+        return redirect('catalogo')
+
     usuario_id = request.session.get('usuario_id')
 
     with connection.cursor() as cursor:
@@ -156,6 +327,7 @@ def agregar_favorito(request, producto_id):
                     (%s, %s)
             """, [usuario_id, producto_id])
 
+    messages.success(request, 'Agregado a favoritos ❤️')
     return redirect('catalogo')
 
 
@@ -163,6 +335,9 @@ def quitar_favorito(request, producto_id):
 
     if not request.session.get('usuario_id'):
         return redirect('login')
+
+    if request.method != 'POST':
+        return redirect('favoritos')
 
     usuario_id = request.session.get('usuario_id')
 
@@ -174,6 +349,8 @@ def quitar_favorito(request, producto_id):
 
     return redirect('favoritos')
 
+
+# ---------- Compras ----------
 
 def mis_compras(request):
 
@@ -213,10 +390,6 @@ def mis_compras(request):
     })
 
 
-import json
-from django.db import transaction
-
-
 def checkout(request):
 
     if not request.session.get('usuario_id'):
@@ -227,8 +400,6 @@ def checkout(request):
     if request.method == 'POST':
 
         cart_data = request.POST.get('cart_data')
-
-        print("CART_DATA RECIBIDO:", cart_data)
 
         if not cart_data:
             return render(request, 'proyectof/checkout.html', {
@@ -358,7 +529,7 @@ def checkout(request):
 
         except Exception as e:
 
-            print("ERROR CHECKOUT:", e)
+            logger.warning("Error en checkout del usuario %s: %s", usuario_id, e)
 
             return render(request, 'proyectof/checkout.html', {
                 'error': str(e)
@@ -366,10 +537,8 @@ def checkout(request):
 
     return render(request, 'proyectof/checkout.html')
 
-import os
-import uuid
-from django.conf import settings
 
+# ---------- Ventas ----------
 
 def publicar_producto(request):
 
@@ -392,23 +561,25 @@ def publicar_producto(request):
         inventario = int(request.POST.get('inventario', 0))
         estado = request.POST.get('estado', 'disponible')
 
+        if estado not in ('disponible', 'pausado'):
+            estado = 'disponible'
+
         imagen = request.FILES.get('imagen')
         imagen_ruta_db = None
 
         if imagen:
-            extension = os.path.splitext(imagen.name)[1]
-            nombre_archivo = f"prod_{uuid.uuid4().hex}{extension}"
+            error = validar_imagen(imagen)
 
-            carpeta_destino = "/var/www/html/uploads/productos"
-            ruta_final = os.path.join(carpeta_destino, nombre_archivo)
+            if error:
+                return render(request, 'proyectof/publicar_producto.html', {
+                    'error': error,
+                    'usuario_rol': usuario_rol,
+                    'usuario_nombre': usuario_nombre,
+                })
 
-            with open(ruta_final, 'wb+') as destino:
-                for chunk in imagen.chunks():
-                    destino.write(chunk)
+            imagen_ruta_db = guardar_imagen(imagen, 'productos')
 
-            imagen_ruta_db = f"uploads/productos/{nombre_archivo}"
-
-        activo = 1 if inventario > 0 else 0
+        activo = 1 if inventario > 0 and estado == 'disponible' else 0
 
         with connection.cursor() as cursor:
             cursor.execute("""
@@ -438,6 +609,7 @@ def publicar_producto(request):
                 activo
             ])
 
+        messages.success(request, 'Producto publicado.')
         return redirect('mis_ventas')
 
     return render(request, 'proyectof/publicar_producto.html', {
@@ -486,9 +658,27 @@ def mis_ventas(request):
 
             elif accion == 'eliminar':
                 cursor.execute("""
-                    DELETE FROM productos
-                    WHERE id = %s AND vendedor_id = %s
-                """, [producto_id, usuario_id])
+                    SELECT COUNT(*) FROM ventas WHERE producto_id = %s
+                """, [producto_id])
+
+                tiene_ventas = cursor.fetchone()[0] > 0
+
+                if tiene_ventas:
+                    # Las ventas hacen referencia al producto: se desactiva para conservar el historial
+                    cursor.execute("""
+                        UPDATE productos
+                        SET activo = 0, estado = 'pausado'
+                        WHERE id = %s AND vendedor_id = %s
+                    """, [producto_id, usuario_id])
+
+                    messages.info(request, 'El producto ya tiene ventas registradas, así que se desactivó en lugar de borrarse.')
+                else:
+                    cursor.execute("""
+                        DELETE FROM productos
+                        WHERE id = %s AND vendedor_id = %s
+                    """, [producto_id, usuario_id])
+
+                    messages.success(request, 'Producto eliminado.')
 
         return redirect('mis_ventas')
 
@@ -521,6 +711,9 @@ def mis_ventas(request):
         'usuario_nombre': usuario_nombre,
     })
 
+
+# ---------- Administración ----------
+
 def administrar_usuarios(request):
 
     if not request.session.get('usuario_id'):
@@ -541,7 +734,7 @@ def administrar_usuarios(request):
 
         if accion == 'crear':
             nombre = request.POST.get('nombre')
-            email = request.POST.get('email')
+            email = request.POST.get('email', '').strip().lower()
             password = request.POST.get('password')
             rol = request.POST.get('rol')
             activo = request.POST.get('activo', '1')
@@ -568,8 +761,8 @@ def administrar_usuarios(request):
 
                 mensaje = 'Usuario creado correctamente.'
 
-            except Exception as e:
-                print("ERROR CREAR USUARIO:", e)
+            except IntegrityError as e:
+                logger.warning("No se pudo crear el usuario %s: %s", email, e)
                 error = 'No se pudo crear el usuario. Puede que el correo ya exista.'
 
         elif accion == 'eliminar':
@@ -587,8 +780,8 @@ def administrar_usuarios(request):
 
                     mensaje = 'Usuario eliminado correctamente.'
 
-                except Exception as e:
-                    print("ERROR ELIMINAR USUARIO:", e)
+                except IntegrityError as e:
+                    logger.warning("No se pudo eliminar el usuario %s: %s", usuario_eliminar_id, e)
                     error = 'No se pudo eliminar el usuario. Puede tener compras, ventas o productos relacionados.'
 
     with connection.cursor() as cursor:

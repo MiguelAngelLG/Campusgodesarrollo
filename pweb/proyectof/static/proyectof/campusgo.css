@@ -158,6 +158,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
     text-transform: uppercase;
 }
 
+img.avatar { object-fit: cover; }
+
+.user-link {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: -4px;
+    padding: 4px;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: background .15s;
+}
+
+.user-link:hover,
+.user-link.active { background: rgba(255, 255, 255, .05); }
+
 .user-info { min-width: 0; flex: 1; }
 
 .user-info strong {
@@ -357,6 +375,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .alert-error { background: rgba(255, 107, 107, .1); border-color: rgba(255, 107, 107, .35); color: #ffb4b4; }
 .alert-success { background: rgba(0, 245, 196, .1); border-color: rgba(0, 245, 196, .3); color: var(--neon); }
+.alert-info { background: rgba(0, 196, 255, .1); border-color: rgba(0, 196, 255, .3); color: #9fe6ff; }
 
 /* ---------- Etiquetas ---------- */
 
@@ -564,6 +583,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
     .user-card { padding: 6px; border-radius: 12px; }
     .user-card .user-info { display: none; }
+    .user-link { flex: none; margin: 0; padding: 0; }
 
     .form-grid { grid-template-columns: 1fr; }
 

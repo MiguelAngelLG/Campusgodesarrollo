@@ -1,164 +1,58 @@
-{% extends 'base.html' %}
+{% extends 'auth_base.html' %}
 
 {% block title %}Iniciar sesión{% endblock %}
 
-{% block extra_css %}
+{% block auth_css %}
 <style>
-    .login-page {
-        min-height: 100vh;
-        display: flex;
-        flex-direction: column;
-        background:
-            radial-gradient(circle at 15% 20%, rgba(0, 214, 163, .16), transparent 30%),
-            radial-gradient(circle at 85% 80%, rgba(0, 140, 255, .14), transparent 32%);
-    }
-
-    .login-header { padding: 22px clamp(20px, 6vw, 80px); }
-
-    .login-main {
-        flex: 1;
-        display: grid;
-        grid-template-columns: 1fr minmax(300px, 420px);
-        gap: clamp(32px, 6vw, 80px);
-        align-items: center;
-        padding: 24px clamp(20px, 8vw, 120px) 60px;
-    }
-
-    .hero h1 {
-        font-size: clamp(34px, 6vw, 64px);
-        font-weight: 900;
-        line-height: 1.02;
-        letter-spacing: -2px;
-        margin-bottom: 22px;
-    }
-
-    .hero, .login-card { min-width: 0; }
-
-    .hero h1 span {
-        padding-right: 4px;
-        background: var(--gradient);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        font-style: italic;
-    }
-
-    .hero p { max-width: 520px; color: #b7c1d6; font-size: 18px; line-height: 1.6; }
-
-    .hero-points { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-
-    .login-card {
-        background: rgba(14, 16, 25, .9);
-        border: 1px solid rgba(0, 245, 196, .18);
-        border-radius: 24px;
-        padding: 32px;
-        box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
-        backdrop-filter: blur(8px);
-    }
-
-    .login-card h2 { font-size: 26px; font-weight: 800; }
-    .login-card .page-subtitle { margin-bottom: 24px; }
-
-    .demo {
-        margin-top: 24px;
-        padding-top: 20px;
-        border-top: 1px solid var(--border);
-    }
-
+    .demo { margin-top: 20px; }
     .demo .section-title { margin-bottom: 10px; text-align: center; }
     .demo-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-
-    @media (max-width: 900px) {
-        .login-main { grid-template-columns: 1fr; padding-top: 8px; }
-        .hero h1 { letter-spacing: -1px; }
-        .hero p { font-size: 16px; }
-        .login-card { padding: 24px 20px; }
-    }
 </style>
 {% endblock %}
 
-{% block body %}
-<div class="login-page">
+{% block card %}
 
-    <header class="login-header">
-        <a href="{% url 'login' %}" class="brand">
-            <span class="brand-icon">CG</span>
-            <span>Campus <span class="brand-go">Go</span></span>
-        </a>
-    </header>
+<h2>Bienvenido 👋</h2>
+<p class="page-subtitle">Inicia sesión en tu cuenta</p>
 
-    <main class="login-main">
+<form method="POST" action="{% url 'login' %}">
+    {% csrf_token %}
 
-        <section class="hero">
-            <h1>El mercado<br>de tu <span>campus</span></h1>
-            <p>
-                Compra, vende y descubre productos de tus compañeros universitarios
-                en un solo lugar, con una experiencia moderna, rápida y segura.
-            </p>
-            <div class="hero-points">
-                <span class="badge badge-ok">💻 Tecnología</span>
-                <span class="badge badge-info">📚 Libros</span>
-                <span class="badge badge-gold">🍕 Comida</span>
-                <span class="badge badge-off">👕 Ropa</span>
-            </div>
-        </section>
+    <div class="field">
+        <label for="email">Correo electrónico</label>
+        <input type="email" name="email" id="email" placeholder="tucorreo@campus.edu"
+               autocomplete="email" value="{{ request.POST.email|default:'' }}" required autofocus>
+    </div>
 
-        <section class="login-card">
-            <h2>Bienvenido 👋</h2>
-            <p class="page-subtitle">Inicia sesión en tu cuenta</p>
+    <div class="field">
+        <label for="password">Contraseña</label>
+        <input type="password" name="password" id="password" placeholder="••••••••"
+               autocomplete="current-password" required>
+    </div>
 
-            {% if error %}
-                <div class="alert alert-error">{{ error }}</div>
-            {% endif %}
+    <button type="submit" class="btn btn-primary btn-block">Iniciar sesión →</button>
+</form>
 
-            <form method="POST" action="{% url 'login' %}">
-                {% csrf_token %}
-
-                <div class="field">
-                    <label for="email">Correo electrónico</label>
-                    <input type="email" name="email" id="email" placeholder="tucorreo@campus.edu"
-                           autocomplete="email" value="{{ request.POST.email|default:'' }}" required>
-                </div>
-
-                <div class="field">
-                    <label for="password">Contraseña</label>
-                    <input type="password" name="password" id="password" placeholder="••••••••"
-                           autocomplete="current-password" required>
-                </div>
-
-                <div class="field">
-                    <label for="rol">Tipo de cuenta</label>
-                    <select name="rol" id="rol">
-                        <option value="comprador">Comprador</option>
-                        <option value="vendedor" {% if request.POST.rol == 'vendedor' %}selected{% endif %}>Vendedor</option>
-                        <option value="admin" {% if request.POST.rol == 'admin' %}selected{% endif %}>Administrador</option>
-                    </select>
-                </div>
-
-                <button type="submit" class="btn btn-primary btn-block">Iniciar sesión →</button>
-            </form>
-
-            <div class="demo">
-                <div class="section-title">Cuentas de prueba</div>
-                <div class="demo-buttons">
-                    <button type="button" class="btn btn-ghost btn-sm" onclick="llenarPrueba('cliente@campusgo.com', 'comprador')">Cliente</button>
-                    <button type="button" class="btn btn-ghost btn-sm" onclick="llenarPrueba('vendedor_test@campusgo.com', 'vendedor')">Vendedor</button>
-                    <button type="button" class="btn btn-ghost btn-sm" onclick="llenarPrueba('test@campusgo.com', 'admin')">Admin</button>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
+<div class="demo">
+    <div class="section-title">Cuentas de prueba</div>
+    <div class="demo-buttons">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="llenarPrueba('cliente@campusgo.com')">Cliente</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="llenarPrueba('vendedor_test@campusgo.com')">Vendedor</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="llenarPrueba('test@campusgo.com')">Admin</button>
+    </div>
 </div>
+
+<div class="card-foot">
+    ¿No tienes cuenta? <a href="{% url 'registro' %}">Crear una</a>
+</div>
+
 {% endblock %}
 
 {% block extra_js %}
 <script>
-    function llenarPrueba(email, rol) {
+    function llenarPrueba(email) {
         document.getElementById('email').value = email;
         document.getElementById('password').value = '12345678';
-        document.getElementById('rol').value = rol;
     }
 </script>
 {% endblock %}

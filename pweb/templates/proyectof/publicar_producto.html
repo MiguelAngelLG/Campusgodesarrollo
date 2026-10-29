@@ -14,6 +14,10 @@
     </div>
 </div>
 
+{% if error %}
+    <div class="alert alert-error" style="max-width: 900px;">{{ error }}</div>
+{% endif %}
+
 <form method="POST" enctype="multipart/form-data" class="card" style="max-width: 900px;" onsubmit="this.querySelector('[type=submit]').disabled = true;">
     {% csrf_token %}
 
@@ -53,19 +57,19 @@
         </div>
 
         <div class="field">
-            <label for="estado">Estado</label>
+            <label for="estado">Publicación</label>
             <select id="estado" name="estado" required>
-                <option value="disponible">Disponible</option>
-                <option value="nuevo">Nuevo</option>
-                <option value="usado">Usado</option>
+                <option value="disponible">Disponible: aparece en el catálogo</option>
+                <option value="pausado">Pausado: guardar sin mostrar</option>
             </select>
         </div>
 
         <div class="field full">
             <label>Imagen del producto</label>
             <label class="upload-box">
-                <input type="file" name="imagen" accept="image/*" onchange="previewImage(event)" required>
+                <input type="file" name="imagen" accept=".jpg,.jpeg,.png,.gif,.webp" onchange="previewImage(event)" required>
                 <div id="uploadText">📷 <strong>Elige una imagen</strong> o arrástrala aquí</div>
+                <p class="hint">JPG, PNG, GIF o WEBP de hasta 5 MB.</p>
                 <img id="preview" class="preview" alt="" hidden>
             </label>
         </div>
