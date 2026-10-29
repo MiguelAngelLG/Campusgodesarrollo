@@ -1,374 +1,68 @@
-{% extends 'base.html' %}
+{% extends 'app_base.html' %}
 
-{% block content %}
+{% block title %}Mis compras{% endblock %}
 
-<style>
-    :root {
-        --bg:#05050A;
-        --panel:#0E0E18;
-        --border:rgba(255,255,255,0.08);
-        --neon:#00F5C4;
-        --blue:#00C4FF;
-        --gold:#FFD166;
-        --text:#EEEEF5;
-        --muted:#8B8BA8;
-    }
+{% block page %}
 
-    .app-shell {
-        min-height: calc(100vh - 76px);
-        background:
-            linear-gradient(rgba(0,245,196,.025) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(0,245,196,.025) 1px, transparent 1px),
-            var(--bg);
-        background-size:40px 40px;
-        color:var(--text);
-        display:grid;
-        grid-template-columns:230px 1fr;
-    }
-
-    .sidebar {
-        background:linear-gradient(180deg, #090B13, #070912);
-        border-right:1px solid var(--border);
-        padding:24px 18px;
-        display:flex;
-        flex-direction:column;
-        justify-content:space-between;
-        min-height:calc(100vh - 76px);
-    }
-
-    .side-brand {
-        display:flex;
-        align-items:center;
-        gap:10px;
-        margin-bottom:32px;
-        font-weight:900;
-        font-size:20px;
-    }
-
-    .side-logo {
-        width:38px;
-        height:38px;
-        border-radius:12px;
-        background:linear-gradient(135deg, var(--neon), var(--blue));
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        color:#04110e;
-        box-shadow:0 0 20px rgba(0,245,196,.35);
-    }
-
-    .side-brand span {
-        color:var(--neon);
-    }
-
-    .side-section-title {
-        color:var(--muted);
-        font-size:11px;
-        text-transform:uppercase;
-        letter-spacing:.14em;
-        margin:20px 0 10px;
-    }
-
-    .side-link {
-        display:flex;
-        align-items:center;
-        gap:10px;
-        padding:12px 14px;
-        border-radius:14px;
-        color:var(--muted);
-        text-decoration:none;
-        font-weight:700;
-        margin-bottom:8px;
-        transition:.2s;
-    }
-
-    .side-link:hover,
-    .side-link.active {
-        background:rgba(0,245,196,.12);
-        color:var(--neon);
-    }
-
-    .side-user {
-        background:var(--panel);
-        border:1px solid var(--border);
-        border-radius:18px;
-        padding:16px;
-    }
-
-    .side-user strong {
-        display:block;
-        color:white;
-        margin-bottom:4px;
-    }
-
-    .side-user span {
-        color:var(--muted);
-        font-size:13px;
-    }
-
-    .content {
-        padding:28px;
-    }
-
-    .page-top {
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        margin-bottom:26px;
-    }
-
-    .page-title {
-        font-size:30px;
-        font-weight:900;
-    }
-
-    .summary-card {
-        background:var(--panel);
-        border:1px solid var(--border);
-        border-radius:18px;
-        padding:20px;
-        margin-bottom:24px;
-    }
-
-    .summary-label {
-        color:var(--muted);
-        font-size:12px;
-        text-transform:uppercase;
-        letter-spacing:.12em;
-    }
-
-    .summary-value {
-        color:var(--neon);
-        font-size:30px;
-        font-weight:900;
-        margin-top:8px;
-    }
-
-    .section-title {
-        color:var(--muted);
-        text-transform:uppercase;
-        letter-spacing:.12em;
-        font-size:13px;
-        margin-bottom:16px;
-        font-weight:800;
-    }
-
-    .compras-grid {
-        display:grid;
-        grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
-        gap:16px;
-    }
-
-    .compra-card {
-        background:var(--panel);
-        border:1px solid var(--border);
-        border-radius:20px;
-        overflow:hidden;
-        transition:.2s;
-    }
-
-    .compra-card:hover {
-        transform:translateY(-5px);
-        border-color:rgba(0,245,196,.35);
-        box-shadow:0 18px 40px rgba(0,0,0,.45);
-    }
-
-    .compra-img {
-        height:165px;
-        background:rgba(0,196,255,.07);
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        font-size:48px;
-        position:relative;
-        overflow:hidden;
-    }
-
-    .compra-img img {
-        width:100%;
-        height:100%;
-        object-fit:cover;
-        position:absolute;
-        inset:0;
-    }
-
-    .compra-body {
-        padding:14px;
-    }
-
-    .compra-cat {
-        font-size:10px;
-        color:var(--muted);
-        text-transform:uppercase;
-        letter-spacing:.12em;
-        margin-bottom:6px;
-    }
-
-    .compra-name {
-        font-size:15px;
-        font-weight:800;
-        margin-bottom:8px;
-    }
-
-    .compra-desc {
-        color:var(--muted);
-        font-size:12px;
-        line-height:1.4;
-        height:34px;
-        overflow:hidden;
-        margin-bottom:12px;
-    }
-
-    .compra-footer {
-        display:flex;
-        justify-content:space-between;
-        align-items:end;
-        gap:10px;
-    }
-
-    .compra-price {
-        color:var(--neon);
-        font-size:18px;
-        font-weight:900;
-    }
-
-    .compra-meta {
-        color:var(--muted);
-        font-size:12px;
-        text-align:right;
-    }
-
-    .empty-state {
-        background:var(--panel);
-        border:1px solid var(--border);
-        border-radius:22px;
-        padding:50px;
-        text-align:center;
-        color:var(--muted);
-    }
-
-    .empty-state a {
-        display:inline-block;
-        margin-top:18px;
-        color:#05050A;
-        background:var(--neon);
-        padding:12px 18px;
-        border-radius:14px;
-        font-weight:900;
-        text-decoration:none;
-    }
-
-    @media(max-width:1000px) {
-        .app-shell {
-            grid-template-columns:1fr;
-        }
-
-        .sidebar {
-            min-height:auto;
-        }
-    }
-</style>
-
-<div class="app-shell">
-
-    <aside class="sidebar">
-
-        <div>
-            <div class="side-brand">
-                <div class="side-logo">🏫</div>
-                Campus <span>Go</span>
-            </div>
-
-            <div class="side-section-title">Menú</div>
-
-            <a href="/catalogo" class="side-link">🛍️ Catálogo</a>
-            <a href="/favoritos/" class="side-link">❤️ Favoritos</a>
-            <a href="/mis-compras/" class="side-link active">📦 Mis compras</a>
-
-            {% if usuario_rol == 'vendedor' or usuario_rol == 'admin' %}
-                <div class="side-section-title">Ventas</div>
-                <a href="/publicar-producto/" class="side-link">➕ Publicar producto</a>
-                <a href="/mis-ventas/" class="side-link">📊 Mis ventas</a>
-            {% endif %}
-
-            {% if usuario_rol == 'admin' %}
-                <div class="side-section-title">Admin</div>
-                <a href="/administrar-usuarios/" class="side-link">👥 Administrar usuarios</a>
-            {% endif %}
-        </div>
-
-        <div class="side-user">
-            <strong>{{ usuario_nombre }}</strong>
-            <span>{{ usuario_rol }}</span>
-        </div>
-
-    </aside>
-
-    <main class="content">
-
-        <div class="page-top">
-            <h1 class="page-title">Mis compras 📦</h1>
-        </div>
-
-        <div class="summary-card">
-            <div class="summary-label">Compras realizadas</div>
-            <div class="summary-value">{{ compras|length }}</div>
-        </div>
-
-        <div class="section-title">✦ Historial de productos comprados</div>
-
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Mis compras</h1>
+        <p class="page-subtitle">Historial de productos que has comprado.</p>
+    </div>
+    <div class="page-actions">
         {% if compras %}
-
-            <div class="compras-grid">
-
-                {% for c in compras %}
-                    <div class="compra-card">
-
-                        <div class="compra-img">
-                            {% if c.imagen %}
-                                <img src="/{{ c.imagen }}" alt="{{ c.nombre }}">
-                            {% else %}
-                                📦
-                            {% endif %}
-                        </div>
-
-                        <div class="compra-body">
-                            <div class="compra-cat">{{ c.categoria }}</div>
-                            <div class="compra-name">{{ c.nombre }}</div>
-
-                            <div class="compra-desc">
-                                {{ c.descripcion }}
-                            </div>
-
-                            <div class="compra-footer">
-                                <div>
-                                    <div class="compra-price">${{ c.precio_pagado }}</div>
-                                    <div class="compra-meta">Cantidad: {{ c.cantidad }}</div>
-                                </div>
-
-                                <div class="compra-meta">
-                                    {{ c.fecha }}
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                {% endfor %}
-
-            </div>
-
-        {% else %}
-
-            <div class="empty-state">
-                <h2>No tienes compras todavía</h2>
-                <p>Cuando confirmes una compra desde el checkout, aparecerá aquí.</p>
-                <a href="{% url 'catalogo' %}">Ir al catálogo<a>
-            </div>
-
+            <span class="badge badge-info">{{ compras|length }} compra{{ compras|length|pluralize }}</span>
         {% endif %}
-
-    </main>
-
+        <a href="{% url 'catalogo' %}" class="btn btn-soft">🛍️ Seguir comprando</a>
+    </div>
 </div>
 
+{% if compras %}
+
+    <div class="product-grid">
+        {% for c in compras %}
+            <article class="product-card">
+
+                <div class="product-media">
+                    {% if c.imagen %}
+                        <img src="/{{ c.imagen }}" alt="{{ c.nombre }}" loading="lazy">
+                    {% else %}
+                        📦
+                    {% endif %}
+                    <span class="badge badge-info">× {{ c.cantidad }}</span>
+                </div>
+
+                <div class="product-body">
+                    <div class="product-cat">{{ c.categoria }}</div>
+                    <h3 class="product-name">{{ c.nombre }}</h3>
+                    {% if c.descripcion %}<p class="product-desc">{{ c.descripcion }}</p>{% endif %}
+
+                    <div class="product-footer">
+                        <div class="price">${{ c.precio_pagado }}</div>
+                        <span class="product-meta">{{ c.fecha|date:"d M Y, H:i" }}</span>
+                    </div>
+                </div>
+
+            </article>
+        {% endfor %}
+    </div>
+
+{% else %}
+
+    <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h2>No tienes compras todavía</h2>
+        <p>Cuando confirmes una compra desde el carrito, aparecerá aquí.</p>
+        <a href="{% url 'catalogo' %}" class="btn btn-primary">Ir al catálogo</a>
+    </div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Si llegamos aquí después de comprar, el carrito enviado ya no hace falta
+    sessionStorage.removeItem('campusgo_cart_enviado');
+</script>
 {% endblock %}

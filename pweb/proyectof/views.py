@@ -47,6 +47,11 @@ def login_view(request):
     return render(request, 'proyectof/login.html')
 
 
+def logout_view(request):
+    request.session.flush()
+    return redirect('login')
+
+
 def catalogo(request):
 
     usuario_rol = request.session.get('usuario_rol')

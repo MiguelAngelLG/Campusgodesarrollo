@@ -1,0 +1,49 @@
+{% with actual=request.resolver_match.url_name %}
+<aside class="sidebar">
+
+    <a href="{% url 'catalogo' %}" class="brand">
+        <span class="brand-icon">CG</span>
+        <span>Campus <span class="brand-go">Go</span></span>
+    </a>
+
+    <nav class="nav">
+        <div class="nav-section">Menú</div>
+        <a href="{% url 'catalogo' %}" class="nav-link{% if actual == 'catalogo' %} active{% endif %}">
+            <span class="nav-icon">🛍️</span> Catálogo
+        </a>
+        <a href="{% url 'favoritos' %}" class="nav-link{% if actual == 'favoritos' %} active{% endif %}">
+            <span class="nav-icon">❤️</span> Favoritos
+        </a>
+        <a href="{% url 'mis_compras' %}" class="nav-link{% if actual == 'mis_compras' %} active{% endif %}">
+            <span class="nav-icon">📦</span> Mis compras
+        </a>
+
+        {% if usuario_rol == 'vendedor' or usuario_rol == 'admin' %}
+            <div class="nav-section">Ventas</div>
+            <a href="{% url 'publicar_producto' %}" class="nav-link{% if actual == 'publicar_producto' %} active{% endif %}">
+                <span class="nav-icon">➕</span> Publicar producto
+            </a>
+            <a href="{% url 'mis_ventas' %}" class="nav-link{% if actual == 'mis_ventas' %} active{% endif %}">
+                <span class="nav-icon">📊</span> Mis productos
+            </a>
+        {% endif %}
+
+        {% if usuario_rol == 'admin' %}
+            <div class="nav-section">Admin</div>
+            <a href="{% url 'administrar_usuarios' %}" class="nav-link{% if actual == 'administrar_usuarios' %} active{% endif %}">
+                <span class="nav-icon">👥</span> Usuarios
+            </a>
+        {% endif %}
+    </nav>
+
+    <div class="user-card">
+        <div class="avatar">{{ usuario_nombre|default:"?"|slice:":1" }}</div>
+        <div class="user-info">
+            <strong>{{ usuario_nombre }}</strong>
+            <span>{{ usuario_rol }}</span>
+        </div>
+        <a href="{% url 'logout' %}" class="logout" title="Cerrar sesión" aria-label="Cerrar sesión">⏻</a>
+    </div>
+
+</aside>
+{% endwith %}

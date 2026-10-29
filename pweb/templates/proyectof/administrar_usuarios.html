@@ -1,395 +1,152 @@
-{% extends 'base.html' %}
+{% extends 'app_base.html' %}
 
-{% block content %}
+{% block title %}Usuarios{% endblock %}
 
+{% block extra_css %}
 <style>
-    :root {
-        --bg:#05050A;
-        --panel:#0E0E18;
-        --border:rgba(255,255,255,0.08);
-        --neon:#00F5C4;
-        --blue:#00C4FF;
-        --red:#FF6B6B;
-        --gold:#FFD166;
-        --text:#EEEEF5;
-        --muted:#8B8BA8;
+    .admin-grid {
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        gap: 24px;
+        align-items: start;
     }
 
-    .app-shell {
-        min-height: calc(100vh - 76px);
-        background:
-            linear-gradient(rgba(0,245,196,.025) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(0,245,196,.025) 1px, transparent 1px),
-            var(--bg);
-        background-size:40px 40px;
-        color:var(--text);
-        display:grid;
-        grid-template-columns:230px 1fr;
-    }
+    .user-cell { display: flex; align-items: center; gap: 10px; }
+    .user-cell .avatar { width: 32px; height: 32px; font-size: 13px; }
+    .you { color: var(--muted); font-size: 12px; }
 
-    .sidebar {
-        background:linear-gradient(180deg, #090B13, #070912);
-        border-right:1px solid var(--border);
-        padding:24px 18px;
-        display:flex;
-        flex-direction:column;
-        justify-content:space-between;
-        min-height:calc(100vh - 76px);
-    }
-
-    .side-brand {
-        display:flex;
-        align-items:center;
-        gap:10px;
-        margin-bottom:32px;
-        font-weight:900;
-        font-size:20px;
-    }
-
-    .side-logo {
-        width:38px;
-        height:38px;
-        border-radius:12px;
-        background:linear-gradient(135deg, var(--neon), var(--blue));
-        display:flex;
-        align-items:center;
-        justify-content:center;
-        color:#04110e;
-    }
-
-    .side-brand span {
-        color:var(--neon);
-    }
-
-    .side-section-title {
-        color:var(--muted);
-        font-size:11px;
-        text-transform:uppercase;
-        letter-spacing:.14em;
-        margin:20px 0 10px;
-    }
-
-    .side-link {
-        display:flex;
-        align-items:center;
-        gap:10px;
-        padding:12px 14px;
-        border-radius:14px;
-        color:var(--muted);
-        text-decoration:none;
-        font-weight:700;
-        margin-bottom:8px;
-    }
-
-    .side-link:hover,
-    .side-link.active {
-        background:rgba(0,245,196,.12);
-        color:var(--neon);
-    }
-
-    .side-user {
-        background:var(--panel);
-        border:1px solid var(--border);
-        border-radius:18px;
-        padding:16px;
-    }
-
-    .side-user strong {
-        display:block;
-        color:white;
-        margin-bottom:4px;
-    }
-
-    .side-user span {
-        color:var(--muted);
-        font-size:13px;
-    }
-
-    .content {
-        padding:32px;
-    }
-
-    .page-title {
-        font-size:32px;
-        font-weight:900;
-        margin-bottom:24px;
-    }
-
-    .grid {
-        display:grid;
-        grid-template-columns:380px 1fr;
-        gap:24px;
-        align-items:start;
-    }
-
-    .card {
-        background:var(--panel);
-        border:1px solid var(--border);
-        border-radius:22px;
-        padding:24px;
-    }
-
-    .card h2 {
-        margin-bottom:18px;
-        font-size:20px;
-    }
-
-    .field {
-        margin-bottom:16px;
-    }
-
-    .field label {
-        display:block;
-        color:var(--muted);
-        font-size:13px;
-        margin-bottom:8px;
-        font-weight:700;
-    }
-
-    .field input,
-    .field select {
-        width:100%;
-        background:#0A0B12;
-        border:1px solid var(--border);
-        border-radius:14px;
-        color:white;
-        padding:13px;
-        outline:none;
-    }
-
-    .submit-btn {
-        width:100%;
-        border:none;
-        border-radius:16px;
-        padding:15px;
-        background:linear-gradient(135deg,var(--neon),var(--blue));
-        color:#04110e;
-        font-weight:900;
-        cursor:pointer;
-    }
-
-    .alert-success {
-        background:rgba(0,245,196,.12);
-        border:1px solid rgba(0,245,196,.28);
-        color:var(--neon);
-        padding:14px;
-        border-radius:14px;
-        margin-bottom:18px;
-    }
-
-    .alert-error {
-        background:rgba(255,107,107,.12);
-        border:1px solid rgba(255,107,107,.28);
-        color:var(--red);
-        padding:14px;
-        border-radius:14px;
-        margin-bottom:18px;
-    }
-
-    .users-table {
-        width:100%;
-        border-collapse:collapse;
-    }
-
-    .users-table th,
-    .users-table td {
-        padding:14px;
-        border-bottom:1px solid var(--border);
-        text-align:left;
-        font-size:14px;
-    }
-
-    .users-table th {
-        color:var(--muted);
-        font-size:12px;
-        text-transform:uppercase;
-        letter-spacing:.12em;
-    }
-
-    .role {
-        padding:6px 10px;
-        border-radius:999px;
-        background:rgba(0,196,255,.12);
-        color:var(--blue);
-        font-weight:800;
-        font-size:12px;
-    }
-
-    .active {
-        color:var(--neon);
-        font-weight:900;
-    }
-
-    .inactive {
-        color:var(--red);
-        font-weight:900;
-    }
-
-    .delete-btn {
-        border:none;
-        border-radius:12px;
-        background:rgba(255,107,107,.12);
-        color:var(--red);
-        border:1px solid rgba(255,107,107,.28);
-        padding:10px 12px;
-        cursor:pointer;
-        font-weight:900;
-    }
-
-    @media(max-width:1000px) {
-        .app-shell {
-            grid-template-columns:1fr;
-        }
-
-        .grid {
-            grid-template-columns:1fr;
-        }
+    @media (max-width: 1100px) {
+        .admin-grid { grid-template-columns: 1fr; }
     }
 </style>
+{% endblock %}
 
-<div class="app-shell">
+{% block page %}
 
-    <aside class="sidebar">
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Usuarios</h1>
+        <p class="page-subtitle">Crea cuentas y administra el acceso a Campus Go.</p>
+    </div>
+    <span class="badge badge-info">{{ usuarios|length }} registrado{{ usuarios|length|pluralize }}</span>
+</div>
 
-        <div>
-            <div class="side-brand">
-                <div class="side-logo">🏫</div>
-                Campus <span>Go</span>
+{% if mensaje %}
+    <div class="alert alert-success">{{ mensaje }}</div>
+{% endif %}
+
+{% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="admin-grid">
+
+    <section class="card">
+        <h2 class="card-title">Crear usuario</h2>
+
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="crear">
+
+            <div class="field">
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" name="nombre" required>
             </div>
 
-            <div class="side-section-title">Menú</div>
-
-            <a href="/catalogo/" class="side-link">🛍️ Catálogo</a>
-            <a href="/favoritos/" class="side-link">❤️ Favoritos</a>
-            <a href="/mis-compras/" class="side-link">📦 Mis compras</a>
-
-            <div class="side-section-title">Ventas</div>
-            <a href="/publicar-producto/" class="side-link">➕ Publicar producto</a>
-            <a href="/mis-ventas/" class="side-link">📊 Mis ventas</a>
-
-            <div class="side-section-title">Admin</div>
-            <a href="/administrar-usuarios/" class="side-link active">👥 Administrar usuarios</a>
-        </div>
-
-        <div class="side-user">
-            <strong>{{ usuario_nombre }}</strong>
-            <span>{{ usuario_rol }}</span>
-        </div>
-
-    </aside>
-
-    <main class="content">
-
-        <h1 class="page-title">Administrar usuarios 👥</h1>
-
-        {% if mensaje %}
-            <div class="alert-success">{{ mensaje }}</div>
-        {% endif %}
-
-        {% if error %}
-            <div class="alert-error">{{ error }}</div>
-        {% endif %}
-
-        <div class="grid">
-
-            <div class="card">
-                <h2>Crear usuario</h2>
-
-                <form method="POST">
-                    {% csrf_token %}
-
-                    <input type="hidden" name="accion" value="crear">
-
-                    <div class="field">
-                        <label>Nombre</label>
-                        <input type="text" name="nombre" required>
-                    </div>
-
-                    <div class="field">
-                        <label>Email</label>
-                        <input type="email" name="email" required>
-                    </div>
-
-                    <div class="field">
-                        <label>Contraseña</label>
-                        <input type="password" name="password" required>
-                    </div>
-
-                    <div class="field">
-                        <label>Rol</label>
-                        <select name="rol" required>
-                            <option value="comprador">Comprador</option>
-                            <option value="vendedor">Vendedor</option>
-                            <option value="admin">Admin</option>
-                        </select>
-                    </div>
-
-                    <div class="field">
-                        <label>Estado</label>
-                        <select name="activo" required>
-                            <option value="1">Activo</option>
-                            <option value="0">Inactivo</option>
-                        </select>
-                    </div>
-
-                    <button type="submit" class="submit-btn">
-                        Crear usuario
-                    </button>
-                </form>
+            <div class="field">
+                <label for="email">Correo electrónico</label>
+                <input type="email" id="email" name="email" autocomplete="off" required>
             </div>
 
-            <div class="card">
-                <h2>Usuarios registrados</h2>
+            <div class="field">
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" name="password" minlength="8" autocomplete="new-password" required>
+                <p class="hint">Mínimo 8 caracteres.</p>
+            </div>
 
-                <table class="users-table">
-                    <thead>
+            <div class="form-grid" style="margin-bottom: 22px;">
+                <div class="field">
+                    <label for="rol">Rol</label>
+                    <select id="rol" name="rol" required>
+                        <option value="comprador">Comprador</option>
+                        <option value="vendedor">Vendedor</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label for="activo">Estado</label>
+                    <select id="activo" name="activo" required>
+                        <option value="1">Activo</option>
+                        <option value="0">Inactivo</option>
+                    </select>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">Crear usuario</button>
+        </form>
+    </section>
+
+    <section class="card">
+        <h2 class="card-title">Usuarios registrados</h2>
+
+        <div class="table-wrap">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for u in usuarios %}
                         <tr>
-                            <th>ID</th>
-                            <th>Nombre</th>
-                            <th>Email</th>
-                            <th>Rol</th>
-                            <th>Activo</th>
-                            <th>Acción</th>
-                        </tr>
-                    </thead>
+                            <td>
+                                <div class="user-cell">
+                                    <div class="avatar">{{ u.nombre|slice:":1" }}</div>
+                                    <div>
+                                        <strong>{{ u.nombre }}</strong>
+                                        {% if u.id == usuario_id %}<span class="you">(tú)</span>{% endif %}
+                                        <div class="muted" style="font-size: 13px;">{{ u.email }}</div>
+                                    </div>
+                                </div>
+                            </td>
 
-                    <tbody>
-                        {% for u in usuarios %}
-                            <tr>
-                                <td>{{ u.id }}</td>
-                                <td>{{ u.nombre }}</td>
-                                <td>{{ u.email }}</td>
-                                <td><span class="role">{{ u.rol }}</span></td>
+                            <td>
+                                <span class="badge {% if u.rol == 'admin' %}badge-gold{% elif u.rol == 'vendedor' %}badge-info{% else %}badge-ok{% endif %}">
+                                    {{ u.rol }}
+                                </span>
+                            </td>
 
-                                <td>
-                                    {% if u.activo == 1 %}
-                                        <span class="active">Sí</span>
-                                    {% else %}
-                                        <span class="inactive">No</span>
-                                    {% endif %}
-                                </td>
+                            <td>
+                                {% if u.activo == 1 %}
+                                    <span class="badge badge-ok">● Activo</span>
+                                {% else %}
+                                    <span class="badge badge-off">● Inactivo</span>
+                                {% endif %}
+                            </td>
 
-                                <td>
-                                    <form method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar este usuario?')">
+                            <td style="text-align: right;">
+                                {% if u.id != usuario_id %}
+                                    <form method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar a {{ u.nombre|escapejs }}?')">
                                         {% csrf_token %}
                                         <input type="hidden" name="accion" value="eliminar">
                                         <input type="hidden" name="usuario_id" value="{{ u.id }}">
-
-                                        <button type="submit" class="delete-btn">
-                                            Eliminar
-                                        </button>
+                                        <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
                                     </form>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-
-            </div>
-
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4" class="muted">No hay usuarios registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
-
-    </main>
+    </section>
 
 </div>
 
