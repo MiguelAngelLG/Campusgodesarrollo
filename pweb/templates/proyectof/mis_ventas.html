@@ -2,27 +2,6 @@
 
 {% block title %}Mis productos{% endblock %}
 
-{% block extra_css %}
-<style>
-    .stock {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 12px;
-        padding: 10px 12px;
-        background: rgba(255, 255, 255, .03);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-    }
-
-    .stock-num { font-size: 22px; font-weight: 800; color: var(--gold); line-height: 1.1; }
-
-    .stock-controls { display: flex; gap: 6px; }
-
-    .stock-form { margin-top: 12px; }
-</style>
-{% endblock %}
-
 {% block page %}
 
 <div class="page-head">
@@ -42,54 +21,7 @@
 
     <div class="product-grid">
         {% for p in productos %}
-            <article class="product-card">
-
-                <div class="product-media">
-                    {% if p.imagen %}
-                        <img src="/{{ p.imagen }}" alt="{{ p.nombre }}" loading="lazy">
-                    {% else %}
-                        📦
-                    {% endif %}
-
-                    {% if p.activo == 1 %}
-                        <span class="badge badge-ok">● Activo</span>
-                    {% else %}
-                        <span class="badge badge-off">● Inactivo</span>
-                    {% endif %}
-                </div>
-
-                <div class="product-body">
-                    <div class="product-cat">{{ p.categoria }}</div>
-                    <h3 class="product-name">{{ p.nombre }}</h3>
-                    {% if p.descripcion %}<p class="product-desc">{{ p.descripcion }}</p>{% endif %}
-                    <div class="price" style="margin-top: 10px;">${{ p.precio }}</div>
-
-                    <form method="POST" action="{% url 'mis_ventas' %}" class="stock-form">
-                        {% csrf_token %}
-                        <input type="hidden" name="producto_id" value="{{ p.id }}">
-
-                        <div class="stock">
-                            <div>
-                                <div class="muted" style="font-size: 12px;">Inventario</div>
-                                <div class="stock-num">{{ p.inventario }}</div>
-                            </div>
-
-                            <div class="stock-controls">
-                                <button type="submit" name="accion" value="restar" class="btn btn-icon btn-warn"
-                                        title="Restar uno" aria-label="Restar uno" {% if p.inventario <= 0 %}disabled{% endif %}>−</button>
-                                <button type="submit" name="accion" value="sumar" class="btn btn-icon btn-soft"
-                                        title="Sumar uno" aria-label="Sumar uno">+</button>
-                            </div>
-                        </div>
-
-                        <button type="submit" name="accion" value="eliminar" class="btn btn-sm btn-danger btn-block" style="margin-top: 10px;"
-                                onclick="return confirm('¿Seguro que quieres eliminar «{{ p.nombre|escapejs }}»?')">
-                            Eliminar producto
-                        </button>
-                    </form>
-                </div>
-
-            </article>
+            {% include 'partials/product_card.html' with producto=p tipo='venta' %}
         {% endfor %}
     </div>
 

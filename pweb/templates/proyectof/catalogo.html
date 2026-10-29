@@ -164,37 +164,7 @@
 
     <div class="product-grid" id="productsGrid">
         {% for p in productos %}
-            <article class="product-card" data-nombre="{{ p.nombre|lower }}" data-categoria="{{ p.categoria|lower }}">
-
-                <div class="product-media">
-                    {% if p.imagen %}
-                        <img src="/{{ p.imagen }}" alt="{{ p.nombre }}" loading="lazy">
-                    {% else %}
-                        📦
-                    {% endif %}
-                </div>
-
-                <div class="product-body">
-                    <div class="product-cat">{{ p.categoria }}</div>
-                    <h3 class="product-name">{{ p.nombre }}</h3>
-                    {% if p.descripcion %}<p class="product-desc">{{ p.descripcion }}</p>{% endif %}
-                    <div class="product-meta">👤 {{ p.vendedor_nombre|default:"Vendedor" }}</div>
-
-                    <div class="product-footer">
-                        <div class="price">${{ p.precio }}</div>
-
-                        <div class="product-actions">
-                            <a href="{% url 'agregar_favorito' p.id %}" class="btn btn-icon btn-fav" title="Agregar a favoritos" aria-label="Agregar a favoritos">♥</a>
-                            <button type="button" class="btn btn-icon btn-soft js-agregar" title="Agregar al carrito" aria-label="Agregar al carrito"
-                                    data-id="{{ p.id }}"
-                                    data-nombre="{{ p.nombre }}"
-                                    data-precio="{{ p.precio }}"
-                                    data-imagen="{% if p.imagen %}/{{ p.imagen }}{% endif %}">+</button>
-                        </div>
-                    </div>
-                </div>
-
-            </article>
+            {% include 'partials/product_card.html' with producto=p tipo='catalogo' %}
         {% endfor %}
     </div>
 

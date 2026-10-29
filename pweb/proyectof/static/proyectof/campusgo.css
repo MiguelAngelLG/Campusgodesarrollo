@@ -483,6 +483,22 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .price { color: var(--neon); font-size: 19px; font-weight: 800; }
 
+/* Controles de inventario (tarjeta tipo "venta") */
+.stock-form { margin-top: 12px; }
+
+.stock {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, .03);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.stock-num { font-size: 22px; font-weight: 800; color: var(--gold); line-height: 1.1; }
+.stock-controls { display: flex; gap: 6px; }
+
 /* ---------- Estado vacío ---------- */
 
 .empty-state {

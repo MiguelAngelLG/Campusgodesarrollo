@@ -18,29 +18,7 @@
 
     <div class="product-grid">
         {% for p in favoritos %}
-            <article class="product-card">
-
-                <div class="product-media">
-                    {% if p.imagen %}
-                        <img src="/{{ p.imagen }}" alt="{{ p.nombre }}" loading="lazy">
-                    {% else %}
-                        📦
-                    {% endif %}
-                </div>
-
-                <div class="product-body">
-                    <div class="product-cat">{{ p.categoria }}</div>
-                    <h3 class="product-name">{{ p.nombre }}</h3>
-                    {% if p.descripcion %}<p class="product-desc">{{ p.descripcion }}</p>{% endif %}
-                    <div class="product-meta">👤 {{ p.vendedor_nombre|default:"Vendedor" }}</div>
-
-                    <div class="product-footer">
-                        <div class="price">${{ p.precio }}</div>
-                        <a href="{% url 'quitar_favorito' p.id %}" class="btn btn-sm btn-danger" title="Quitar de favoritos">✕ Quitar</a>
-                    </div>
-                </div>
-
-            </article>
+            {% include 'partials/product_card.html' with producto=p tipo='favorito' %}
         {% endfor %}
     </div>
 

@@ -21,29 +21,7 @@
 
     <div class="product-grid">
         {% for c in compras %}
-            <article class="product-card">
-
-                <div class="product-media">
-                    {% if c.imagen %}
-                        <img src="/{{ c.imagen }}" alt="{{ c.nombre }}" loading="lazy">
-                    {% else %}
-                        📦
-                    {% endif %}
-                    <span class="badge badge-info">× {{ c.cantidad }}</span>
-                </div>
-
-                <div class="product-body">
-                    <div class="product-cat">{{ c.categoria }}</div>
-                    <h3 class="product-name">{{ c.nombre }}</h3>
-                    {% if c.descripcion %}<p class="product-desc">{{ c.descripcion }}</p>{% endif %}
-
-                    <div class="product-footer">
-                        <div class="price">${{ c.precio_pagado }}</div>
-                        <span class="product-meta">{{ c.fecha|date:"d M Y, H:i" }}</span>
-                    </div>
-                </div>
-
-            </article>
+            {% include 'partials/product_card.html' with producto=c tipo='compra' %}
         {% endfor %}
     </div>
 
