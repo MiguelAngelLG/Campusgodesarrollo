@@ -14,6 +14,7 @@ Pull Request (PR) quedó, para poder citarlo en los reportes de avance.
 | 29/10/2026 | Entregables de la materia y README del proyecto | — | #7 |
 | 29/10/2026 | Primer PR de un integrante (Marcos) desplegado con éxito | 1 | #8 |
 | 29/10/2026 | Fase 1 del recomendador: hechos y limpieza de datos, comando `muestreo` | 3–4 | #10 |
+| 29/10/2026 | Fase 2 del recomendador: perfil de consumo con R2, visible en *Mi perfil* | 5 | #11 |
 
 ---
 
@@ -92,7 +93,7 @@ La presentación del examen (documento 05) encontró problemas en los datos. Lo 
 | 2. Análisis de la base de datos | ✅ Realizada | ✅ Realizada |
 | 3. Selección y preparación de datos | ✅ Realizada | ✅ Se corrigió la causa de los checkouts repetidos |
 | 4. Pruebas con la API de IA | 🔄 En curso | 🔄 En curso |
-| 5. Perfil de consumo | ⏳ Pendiente | ⏳ Siguiente fase |
+| 5. Perfil de consumo | ⏳ Pendiente | ✅ Realizada (fase 2) |
 | 6. Desarrollo del recomendador | ⏳ Pendiente | ⏳ Pendiente |
 | 7. Integración con Campus Go | ⏳ Pendiente | 🟡 Base lista (componentes de diseño) |
 | 8. Pruebas y evaluación | ⏳ Pendiente | 🟡 Base lista (pruebas automáticas) |
@@ -103,7 +104,7 @@ La presentación del examen (documento 05) encontró problemas en los datos. Lo 
 |---|---|---|---|
 | 0 | Esta bitácora | — | Avance 2 (5 nov) |
 | 1 | ✅ Hechos y limpieza de datos (`hechos.py`, R4, duplicados, comando `muestreo`) | 3–4 | Avance 2 |
-| 2 | Perfil de consumo (pesos por categoría, R2) visible en *Mi perfil* | 5 | Avance 2 |
+| 2 | ✅ Perfil de consumo (pesos por categoría, R2) visible en *Mi perfil* | 5 | Avance 2 |
 | 3 | Pruebas con la API de IA (comando `probar_ia`, llave fuera del código) | 4 | Avance 2 |
 | 4 | Motor de inferencia: reglas R1–R5 con explicación, Bayes y A* | 6 | Avance 3 (26 nov) |
 | 5 | "Recomendado para ti" en el catálogo y productos relacionados | 7 | Avance 3 |
@@ -131,3 +132,20 @@ Detalle completo: [docs/recomendador/HECHOS-Y-LIMPIEZA.md](../recomendador/HECHO
   duplicados, cuentas demo, candidatos y exportación sin datos personales).
 - Se corrigió un riesgo en el corredor de pruebas: si solo se ejecutaban pruebas sin base de
   datos, podía cargar el esquema (con `DROP TABLE`) en la base real.
+
+## 8. Fase 2 — Perfil de consumo (etapa 5)
+
+Detalle completo: [docs/recomendador/PERFIL-DE-CONSUMO.md](../recomendador/PERFIL-DE-CONSUMO.md).
+
+- `perfil.py` calcula, para cada usuario, compras, gasto, ticket promedio, el **peso de cada
+  categoría** y su categoría dominante, a partir del historial limpio de la fase 1.
+- El peso es la proporción de **compras** por categoría (no de unidades ni de dinero), para
+  que un pedido grande o un producto caro no dominen el perfil.
+- **Regla R2 implementada:** con 3 o más compras en una categoría, su peso se multiplica por 1.5.
+- El perfil se muestra en **Mi perfil** ("Tu perfil de consumo"), con una barra por categoría y
+  la etiqueta *Frecuente* cuando aplica R2.
+- Comando `python manage.py perfil` para obtener los perfiles reales para los reportes.
+- **Resultado:** 7 usuarios con perfil. Solo Usuario_21 tiene un perfil variado (6 categorías,
+  R2 en servicios y tecnología); los demás compraron en una sola categoría. Esto confirma que el
+  motor necesitará popularidad y Bayes para los historiales cortos.
+- 7 pruebas automáticas nuevas (pesos, R2, desempates, usuario sin compras, la página y el comando).

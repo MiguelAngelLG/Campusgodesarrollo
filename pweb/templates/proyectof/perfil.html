@@ -28,6 +28,19 @@
         cursor: pointer;
     }
 
+    .consumo { max-width: 980px; margin-top: 24px; }
+    .consumo .stats { margin-bottom: 22px; }
+    .consumo .stat-value { font-size: 22px; }
+
+    .categoria-fila { margin-bottom: 16px; }
+    .categoria-cabecera { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 6px; }
+    .categoria-cabecera strong { display: inline-flex; align-items: center; gap: 8px; }
+    .barra { height: 10px; border-radius: 99px; background: var(--input); border: 1px solid var(--border); overflow: hidden; }
+    .barra span { display: block; height: 100%; background: var(--gradient); border-radius: 99px; }
+
+    .productos-frecuentes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .nota { margin-top: 18px; font-size: 13px; }
+
     @media (max-width: 900px) {
         .perfil-grid { grid-template-columns: 1fr; }
     }
@@ -39,7 +52,7 @@
 <div class="page-head">
     <div>
         <h1 class="page-title">Mi perfil</h1>
-        <p class="page-subtitle">Actualiza tus datos y tu contraseña.</p>
+        <p class="page-subtitle">Actualiza tus datos y revisa tu perfil de consumo.</p>
     </div>
 </div>
 
@@ -108,6 +121,56 @@
     </section>
 
 </div>
+
+<section class="card consumo">
+    <h2 class="card-title">Tu perfil de consumo</h2>
+
+    {% if perfil_consumo.vacio %}
+        <p class="muted">Todavía no tienes compras. Cuando compres, aquí verás las categorías que más te interesan;
+            con ellas Campus Go te recomendará productos.</p>
+    {% else %}
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-label">Compras</div>
+                <div class="stat-value">{{ perfil_consumo.total_compras }}</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Gasto total</div>
+                <div class="stat-value blue">${{ perfil_consumo.gasto_total|floatformat:2 }}</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Ticket promedio</div>
+                <div class="stat-value blue">${{ perfil_consumo.ticket_promedio|floatformat:2 }}</div>
+            </div>
+            <div class="stat">
+                <div class="stat-label">Categoría principal</div>
+                <div class="stat-value gold">{{ perfil_consumo.dominante.nombre }}</div>
+            </div>
+        </div>
+
+        {% for c in perfil_consumo.categorias %}
+            <div class="categoria-fila">
+                <div class="categoria-cabecera">
+                    <strong>
+                        {{ c.nombre }}
+                        {% if c.frecuente %}<span class="badge badge-gold" title="Compraste 3 veces o más: esta categoría pesa más (regla R2)">Frecuente</span>{% endif %}
+                    </strong>
+                    <span class="muted">{{ c.porcentaje }}% · {{ c.compras }} compra{{ c.compras|pluralize }} · ${{ c.gasto|floatformat:2 }}</span>
+                </div>
+                <div class="barra" role="img" aria-label="{{ c.porcentaje }}% de tu interés"><span style="width: {{ c.porcentaje }}%;"></span></div>
+            </div>
+        {% endfor %}
+
+        <div class="muted" style="margin-top: 20px;">Lo que más compras</div>
+        <div class="productos-frecuentes">
+            {% for nombre, veces in perfil_consumo.productos %}
+                <span class="badge badge-info">{{ nombre }}{% if veces > 1 %} ×{{ veces }}{% endif %}</span>
+            {% endfor %}
+        </div>
+
+        <p class="muted nota">Calculado con tus compras. No se cuentan pedidos repetidos ni productos de prueba.</p>
+    {% endif %}
+</section>
 
 {% endblock %}
 

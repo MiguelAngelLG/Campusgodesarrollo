@@ -9,6 +9,8 @@ from django.contrib import messages
 from django.db import connection, transaction, IntegrityError
 from django.shortcuts import render, redirect
 
+from recomendador.perfil import perfil_de_consumo
+
 from .models import Usuarios
 
 logger = logging.getLogger(__name__)
@@ -209,6 +211,7 @@ def perfil(request):
 
     return render(request, 'proyectof/perfil.html', {
         'usuario': usuario,
+        'perfil_consumo': perfil_de_consumo(usuario.id),
     })
 
 
