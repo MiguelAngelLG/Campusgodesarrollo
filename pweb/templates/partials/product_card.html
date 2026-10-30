@@ -4,7 +4,7 @@
     tipo: 'catalogo' | 'recomendado' | 'favorito' | 'compra' | 'venta' (decide la etiqueta y los botones de abajo)
     'recomendado' espera además producto.razones = [(regla, texto)…] y producto.confianza (sistema experto).
 {% endcomment %}
-<article class="product-card"{% if tipo == 'catalogo' %} data-nombre="{{ producto.nombre|lower }}" data-categoria="{{ producto.categoria|lower }}"{% endif %}>
+<article class="product-card"{% if tipo == 'venta' %} id="producto-{{ producto.id }}"{% endif %}{% if tipo == 'catalogo' %} data-nombre="{{ producto.nombre|lower }}" data-categoria="{{ producto.categoria|lower }}"{% endif %}>
 
     <div class="product-media">
         {% if producto.imagen %}
@@ -29,6 +29,13 @@
     <div class="product-body">
         <div class="product-cat">{{ producto.categoria }}</div>
         <h3 class="product-name">{{ producto.nombre }}</h3>
+        {% if tipo == 'compra' and producto.estado %}
+            <div>
+                {% if producto.estado == 'pendiente' %}<span class="badge badge-gold estado-pedido">📬 Por entregar</span>
+                {% elif producto.estado == 'completada' %}<span class="badge badge-ok estado-pedido">✓ Entregado</span>
+                {% else %}<span class="badge badge-off estado-pedido">Cancelado</span>{% endif %}
+            </div>
+        {% endif %}
         {% if producto.descripcion %}<p class="product-desc">{{ producto.descripcion }}</p>{% endif %}
 
         {% if tipo == 'catalogo' or tipo == 'favorito' or tipo == 'recomendado' %}

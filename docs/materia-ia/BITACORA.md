@@ -285,3 +285,13 @@ Detalle completo: [docs/PRUEBAS-DEMO.md](../PRUEBAS-DEMO.md).
   falta), zona horaria de la Raspberry, límite de intentos de inicio de sesión y edición de
   usuarios por el administrador.
 - 8 pruebas nuevas (75 en total).
+- **Segunda ronda (mismo PR #18):**
+  - **pedidos por entregar** para el vendedor, con punto de entrega, botón "Marcar como entregado"
+    y contador en el menú;
+  - estado de entrega en *Mis compras*;
+  - **límite de 5 intentos** de inicio de sesión;
+  - el administrador puede **cambiar roles y activar o desactivar** cuentas;
+  - inventario sin regresar arriba;
+  - script para poner la Raspberry en hora de Tijuana.
+
+  85 pruebas en total.

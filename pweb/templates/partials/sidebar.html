@@ -28,6 +28,7 @@
             </a>
             <a href="{% url 'mis_ventas' %}" class="nav-link{% if actual == 'mis_ventas' %} active{% endif %}">
                 <span class="nav-icon">📊</span> Mis productos
+                {% if pedidos_pendientes %}<span class="nav-contador" title="Pedidos por entregar">{{ pedidos_pendientes }}</span>{% endif %}
             </a>
         {% endif %}
 

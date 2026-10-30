@@ -14,6 +14,9 @@
     .user-cell { display: flex; align-items: center; gap: 10px; }
     .user-cell .avatar { width: 32px; height: 32px; font-size: 13px; }
     .you { color: var(--muted); font-size: 12px; }
+    .input-sm { padding: 6px 10px; font-size: 13px; min-width: 120px; }
+    .boton-estado { border: none; cursor: pointer; font: inherit; font-size: 12px; }
+    .boton-estado:hover { filter: brightness(1.25); }
 
     @media (max-width: 1100px) {
         .admin-grid { grid-template-columns: minmax(0, 1fr); }
@@ -116,16 +119,36 @@
                             </td>
 
                             <td>
-                                <span class="badge {% if u.rol == 'admin' %}badge-gold{% elif u.rol == 'vendedor' %}badge-info{% else %}badge-ok{% endif %}">
-                                    {{ u.rol }}
-                                </span>
+                                {% if u.id == usuario_id %}
+                                    <span class="badge badge-gold">{{ u.rol }}</span>
+                                {% else %}
+                                    <form method="POST" class="form-rol">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="accion" value="cambiar_rol">
+                                        <input type="hidden" name="usuario_id" value="{{ u.id }}">
+                                        <select name="rol" class="input input-sm" aria-label="Rol de {{ u.nombre }}" onchange="this.form.submit()">
+                                            <option value="comprador"{% if u.rol == 'comprador' %} selected{% endif %}>Comprador</option>
+                                            <option value="vendedor"{% if u.rol == 'vendedor' %} selected{% endif %}>Vendedor</option>
+                                            <option value="admin"{% if u.rol == 'admin' %} selected{% endif %}>Admin</option>
+                                        </select>
+                                        <noscript><button type="submit" class="btn btn-sm btn-soft">Guardar</button></noscript>
+                                    </form>
+                                {% endif %}
                             </td>
 
                             <td>
-                                {% if u.activo == 1 %}
+                                {% if u.id == usuario_id %}
                                     <span class="badge badge-ok">● Activo</span>
                                 {% else %}
-                                    <span class="badge badge-off">● Inactivo</span>
+                                    <form method="POST">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="accion" value="alternar_activo">
+                                        <input type="hidden" name="usuario_id" value="{{ u.id }}">
+                                        <button type="submit" class="badge {% if u.activo == 1 %}badge-ok{% else %}badge-off{% endif %} boton-estado"
+                                                title="{% if u.activo == 1 %}Desactivar: ya no podrá iniciar sesión{% else %}Activar la cuenta{% endif %}">
+                                            ● {% if u.activo == 1 %}Activo{% else %}Inactivo{% endif %}
+                                        </button>
+                                    </form>
                                 {% endif %}
                             </td>
 

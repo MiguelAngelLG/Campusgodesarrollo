@@ -92,6 +92,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'proyectof.context_processors.usuario_sesion',
                 'proyectof.context_processors.version_estaticos',
+                'proyectof.context_processors.pedidos_pendientes',
             ],
         },
     },

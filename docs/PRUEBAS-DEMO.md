@@ -94,18 +94,42 @@ favoritos, carrito, compra, inventario y perfil.
 
 Pruebas automáticas nuevas: `pweb/proyectof/tests_calidad.py` (8). En total, 75 pruebas.
 
-### Pendiente (requiere decisión o es una función nueva)
+### Segunda ronda: pendientes que se resolvieron
 
-- **Los vendedores no se enteran de sus ventas.**
-  - *Mis productos* no muestra quién compró, cuánto ni el punto de entrega.
-  - Cada venta queda en estado "pendiente" para siempre.
-  - Para un mercado con entrega en persona, es la función más importante que falta: "Pedidos
-    recibidos" para el vendedor (con botón "Entregado") y el estado del pedido en *Mis compras*.
-- **Zona horaria.** La Raspberry está en hora de Ciudad de México y en Tijuana es una hora menos,
-  así que una compra a las 23:45 aparece como 00:45 del día siguiente. Se corrige cambiando la
-  zona de la Raspberry (`sudo timedatectl set-timezone America/Tijuana`). Es una configuración del
-  sistema y la decide el dueño.
-- **Inicio de sesión sin límite de intentos.** Conviene bloquear unos minutos después de varios
-  intentos fallidos.
-- **El administrador solo puede eliminar usuarios.** No puede desactivarlos ni cambiar su rol.
-- **Al sumar o restar inventario** en *Mis productos*, la página también vuelve hasta arriba.
+| Hallazgo | Corrección |
+|---|---|
+| **Los vendedores no se enteraban de sus ventas.** *Mis productos* no decía quién compró, cuánto ni dónde entregar, y cada venta quedaba "pendiente" para siempre | Sección **"📬 Pedidos por entregar"**: producto, cantidad, total, comprador y punto de entrega, con el botón **"✓ Marcar como entregado"**. Debajo, los entregados recientes. El menú muestra un **contador** de pedidos pendientes |
+| El comprador no sabía si su compra ya se había entregado | *Mis compras* marca cada compra como **"📬 Por entregar"** o **"✓ Entregado"** |
+| Inicio de sesión sin límite de intentos | Tras **5 intentos fallidos** la cuenta se bloquea **10 minutos**. El límite es por cuenta y no por IP: por el túnel de Cloudflare todas las peticiones llegan desde la misma dirección |
+| El administrador solo podía eliminar usuarios | Puede **cambiar el rol** (menú desplegable) y **activar o desactivar** cuentas. Una cuenta desactivada conserva su historial pero no puede entrar. Nadie puede modificar su propia cuenta |
+| Crear usuarios no validaba la contraseña ni el rol | Mínimo 8 caracteres y solo roles válidos |
+| Al sumar o restar inventario la página volvía hasta arriba | Regresa a la tarjeta del producto (`#producto-<id>`) |
+
+Notas de diseño:
+
+- La tabla `ventas` no guarda la cantidad. Se calcula como total ÷ precio, lo que es exacto
+  porque la página no permite editar precios. Si algún día se permite, conviene agregar una
+  columna `cantidad`.
+- `ventas` y `compra_realizada` no comparten un id. Para mostrar el estado en *Mis compras* se
+  emparejan por vendedor, producto, importe y la hora de registro (el checkout escribe ambas en
+  la misma transacción). Así no hubo que cambiar la estructura de la base real.
+- Los pedidos donde el comprador es el mismo vendedor (autocompras antiguas) no aparecen como
+  pedidos.
+
+Pruebas automáticas: 10 más en `tests_calidad.py` (85 en total).
+
+### Zona horaria (requiere sudo)
+
+La Raspberry está en hora de Ciudad de México, y en Tijuana es una hora menos: una compra a las
+23:45 aparece como 00:45 del día siguiente. El script `scripts/raspberry/zona_horaria_tijuana.sh`
+cambia la zona y reinicia MariaDB. Las fechas guardadas no cambian, solo cómo se muestran. Lo
+corre el dueño, porque pide la contraseña de sudo:
+
+```bash
+ssh -t admin@192.168.1.76 bash mi_proyecto_django/scripts/raspberry/zona_horaria_tijuana.sh
+```
+
+### Pendiente
+
+- **Cancelar un pedido** (por ejemplo, si el comprador no llega). Requiere decidir si se
+  devuelve el inventario y cómo se refleja en el historial que usa el recomendador.
