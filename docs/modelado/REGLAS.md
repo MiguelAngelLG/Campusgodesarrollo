@@ -1,0 +1,96 @@
+# Base de conocimiento: reglas de producción R01–R20
+
+Las reglas nacen de las ideas de la [lluvia de ideas](lluvia_de_ideas.csv) que sobrevivieron al
+[mapa conceptual](MAPAS.md). Están escritas sobre las ranuras de la red semántica: cada condición
+lee hechos que ya existen en la base de datos o que el sistema calcula.
+
+Versión de máquina: [reglas.csv](reglas.csv) (la leerá el motor de la fase 5).
+
+## Formato
+
+```
+ID | Prioridad | Tipo | CUANDO (condición sobre hechos) | ENTONCES (acción o conclusión) | Origen | Explicación (2ª persona)
+```
+
+- **Prioridad P5 → P1:** las P5 se evalúan primero y pueden anular a todas las demás (vetos).
+  Las P1 se aplican al final (ordenamiento).
+- **Tipo** (lo pide el examen U3–U4):
+  - **Diagnóstico:** de una evidencia observada se concluye algo probable sobre el estudiante o
+    los datos ("SI se observa X ENTONCES probablemente Y").
+  - **Causal:** de una condición del mundo se sigue una acción o consecuencia ("SI X ENTONCES hacer Y").
+  - **Veto:** restricción que bloquea una conclusión, sin importar quién la propuso.
+
+## Tabla de reglas
+
+| ID | P | Tipo | CUANDO | ENTONCES | Origen | Explicación |
+|---|---|---|---|---|---|---|
+| R01 | P4 | Diagnóstico | comprador de la compra = vendedor | la compra **no es evidencia de interés** (autocompra) | Muestreo 29-oct (8 de 31 compras) | "No contamos las compras de tus propios productos" |
+| R02 | P4 | Diagnóstico | misma compra (comprador, producto, cantidad, importe) a ≤ 60 s de la anterior | es el **mismo pedido** repetido; cuenta una vez | Examen U1–U2 (compras 7, 8 y 9) | "Contamos una sola vez los pedidos enviados dos veces" |
+| R03 | P2 | Diagnóstico | compras válidas del estudiante en la categoría C ≥ 3 | el estudiante es **frecuente** de C | Examen U1–U2 (R2) | "Compras seguido en C" |
+| R04 | P2 | Diagnóstico | C tiene el mayor peso en el perfil (empate: mayor gasto) | C es la **categoría dominante** | Examen U1–U2 (R1) | "La mayoría de tus compras son de C" |
+| R05 | P3 | Diagnóstico | el estudiante no tiene compras válidas | **arranque en frío**: perfil desconocido | Ejemplo NexTech (arranque en frío) | "Como aún no compras, te mostramos lo que más se compra en el campus" |
+| R06 | P3 | Diagnóstico | 1 ≤ compras válidas ≤ 2 | **historial corto**: incertidumbre alta | Muestreo (6 de 7 compradores con una sola categoría) | "Todavía te conocemos poco; estas sugerencias pueden variar" |
+| R07 | P2 | Diagnóstico | el producto P está en favoritos y el estudiante no lo ha comprado | **interés explícito** en P y en su categoría | eBay (lista y favoritos pesan más que una vista) | "Lo guardaste en tus favoritos" |
+| R08 | P3 | Diagnóstico | mismo producto comprado ≥ 2 veces en comida o servicios | **consumo recurrente** de P | Lluvia de ideas (Campus 2) | "Lo compras seguido" |
+| R09 | P3 | Diagnóstico | precio de P > 2 × ticket promedio del estudiante | P está **fuera de su rango habitual** | NexTech R08 (presupuesto) | "Es más caro de lo que sueles gastar" |
+| R10 | P2 | Causal | C es dominante (R04) y P es de C | **recomendar** P | Examen U1–U2 (R1) | "Te lo recomendamos porque la mayoría de tus compras son de C" |
+| R11 | P2 | Causal | el estudiante es frecuente de C (R03) | **multiplicar ×1.5** el peso de C | Examen U1–U2 (R2) | "Le damos más peso a C porque compras ahí seguido" |
+| R12 | P2 | Causal | interés explícito en P (R07) | **recomendar** P y productos de su categoría | eBay (intención) | "Lo guardaste en favoritos y sigue disponible" |
+| R13 | P3 | Causal | P y Q se compraron en el mismo pedido y el estudiante compró P | **recomendar** Q como complemento | Amazon (comprados juntos) | "Quienes compraron P también llevaron Q" |
+| R14 | P3 | Causal | consumo recurrente de P (R08) | **sugerir recompra** de P | Lluvia de ideas (Comprador 5) | "¿Otra vez? Lo compras seguido" |
+| R15 | P3 | Causal (no monótona) | arranque en frío (R05) | **recomendar los más comprados** del campus | Mercado Libre / comunidad | "Es de lo más comprado en el campus" |
+| R16 | P1 | Causal (probabilística) | hay candidatos aceptados | **ordenar** por P(compra \| categoría) con suavizado de Laplace; con historial corto (R06) se marca confianza baja | Examen U1–U2 (R5) | "Ordenamos según lo que es más probable que te interese" |
+| R17 | P5 | Veto | inventario de P = 0, estado ≠ disponible o P inactivo | **no recomendar** P | Examen U1–U2 (R3) | "Ya no tiene existencias" |
+| R18 | P5 | Veto | el nombre de P es de prueba (sin letras o tecleo al azar) | **no recomendar** P | Examen U1–U2 (R4) | "No mostramos publicaciones de prueba" |
+| R19 | P5 | Veto | vendedor de P = el estudiante | **no recomendar** P | Lluvia de ideas (Vendedor 1) | "Es una publicación tuya" |
+| R20 | P5 | Veto (gobernanza) | la IA propone P y P viola R17, R18 o R19, o no está entre los candidatos | **gana la regla**: se descarta P | NexTech R12 | "Revisamos cada sugerencia contra nuestras reglas" |
+
+## Resumen por tipo
+
+| Tipo | Reglas | Para el examen U3–U4 |
+|---|---|---|
+| Diagnóstico (9) | R01–R09 | Van de la **evidencia** (compras, favoritos, precios) a una **conclusión probable** sobre el estudiante o sobre los datos |
+| Causal (7) | R10–R16 | Van de una **condición** (perfil, pedido, arranque en frío) a una **acción** (recomendar, ponderar, ordenar) |
+| Veto (4) | R17–R20 | **Restricciones** que anulan cualquier impulso, incluso el de la IA |
+
+Las reglas causales se **encadenan** sobre las conclusiones de diagnóstico: R04 → R10,
+R03 → R11, R07 → R12, R08 → R14, R05 → R15 y R06 → R16. Esa es la arquitectura de un sistema de
+producción: **memoria de trabajo → reglas que se disparan → nuevas conclusiones en la memoria →
+más reglas**.
+
+## Resolución de conflictos (agenda)
+
+1. **Primero los vetos (P5).** Si R17, R18, R19 o R20 se cumplen, el producto queda fuera, aunque
+   otras reglas lo impulsen.
+2. **Luego, la prioridad.** Las reglas de mayor prioridad deciden: P4 limpia los hechos antes de
+   diagnosticar; P2 antes que P3.
+3. **Un producto, una tarjeta.** Si un producto llega por varias reglas (por ejemplo R10 y R13),
+   aparece una sola vez y su explicación junta todas las razones. Es el equivalente de `setof/3`.
+4. **Al final, el orden (P1).** R16 ordena lo que sobrevivió.
+
+## Razonamiento no monótono e incertidumbre
+
+- **No monótono (R15):** "a un estudiante sin compras se le recomiendan los populares" es una
+  conclusión **por defecto**. En cuanto existe su primera compra válida, R05 deja de cumplirse,
+  R15 se **retracta** y entran R04/R10. Agregar un hecho elimina una conclusión anterior: eso es
+  lo que lo hace no monótono.
+- **Probabilístico (R16):**
+  `P(compra | C) = (compras en C + 1) / (compras totales + número de categorías)`.
+  Con el suavizado de Laplace, una categoría sin compras no queda en cero, lo cual importa porque
+  el historial es corto (R06).
+- **Heurística A\* (fase 6):** búsqueda sobre la red semántica (estudiante → categoría → producto).
+  El costo de cada paso es 1 − peso de la arista y la heurística es 1 − P(compra | C). Llega
+  primero a los productos más prometedores sin recorrer todo el catálogo.
+
+## Cómo se usan hoy
+
+| Regla | Implementada | Dónde |
+|---|---|---|
+| R01, R02, R18 | ✅ como limpieza de hechos | `pweb/recomendador/hechos.py` |
+| R03, R04, R11 | ✅ en el perfil | `pweb/recomendador/perfil.py` |
+| R17, R19 | ✅ como filtro de candidatos | `hechos.productos_candidatos`, `ia.candidatos_para` |
+| R20 | 🟡 parcial (descarta productos inventados por la IA) | `pweb/recomendador/ia.py` |
+| R05–R10, R12–R16 | ⏳ | Motor de inferencia V01 (fase 5) |
+
+En la fase 5, todas pasan a la base de conocimiento declarativa del motor, con su ID, prioridad
+y explicación. Así cada recomendación queda con su traza.
