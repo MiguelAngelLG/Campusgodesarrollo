@@ -15,6 +15,7 @@ Pull Request (PR) quedó, para poder citarlo en los reportes de avance.
 | 29/10/2026 | Primer PR de un integrante (Marcos) desplegado con éxito | 1 | #8 |
 | 29/10/2026 | Fase 1 del recomendador: hechos y limpieza de datos, comando `muestreo` | 3–4 | #10 |
 | 29/10/2026 | Fase 2 del recomendador: perfil de consumo con R2, visible en *Mi perfil* | 5 | #11 |
+| 29/10/2026 | Fase 3 del recomendador: integración con Claude lista (falta la llave) | 4 | #12 |
 
 ---
 
@@ -105,7 +106,7 @@ La presentación del examen (documento 05) encontró problemas en los datos. Lo 
 | 0 | Esta bitácora | — | Avance 2 (5 nov) |
 | 1 | ✅ Hechos y limpieza de datos (`hechos.py`, R4, duplicados, comando `muestreo`) | 3–4 | Avance 2 |
 | 2 | ✅ Perfil de consumo (pesos por categoría, R2) visible en *Mi perfil* | 5 | Avance 2 |
-| 3 | Pruebas con la API de IA (comando `probar_ia`, llave fuera del código) | 4 | Avance 2 |
+| 3 | 🟡 Pruebas con la API de IA (comando `probar_ia`, llave fuera del código): lista, falta la llave | 4 | Avance 2 |
 | 4 | Motor de inferencia: reglas R1–R5 con explicación, Bayes y A* | 6 | Avance 3 (26 nov) |
 | 5 | "Recomendado para ti" en el catálogo y productos relacionados | 7 | Avance 3 |
 | 6 | Evaluación: hit rate y precisión@k comparando reglas, Bayes y API | 8 | Entrega final |
@@ -149,3 +150,23 @@ Detalle completo: [docs/recomendador/PERFIL-DE-CONSUMO.md](../recomendador/PERFI
   R2 en servicios y tecnología); los demás compraron en una sola categoría. Esto confirma que el
   motor necesitará popularidad y Bayes para los historiales cortos.
 - 7 pruebas automáticas nuevas (pesos, R2, desempates, usuario sin compras, la página y el comando).
+
+## 9. Fase 3 — Integración con la API de Claude (etapa 4)
+
+Detalle completo: [docs/recomendador/API-IA.md](../recomendador/API-IA.md).
+
+- `ia.py` envía a Claude el perfil de consumo y los productos candidatos, con las reglas R1–R5
+  en las instrucciones. Recibe las recomendaciones en **JSON con formato garantizado**
+  (*structured outputs*): producto, razón y confianza.
+- **Validación:** el código descarta productos inventados, repetidos o fuera de los candidatos.
+  La IA no puede recomendar algo que no existe ni los productos del propio usuario.
+- **Privacidad:** a la API solo van categorías, pesos y nombres de productos; nunca nombres ni
+  correos de usuarios.
+- **Llave fuera del código:** la llave va en un archivo `.env` de la Raspberry que no se sube a
+  GitHub (plantilla en `.env.example`). Sin llave, la IA queda desactivada y la página sigue igual.
+- Comando `python manage.py probar_ia`: con `--simular` muestra la solicitud y su costo sin
+  gastar; las llamadas reales se guardan como evidencia (tokens, costo, recomendaciones).
+- **Verificado sin llave:** se probó el SDK oficial (`anthropic` 2.3.0) contra una API falsa local.
+  La solicitud llega bien formada y la respuesta se interpreta y valida.
+- 8 pruebas automáticas nuevas, todas con un cliente falso: nunca gastan créditos.
+- **Pendiente:** cargar créditos, crear la llave y correr las primeras pruebas reales.

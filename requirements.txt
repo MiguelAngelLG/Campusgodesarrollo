@@ -1,3 +1,4 @@
+anthropic==2.3.0
 asgiref==3.11.1
 bcrypt==5.0.0
 Django==6.0.5
