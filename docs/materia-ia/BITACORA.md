@@ -107,11 +107,18 @@ La presentación del examen (documento 05) encontró problemas en los datos. Lo 
 | 1 | ✅ Hechos y limpieza de datos (`hechos.py`, R4, duplicados, comando `muestreo`) | 3–4 | Avance 2 |
 | 2 | ✅ Perfil de consumo (pesos por categoría, R2) visible en *Mi perfil* | 5 | Avance 2 |
 | 3 | 🟡 Pruebas con la API de IA (comando `probar_ia`, llave fuera del código): lista, falta la llave | 4 | Avance 2 |
-| 4 | Motor de inferencia: reglas R1–R5 con explicación, Bayes y A* | 6 | Avance 3 (26 nov) |
-| 5 | "Recomendado para ti" en el catálogo y productos relacionados | 7 | Avance 3 |
-| 6 | Evaluación: hit rate y precisión@k comparando reglas, Bayes y API | 8 | Entrega final |
+| 4 | Modelado para Avance 2: lluvia de ideas, mapa mental, mapa conceptual con verbos, red semántica como marcos, **autómata**, tabla R01–R20 (causales y de diagnóstico) | 6 | Avance 2 (5 nov) |
+| 5 | **Motor de inferencia V01** en Python al estilo Prolog: base de conocimiento declarativa, backtracking, traza del árbol de búsqueda y explicación | 6 | Avance 2 (5 nov) |
+| 6 | Integración en la página: "Recomendado para ti" con "¿por qué?", Bayes, A*, veto del experto sobre la IA | 6–7 | Avance 3 (26 nov) |
+| 7 | Evaluación: 3+ casos con traza, hit rate y precisión@k (reglas vs. Bayes vs. IA) | 8 | Documento final (27 nov) |
 
 Cada fase agrega su entrada a esta bitácora.
+
+> **Reorientación (29/10/2026):** se revisó el material del Classroom (ejemplo NexTech del profesor,
+> exámenes, criterios). El proyecto debe mostrar un **sistema experto explícito**: reglas con ID,
+> prioridad y explicación; un motor con backtracking; y el árbol de búsqueda. El curso usa Prolog
+> como modelo conceptual, pero el motor se implementa en Python. Lo construido en las fases 1–3 se
+> conserva como memoria de trabajo. Detalle en [CONTEXTO_MAESTRO.md](../CONTEXTO_MAESTRO.md).
 
 ---
 

@@ -30,6 +30,7 @@ basado en el historial y perfil de consumo de cada usuario. Ver [docs/materia-ia
 
 | Documento | Para qué |
 |---|---|
+| [docs/CONTEXTO_MAESTRO.md](docs/CONTEXTO_MAESTRO.md) | **Empieza aquí.** Requisitos del profesor, diagnóstico, plan por entrega y reglas de trabajo (también para asistentes de IA). |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo trabajar: Codespaces, ramas y Pull Requests. |
 | [docs/materia-ia/](docs/materia-ia/README.md) | Entregables de la materia: anteproyecto, examen, base de conocimiento y equipo. |
 | [docs/ACCESO-EXTERNO.md](docs/ACCESO-EXTERNO.md) | Ver la página desde fuera de la red local. |
