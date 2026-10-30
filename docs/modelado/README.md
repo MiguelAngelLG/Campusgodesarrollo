@@ -13,8 +13,8 @@ Lluvia de ideas → Mapa mental → Mapa conceptual → Red semántica → Autó
 | 3. Mapa conceptual | [MAPAS.md §2](MAPAS.md#2-mapa-conceptual-qué-causa-qué) | Conceptos unidos con verbos (causalidad) |
 | 4. Red semántica | [MAPAS.md §3](MAPAS.md#3-red-semántica--ontología-marcos-y-ranuras) | 6 marcos con ranuras, taxonomía de 3 niveles, relaciones y hechos estilo Prolog |
 | 5. Autómata | [AUTOMATA.md](AUTOMATA.md) | Autómata del dominio y del motor, más el **árbol de búsqueda** con datos reales |
-| 6. Reglas | [REGLAS.md](REGLAS.md) · [reglas.csv](reglas.csv) | **R01–R20** con prioridad, tipo (diagnóstico, causal, veto), origen y explicación; agenda; no monotonía e incertidumbre |
-| 7. Motor | fase 5 | Motor de inferencia V01 en Python con backtracking y traza |
+| 6. Reglas | [REGLAS.md](REGLAS.md) · [reglas.csv](../../pweb/recomendador/reglas.csv) | **R01–R20** con prioridad, tipo (diagnóstico, causal, veto), origen y explicación; agenda; no monotonía e incertidumbre |
+| 7. Motor | [MOTOR.md](../recomendador/MOTOR.md) | Motor de inferencia V01 en Python al estilo Prolog: backtracking, traza y explicación |
 
 ## Palabra ≠ idea
 
@@ -41,5 +41,6 @@ generado con IA**. Antes de entregarlos (PPT del Avance 2, documento final), el 
 3. **Redibujar los mapas** en su herramienta, si lo prefieren (CmapTools, draw.io, Canva). Los
    diagramas de aquí son la referencia.
 
-Si se cambia una regla, actualízala en `REGLAS.md` **y** en `reglas.csv`. El motor de la fase 5
-leerá el CSV.
+Si se cambia una regla, actualízala en `REGLAS.md` **y** en `pweb/recomendador/reglas.csv`. El
+motor toma de ese CSV la prioridad, el tipo y la explicación; la condición está en
+`pweb/recomendador/base_conocimiento.py`.

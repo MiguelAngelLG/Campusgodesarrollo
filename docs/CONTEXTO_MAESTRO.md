@@ -243,17 +243,17 @@ El anteproyecto ya entregado se **reutiliza y actualiza**, no se reescribe de ce
 | Requisito | Estado | Evidencia o comentario |
 |---|---|---|
 | Fuente de hechos mapeada (persistentes y volátiles) | 🟡 | `hechos.py` (persistentes); faltan los volátiles (sesión, carrito, producto visto) |
-| Base de conocimiento declarativa, separada del motor | ❌ | **Prioridad 1.** Hoy R2–R4 están como filtros dentro del código |
+| Base de conocimiento declarativa, separada del motor | ✅ | `base_conocimiento.py` + `reglas.csv` |
 | Tabla de ~20 reglas (ID, prioridad, CUANDO/ENTONCES, origen, explicación) | 🟡 | `docs/modelado/REGLAS.md` y `reglas.csv`: R01–R20 (borrador) |
 | Reglas causales y de diagnóstico | 🟡 | 9 de diagnóstico, 7 causales, 4 vetos (`REGLAS.md`) |
-| Resolución de conflictos / veto (tipo R12) | 🟡 | Agenda y R20 definidas en `REGLAS.md`; falta implementarlas en el motor |
-| Motor de inferencia con backtracking y árbol de búsqueda | ❌ | Hay lógica en Python, pero no es un motor de reglas |
-| Módulo de explicación | 🟡 | La IA da una "razón"; el badge *Frecuente* (R2) en *Mi perfil*. Falta la traza de reglas |
+| Resolución de conflictos / veto (tipo R12) | 🟡 | Vetos y agenda en el motor; falta que R20 gobierne a la IA desde el motor |
+| Motor de inferencia con backtracking y árbol de búsqueda | ✅ | `pweb/recomendador/motor.py` (unificación, backtracking, traza de 4 puertos), probado con la familia Simpson |
+| Módulo de explicación | 🟡 | "¿Por qué?" y "¿por qué no?" en `manage.py inferir`; falta mostrarlo en la página |
 | Heurística / búsqueda (A* o local) | ❌ | Planteado en U1–U2 |
-| Incertidumbre (Bayes / factores de certeza) | ❌ | Planteado (R5) |
+| Incertidumbre (Bayes / factores de certeza) | ✅ | R16: P(compra | categoría) con Laplace; confianza baja con historial corto (R06) |
 | Interfaz con hechos de entrada y conclusiones explicadas | 🟡 | *Mi perfil* muestra el perfil; faltan las recomendaciones en la página |
-| 3+ casos de inferencia con traza | ❌ | Usar Usuario_21, Usuario_13 y un usuario sin compras |
-| Evidencia de consultas (árbol de búsqueda) | ❌ | Consulta + árbol + explicación por regla, como la tarea de Prolog |
+| 3+ casos de inferencia con traza | ✅ | `docs/recomendador/MOTOR.md`: Usuario_13, Usuario_21 y Usuario_9 (arranque en frío) |
+| Evidencia de consultas (árbol de búsqueda) | 🟡 | `inferir --arbol` genera el árbol; faltan las capturas para el reporte |
 
 **Ingeniería y entregables**
 

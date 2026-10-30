@@ -1,0 +1,181 @@
+"""Pruebas del motor de inferencia, de la base de conocimiento y del sistema experto."""
+import re
+from decimal import Decimal
+from io import StringIO
+from pathlib import Path
+
+from django.core.management import call_command
+from django.test import SimpleTestCase, TestCase
+
+from proyectof.tests import crear_usuario, sql
+from recomendador.base_conocimiento import REGLAS, cargar_conocimiento
+from recomendador.experto import inferir, por_que_no
+from recomendador.motor import Motor, variables
+
+X, Y, Z, P, R, D, C = variables('X Y Z P R D C')
+
+
+def familia_simpson():
+    """El ejemplo del curso (simpson familia-prolog), para probar el motor por sí solo."""
+    m = Motor()
+    for padre, hijo in [('abraham', 'homer'), ('homer', 'bart'), ('homer', 'lisa'), ('homer', 'maggie')]:
+        m.hecho('padre', padre, hijo)
+    for madre, hijo in [('marge', 'bart'), ('marge', 'lisa'), ('marge', 'maggie')]:
+        m.hecho('madre', madre, hijo)
+    m.regla(('progenitor', X, Y), ('padre', X, Y))
+    m.regla(('progenitor', X, Y), ('madre', X, Y))
+    m.regla(('hermano', X, Y), ('progenitor', Z, X), ('progenitor', Z, Y), ('\\=', X, Y))
+    m.regla(('abuelo', X, Y), ('progenitor', X, Z), ('progenitor', Z, Y))
+    return m
+
+
+class MotorTests(SimpleTestCase):
+
+    def test_backtracking_como_prolog(self):
+        m = familia_simpson()
+        # Igual que en el material del curso: 4 respuestas (lisa y maggie por Homer y por Marge).
+        hermanos = [s['Y'] for s in m.consultar(('hermano', 'bart', Y))]
+        self.assertEqual(hermanos, ['lisa', 'maggie', 'lisa', 'maggie'])
+        self.assertEqual([s['X'] for s in m.consultar(('abuelo', X, 'bart'))], ['abraham'])
+
+    def test_negacion_y_contar(self):
+        m = familia_simpson()
+        m.regla(('sin_hijos', X), ('padre', '_', X), ('no', ('padre', X, '_')))
+        self.assertEqual(sorted(s['X'] for s in m.consultar(('sin_hijos', X))), ['bart', 'lisa', 'maggie'])
+        self.assertEqual(m.todas(('contar', X, ('padre', 'homer', '_'))), [{'X': 3}])
+        self.assertTrue(m.se_cumple(('>', ('*', 2, 3), 5)))
+        self.assertFalse(m.se_cumple(('abuelo', 'homer', 'abraham')))
+
+    def test_traza_de_cuatro_puertos(self):
+        m = familia_simpson()
+        list(m.consultar(('abuelo', X, 'bart'), trazar=True))
+        puertos = {e.puerto for e in m.traza}
+        self.assertEqual(puertos, {'CALL', 'EXIT', 'REDO', 'FAIL'})
+        self.assertEqual(m.traza[0].meta, 'abuelo(X, bart)')
+
+
+def motor_con_conocimiento():
+    m = Motor()
+    cargar_conocimiento(m)
+    return m
+
+
+def producto(m, id, categoria, precio=100, inventario=3, estado='disponible', activo=1, vendedor=99):
+    m.hecho('categoria', id, categoria)
+    m.hecho('precio', id, Decimal(precio))
+    m.hecho('inventario', id, inventario)
+    m.hecho('estado', id, estado)
+    m.hecho('activo', id, activo)
+    m.hecho('vendedor', id, vendedor)
+
+
+class BaseConocimientoTests(SimpleTestCase):
+
+    def recomendados(self, m, u=1):
+        return {(s['P'], s['R']) for s in m.consultar(('recomendable', u, P, R, D))}
+
+    def test_tabla_completa_y_reglas_usadas_existen(self):
+        self.assertEqual(sorted(REGLAS), [f'R{i:02d}' for i in range(1, 21)])
+        codigo = Path(__file__).with_name('base_conocimiento.py').read_text(encoding='utf-8')
+        for regla in set(re.findall(r"regla='(R\d\d)'", codigo)):
+            self.assertIn(regla, REGLAS)
+        self.assertEqual(REGLAS['R10'].explicar('Tecnología'), 'La mayoría de tus compras son de Tecnología')
+
+    def test_r10_y_vetos_r17_r18_r19(self):
+        m = motor_con_conocimiento()
+        m.hecho('dominante', 1, 'tecnologia')
+        producto(m, 10, 'tecnologia')
+        producto(m, 11, 'tecnologia', inventario=0)       # R17
+        producto(m, 12, 'tecnologia', activo=0)           # R17
+        producto(m, 13, 'tecnologia')
+        m.hecho('nombre_prueba', 13)                      # R18
+        producto(m, 14, 'tecnologia', vendedor=1)         # R19: es suyo
+        producto(m, 15, 'comida')                         # otra categoría: nadie lo impulsa
+        self.assertEqual(self.recomendados(m), {(10, 'R10')})
+        self.assertEqual({s['R'] for s in m.consultar(('vetado', 1, 14, R))}, {'R19'})
+
+    def test_diagnosticos_y_reglas_causales(self):
+        m = motor_con_conocimiento()
+        producto(m, 20, 'comida', precio=35)
+        producto(m, 21, 'comida', precio=40)
+        producto(m, 22, 'libros', precio=900)
+        for compra in range(3):
+            m.hecho('compra', 1, compra, 'comida', 20)    # 3 compras del mismo producto de comida
+        m.hecho('comprados_juntos', 20, 21)
+        m.hecho('favorito', 1, 22)
+        m.hecho('ticket_promedio', 1, Decimal('35'))
+
+        self.assertTrue(m.se_cumple(('frecuente', 1, 'comida')))            # R03
+        self.assertFalse(m.se_cumple(('historial_corto', 1)))               # R06 (tiene 3)
+        self.assertTrue(m.se_cumple(('recurrente', 1, 20)))                 # R08
+        self.assertTrue(m.se_cumple(('interes_explicito', 1, 22)))          # R07
+        self.assertTrue(m.se_cumple(('fuera_de_rango', 1, 22)))             # R09: 900 > 2 × 35
+        self.assertEqual(self.recomendados(m), {(20, 'R14'), (21, 'R13'), (22, 'R12')})
+
+    def test_r15_es_no_monotona(self):
+        m = motor_con_conocimiento()
+        producto(m, 30, 'ropa')
+        m.hecho('popular', 30)
+        self.assertEqual(self.recomendados(m), {(30, 'R15')})              # sin compras: populares
+        m.hecho('compra', 1, 1, 'ropa', 'sin_producto')                     # llega la primera compra…
+        self.assertEqual(self.recomendados(m), set())                       # …y R15 se retracta
+        self.assertTrue(m.se_cumple(('historial_corto', 1)))
+
+
+class ExpertoTests(TestCase):
+
+    def setUp(self):
+        self.ana = crear_usuario('ana@test.com', nombre='Ana Lopez')
+        self.luis = crear_usuario('luis@test.com', rol='vendedor', nombre='Luis Diaz')
+        self.cables = self.producto('Cables Ethernet', 'tecnologia', 250)
+        self.mouse = self.producto('Mouse inalambrico', 'tecnologia', 300)
+        self.prueba = self.producto('12321321', 'tecnologia', 100)
+        self.agotado = self.producto('Teclado', 'tecnologia', 500, inventario=0)
+        self.pizza = self.producto('Pizza', 'comida', 40)
+        for fecha in ['2026-05-14 08:00:00', '2026-05-15 08:00:00']:
+            self.compra(self.ana, 'Cables Ethernet', 'tecnologia', fecha)
+
+    def producto(self, nombre, categoria, precio, inventario=5):
+        return sql(
+            "INSERT INTO productos (vendedor_id, nombre, precio, categoria, inventario, estado, activo) "
+            "VALUES (%s, %s, %s, %s, %s, 'disponible', 1)", [self.luis, nombre, precio, categoria, inventario])
+
+    def compra(self, comprador, nombre, categoria, fecha, importe=250):
+        sql("INSERT INTO compra_realizada (comprador_id, vendedor_id, nombre, categoria, precio_pagado, cantidad, fecha) "
+            "VALUES (%s, %s, %s, %s, %s, 1, %s)", [comprador, self.luis, nombre, categoria, importe, fecha])
+
+    def test_inferir_recomienda_y_explica(self):
+        resultado = inferir(self.ana)
+        ids = [r.producto_id for r in resultado.recomendaciones]
+        self.assertEqual(set(ids), {self.cables, self.mouse})               # ni prueba, ni agotado, ni pizza
+        self.assertIn(('R06', 'Todavía te conocemos poco; estas sugerencias pueden variar'), resultado.diagnosticos)
+        rec = resultado.recomendaciones[0]
+        self.assertEqual(rec.reglas, ['R10'])
+        self.assertEqual(rec.razones, ['La mayoría de tus compras son de Tecnología'])
+        self.assertEqual(rec.confianza, 'baja')
+        self.assertAlmostEqual(rec.probabilidad, 3 / 8)                     # (2 + 1) / (2 + 6)
+
+    def test_por_que_no(self):
+        self.assertEqual(por_que_no(self.ana, self.prueba)[0][0], 'R18')
+        self.assertEqual(por_que_no(self.ana, self.agotado)[0][0], 'R17')
+        self.assertEqual(por_que_no(self.luis, self.pizza)[0][0], 'R19')
+        self.assertIn('Ninguna regla', por_que_no(self.ana, self.pizza)[0][1])
+
+    def test_estudiante_sin_compras_recibe_populares(self):
+        nuevo = crear_usuario('nuevo@test.com', nombre='Nuevo')
+        resultado = inferir(nuevo)
+        self.assertEqual(resultado.diagnosticos[0][0], 'R05')
+        self.assertEqual([r.reglas for r in resultado.recomendaciones], [['R15']])
+        self.assertEqual(resultado.recomendaciones[0].producto_id, self.cables)
+
+    def test_comando_inferir_con_arbol(self):
+        salida = StringIO()
+        call_command('inferir', str(self.ana), '--arbol', stdout=salida)
+        texto = salida.getvalue()
+        self.assertIn(f'?- recomendable(usuario_{self.ana}, P).', texto)
+        self.assertIn('⇒ R10', texto)
+        self.assertIn('✘', texto)
+        self.assertNotIn('Ana Lopez', texto)
+        salida = StringIO()
+        call_command('inferir', str(self.ana), '--por-que-no', str(self.prueba), stdout=salida)
+        self.assertIn('[R18]', salida.getvalue())
