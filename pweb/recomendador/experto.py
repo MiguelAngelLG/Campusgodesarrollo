@@ -130,6 +130,15 @@ def inferir(usuario_id, maximo=MAX_RECOMENDACIONES, trazar=False):
     return inferencia
 
 
+def candidatos_aprobados(usuario_id):
+    """Productos que ningún veto bloquea (R17, R18, R19). Es la lista que puede usar la IA (R20)."""
+    motor, memoria = preparar(usuario_id)
+    return [
+        datos for producto_id, datos in sorted(memoria.productos.items())
+        if not motor.se_cumple(('vetado', usuario_id, producto_id, '_'))
+    ]
+
+
 def por_que_no(usuario_id, producto_id):
     """Explica por qué un producto no se recomienda: los vetos que lo bloquean o la falta de impulso."""
     motor, memoria = preparar(usuario_id)

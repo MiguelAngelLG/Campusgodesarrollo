@@ -489,6 +489,37 @@ img.avatar { object-fit: cover; }
 
 .product-meta { color: var(--muted); font-size: 12px; margin-top: 8px; }
 
+/* Tarjeta tipo "recomendado": razón principal y "¿Por qué?" (sistema experto) */
+.product-razon { margin-top: 10px; color: var(--gold); font-size: 13px; line-height: 1.4; }
+
+.product-porque { margin-top: 8px; font-size: 12px; color: var(--muted); }
+.product-porque summary { cursor: pointer; color: var(--blue); font-weight: 600; }
+.product-porque ul { margin: 8px 0 6px; padding-left: 0; list-style: none; display: grid; gap: 6px; }
+
+.regla-id {
+    display: inline-block;
+    min-width: 34px;
+    margin-right: 4px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(0, 196, 255, .12);
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.recomendados {
+    margin-bottom: 28px;
+    padding: 18px;
+    border: 1px solid rgba(255, 209, 102, .25);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, rgba(255, 209, 102, .06), rgba(0, 196, 255, .04));
+}
+
+.recomendados-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.recomendados-head .section-title { margin: 0; color: var(--gold); }
+
 .product-footer {
     display: flex;
     justify-content: space-between;

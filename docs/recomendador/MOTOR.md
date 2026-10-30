@@ -127,14 +127,33 @@ inferir 23 --por-que-no 42  →  [R19] Es una publicación tuya
 inferir 13 --por-que-no 21  →  Ninguna regla lo impulsa: no coincide con tu categoría principal…
 ```
 
-## Límites de la V01 y siguiente iteración
+## En la página (fase 6)
 
-- **Todavía no aparece en la página.** Fase 6: "Recomendado para ti" con su porqué y "¿por qué no?".
+El sistema experto ya es la **interfaz** que pide el profesor: entran los hechos del estudiante y
+salen conclusiones con su explicación.
+
+| Dónde | Qué muestra |
+|---|---|
+| **Catálogo** (arriba) | "✨ Recomendado para ti": hasta 4 tarjetas con la razón principal y un **"¿Por qué?"** desplegable con cada regla (ID + frase) y la confianza |
+| **Para ti** (menú lateral, `/para-ti/`) | "Lo que sabemos de ti" (diagnósticos R03–R08) · hasta 8 recomendaciones · formulario **"¿Por qué no me recomiendan…?"** para cualquier producto · "Cómo se decide" en 5 pasos · botón **"Ver el árbol de búsqueda"** con la traza coloreada (útil para la demo del Avance) |
+
+- **La página nunca se cae por el experto.** Si el motor falla, el catálogo se muestra sin la
+  sección y el error queda en el registro (`logging`).
+- **R20, gobernanza de la IA:** `ia.candidatos_para()` ahora pide al motor los productos sin
+  vetos (`experto.candidatos_aprobados`). La IA solo puede elegir entre ellos, y lo que proponga
+  fuera de la lista se descarta: **gana la regla**.
+
+Código: `pweb/recomendador/views.py`, `pweb/templates/recomendador/para_ti.html`, tarjeta
+`tipo='recomendado'` en `partials/product_card.html` · Pruebas: `tests_pagina.py`.
+
+## Límites y siguiente iteración
+
 - **Pocos datos:** 19 compras limpias de 7 compradores. Las reglas están listas para cuando
   crezca el historial.
 - **R13 usa los pedidos del propio estudiante** además de los de otros. Con más datos conviene
   usar solo los de otros (como Amazon).
-- **A\*** (búsqueda heurística sobre la red semántica) y la **gobernanza R20 de la IA** a través
-  del motor: fase 6.
+- **A\*** (búsqueda heurística sobre la red semántica): siguiente PR.
+- **Claude en la página:** cuando haya llave, la IA puede redactar explicaciones más naturales
+  sobre las recomendaciones del motor (con caché para no pagar cada visita).
 - **Rendimiento:** inferir para todos los usuarios toma ~1 s en la Raspberry. El motor es
   didáctico, no está optimizado (sin indexación ni red Rete). Con este catálogo es suficiente.

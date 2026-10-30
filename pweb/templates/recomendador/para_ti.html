@@ -1,0 +1,157 @@
+{% extends 'app_base.html' %}
+
+{% block title %}Para ti{% endblock %}
+
+{% block extra_css %}
+<style>
+    .para-ti { display: grid; gap: 24px; max-width: 1180px; }
+
+    .diagnostico { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+    .diagnostico li { display: flex; gap: 10px; align-items: baseline; }
+
+    .pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .paso { padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel-2); }
+    .paso strong { display: block; margin-bottom: 4px; color: var(--text); }
+    .paso span { color: var(--muted); font-size: 13px; line-height: 1.4; }
+
+    .por-que-no { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .por-que-no select { flex: 1; min-width: 220px; }
+    .respuesta { margin-top: 14px; padding: 14px; border-radius: var(--radius); background: var(--panel-2); }
+    .respuesta ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+
+    .arbol {
+        max-height: 520px;
+        overflow: auto;
+        margin: 14px 0 0;
+        padding: 14px;
+        border-radius: var(--radius);
+        background: var(--input);
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.6;
+        white-space: pre;
+    }
+    .arbol .EXIT { color: var(--neon); }
+    .arbol .FAIL { color: var(--red); }
+    .arbol .REDO { color: var(--gold); }
+    .arbol .REGLA { color: var(--blue); font-weight: 700; }
+    .leyenda { font-size: 12px; margin-top: 8px; }
+</style>
+{% endblock %}
+
+{% block page %}
+
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Para ti</h1>
+        <p class="page-subtitle">Así razona el sistema experto de Campus Go con tus compras, y por qué te recomienda cada producto.</p>
+    </div>
+</div>
+
+<div class="para-ti">
+
+    {% if not inferencia %}
+        <div class="empty-state">
+            <div class="empty-icon">🛠️</div>
+            <h2>Las recomendaciones no están disponibles por ahora</h2>
+            <p>El resto de la tienda funciona normal. Inténtalo más tarde.</p>
+            <a href="{% url 'catalogo' %}" class="btn btn-primary">Ir al catálogo</a>
+        </div>
+    {% else %}
+
+        <section class="card">
+            <h2 class="card-title">Lo que sabemos de ti</h2>
+            <ul class="diagnostico">
+                {% for regla, texto in inferencia.diagnosticos %}
+                    <li><span class="regla-id">{{ regla }}</span> {{ texto }}</li>
+                {% empty %}
+                    <li class="muted">Todavía no hay suficientes datos para un diagnóstico.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        <section>
+            <h2 class="section-title">✨ Recomendado para ti</h2>
+            {% if tarjetas %}
+                <div class="product-grid">
+                    {% for p in tarjetas %}
+                        {% include 'partials/product_card.html' with producto=p tipo='recomendado' %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">🔎</div>
+                    <h2>Ninguna regla encontró algo para ti</h2>
+                    <p>Puede que lo que te interesa no tenga existencias. Explora el catálogo mientras tanto.</p>
+                    <a href="{% url 'catalogo' %}" class="btn btn-primary">Ir al catálogo</a>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">¿Por qué no me recomiendan…?</h2>
+            <form method="GET" class="por-que-no">
+                <select name="producto" class="input" aria-label="Producto">
+                    {% for p in otros_productos %}
+                        <option value="{{ p.id }}"{% if producto_consultado.id == p.id %} selected{% endif %}>{{ p.nombre }} · {{ p.categoria }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-soft">Preguntar</button>
+            </form>
+            {% if respuesta_por_que_no %}
+                <div class="respuesta">
+                    <strong>{{ producto_consultado.nombre|default:"Ese producto" }}</strong>
+                    <ul>
+                        {% for regla, texto in respuesta_por_que_no %}
+                            <li>{% if regla != '—' %}<span class="regla-id">{{ regla }}</span> {% endif %}{{ texto }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2 class="card-title">Cómo se decide</h2>
+            <div class="pasos">
+                <div class="paso"><strong>1 · Hechos</strong><span>Tus compras (sin pedidos repetidos ni pruebas), tus favoritos y el catálogo.</span></div>
+                <div class="paso"><strong>2 · Diagnóstico</strong><span>Reglas R03–R09: tu categoría principal, lo que compras seguido, tu rango de precio.</span></div>
+                <div class="paso"><strong>3 · Reglas que impulsan</strong><span>R10, R12–R15: tu categoría, tus favoritos, lo que se compra junto, lo popular.</span></div>
+                <div class="paso"><strong>4 · Vetos</strong><span>R17–R19: nada sin existencias, de prueba o publicado por ti. Mandan sobre cualquier sugerencia, incluso de la IA (R20).</span></div>
+                <div class="paso"><strong>5 · Orden</strong><span>R16: probabilidad de compra por categoría (Bayes); cada regla extra suma.</span></div>
+            </div>
+
+            {% if ver_arbol %}
+                <div class="arbol">{% for e in arbol %}<span class="{{ e.puerto }}">{{ e.sangria }}{{ e.simbolo }} {% if e.regla %}{{ e.regla }} · {% endif %}{{ e.meta }}</span>
+{% endfor %}</div>
+                <p class="muted leyenda">→ llama · ✔ se cumple · ✘ falla · ↺ retrocede y prueba otra opción · ⇒ regla aplicada.
+                    {% if arbol_recortado %}Se muestran los primeros niveles.{% endif %}</p>
+            {% else %}
+                <p style="margin-top: 16px;"><a href="?arbol=1" class="btn btn-sm btn-soft">Ver el árbol de búsqueda</a></p>
+            {% endif %}
+        </section>
+
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Mismo carrito que el catálogo (sessionStorage).
+    document.querySelectorAll('.js-agregar').forEach(boton => {
+        boton.addEventListener('click', () => {
+            const d = boton.dataset;
+            const carrito = JSON.parse(sessionStorage.getItem('campusgo_cart') || '[]');
+            const item = carrito.find(p => p.id === d.id);
+            if (item) {
+                item.cantidad += 1;
+            } else {
+                carrito.push({ id: d.id, nombre: d.nombre, precio: parseFloat(d.precio), imagen: d.imagen, cantidad: 1 });
+            }
+            sessionStorage.setItem('campusgo_cart', JSON.stringify(carrito));
+            boton.textContent = '✓';
+            setTimeout(() => { boton.textContent = '+'; }, 1200);
+        });
+    });
+</script>
+{% endblock %}
