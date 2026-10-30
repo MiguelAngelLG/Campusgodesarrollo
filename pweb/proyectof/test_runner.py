@@ -29,6 +29,12 @@ class CampusGoTestRunner(DiscoverRunner):
     def setup_databases(self, **kwargs):
         configuracion = super().setup_databases(**kwargs)
 
+        # Si las pruebas elegidas no usan base de datos, Django no crea test_<nombre> y
+        # la conexión sigue apuntando a la base real: ahí nunca se carga el esquema
+        # (schema.sql empieza cada tabla con DROP TABLE).
+        if not connections['default'].settings_dict['NAME'].startswith('test_'):
+            return configuracion
+
         with connections['default'].cursor() as cursor:
             for sentencia in sentencias_del_esquema():
                 cursor.execute(sentencia)

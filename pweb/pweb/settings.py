@@ -46,6 +46,7 @@ INSTALLED_APPS = [
 
 
     'proyectof.apps.ProyectofConfig',
+    'recomendador.apps.RecomendadorConfig',
 ]
 
 MIDDLEWARE = [

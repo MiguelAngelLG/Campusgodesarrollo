@@ -13,6 +13,7 @@ Pull Request (PR) quedó, para poder citarlo en los reportes de avance.
 | 29/10/2026 | Registro, perfil con foto, login sin rol, seguridad y pruebas automáticas | 1, 3, 8 (base) | #6 |
 | 29/10/2026 | Entregables de la materia y README del proyecto | — | #7 |
 | 29/10/2026 | Primer PR de un integrante (Marcos) desplegado con éxito | 1 | #8 |
+| 29/10/2026 | Fase 1 del recomendador: hechos y limpieza de datos, comando `muestreo` | 3–4 | #10 |
 
 ---
 
@@ -73,7 +74,7 @@ La presentación del examen (documento 05) encontró problemas en los datos. Lo 
 |---|---|
 | Checkouts repetidos (compras 7, 8 y 9) | El botón de confirmar compra se desactiva mientras se procesa. Ya no se generan duplicados desde la página. |
 | El perfil se basa en `compra_realizada` | Los productos vendidos se desactivan en vez de borrarse, así el historial queda completo. |
-| Nombres de prueba y cuentas de demostración | Pendiente: se filtrarán al leer los datos (fase 1 del plan, regla R4). |
+| Nombres de prueba y cuentas de demostración | Se filtran al leer los datos (fase 1, regla R4). Ver la sección 7. |
 
 ## 4. Pruebas y evaluación (base para la etapa 8)
 
@@ -101,7 +102,7 @@ La presentación del examen (documento 05) encontró problemas en los datos. Lo 
 | Fase | Contenido | Etapa | Meta |
 |---|---|---|---|
 | 0 | Esta bitácora | — | Avance 2 (5 nov) |
-| 1 | Hechos y limpieza de datos (`hechos.py`, R4, duplicados, comando `muestreo`) | 3–4 | Avance 2 |
+| 1 | ✅ Hechos y limpieza de datos (`hechos.py`, R4, duplicados, comando `muestreo`) | 3–4 | Avance 2 |
 | 2 | Perfil de consumo (pesos por categoría, R2) visible en *Mi perfil* | 5 | Avance 2 |
 | 3 | Pruebas con la API de IA (comando `probar_ia`, llave fuera del código) | 4 | Avance 2 |
 | 4 | Motor de inferencia: reglas R1–R5 con explicación, Bayes y A* | 6 | Avance 3 (26 nov) |
@@ -109,3 +110,24 @@ La presentación del examen (documento 05) encontró problemas en los datos. Lo 
 | 6 | Evaluación: hit rate y precisión@k comparando reglas, Bayes y API | 8 | Entrega final |
 
 Cada fase agrega su entrada a esta bitácora.
+
+---
+
+## 7. Fase 1 — Hechos y limpieza de datos (etapas 3 y 4)
+
+Detalle completo: [docs/recomendador/HECHOS-Y-LIMPIEZA.md](../recomendador/HECHOS-Y-LIMPIEZA.md).
+
+- Nueva app de Django `pweb/recomendador/`, separada de la tienda. Contendrá todo el sistema experto.
+- `hechos.py` obtiene los **hechos** del sistema experto: el historial limpio de cada usuario
+  (`compra_realizada`) y los productos candidatos (R3: con inventario; R4: sin nombres de prueba).
+- La limpieza se hace **al leer**, sin borrar nada de la base. Criterios: autocompras, nombres
+  de prueba, checkouts repetidos (60 s) y, opcionalmente, cuentas de demostración.
+- Comando `python manage.py muestreo`: hace el muestreo de forma **repetible** y lo exporta a
+  JSON o CSV sin datos personales (usuarios como `Usuario_<id>`).
+- **Hallazgo nuevo:** 8 de las 31 compras son *autocompras* (el vendedor se compró a sí mismo).
+- **Resultado:** de 31 compras registradas quedan **19 limpias** de 7 compradores. El historial es
+  corto, lo que justifica usar Bayes con suavizado en el motor de inferencia.
+- 11 pruebas automáticas nuevas (detección de nombres de prueba con los nombres reales,
+  duplicados, cuentas demo, candidatos y exportación sin datos personales).
+- Se corrigió un riesgo en el corredor de pruebas: si solo se ejecutaban pruebas sin base de
+  datos, podía cargar el esquema (con `DROP TABLE`) en la base real.
