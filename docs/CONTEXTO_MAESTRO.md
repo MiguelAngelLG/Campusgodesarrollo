@@ -249,7 +249,7 @@ El anteproyecto ya entregado se **reutiliza y actualiza**, no se reescribe de ce
 | Resolución de conflictos / veto (tipo R12) | ✅ | Agenda y vetos en el motor; R20: la IA solo elige entre candidatos aprobados por el motor |
 | Motor de inferencia con backtracking y árbol de búsqueda | ✅ | `pweb/recomendador/motor.py` (unificación, backtracking, traza de 4 puertos), probado con la familia Simpson |
 | Módulo de explicación | ✅ | "¿Por qué?" en cada tarjeta y "¿por qué no?" en la página *Para ti* y en `manage.py inferir` |
-| Heurística / búsqueda (A* o local) | ❌ | Planteado en U1–U2 |
+| Heurística / búsqueda (A* o local) | ✅ | A* sobre la red semántica con heurística admisible y consistente (`busqueda.py`, página *Para ti*, `manage.py astar`) |
 | Incertidumbre (Bayes / factores de certeza) | ✅ | R16: P(compra \| categoría) con Laplace; confianza baja con historial corto (R06) |
 | Interfaz con hechos de entrada y conclusiones explicadas | ✅ | "Recomendado para ti" en el catálogo y la página *Para ti* (diagnóstico, recomendaciones, árbol) |
 | 3+ casos de inferencia con traza | ✅ | `docs/recomendador/MOTOR.md`: Usuario_13, Usuario_21 y Usuario_9 (arranque en frío) |

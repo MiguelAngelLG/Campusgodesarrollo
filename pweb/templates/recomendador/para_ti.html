@@ -36,6 +36,13 @@
     .arbol .REDO { color: var(--gold); }
     .arbol .REGLA { color: var(--blue); font-weight: 700; }
     .leyenda { font-size: 12px; margin-top: 8px; }
+
+    .rutas { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+    .paso-ruta { padding: 2px 8px; border-radius: 6px; background: var(--panel-2); border: 1px solid var(--border); }
+    .tabla-scroll { overflow-x: auto; margin-top: 10px; }
+    .tabla-astar { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .tabla-astar th, .tabla-astar td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    .tabla-astar tr.meta td { color: var(--neon); }
 </style>
 {% endblock %}
 
@@ -110,6 +117,41 @@
             {% endif %}
         </section>
 
+        {% if busqueda and busqueda.rutas %}
+            <section class="card">
+                <h2 class="card-title">Rutas más cortas en la red semántica (A*)</h2>
+                <p class="muted" style="margin-bottom: 14px;">
+                    Otra forma de llegar a tus productos: A* busca los caminos de menor costo desde ti hasta un
+                    producto disponible, pasando por tus categorías, tus favoritos y lo que se compra junto.
+                </p>
+                <ol class="rutas">
+                    {% for ruta in busqueda.rutas %}
+                        <li>
+                            {% for paso in ruta.pasos %}<span class="paso-ruta">{{ paso }}</span>{% if not forloop.last %} → {% endif %}{% endfor %}
+                            <span class="muted">· costo {{ ruta.costo|floatformat:3 }}</span>
+                        </li>
+                    {% endfor %}
+                </ol>
+                <details class="product-porque" style="margin-top: 12px;">
+                    <summary>Ver cómo buscó A* ({{ busqueda.expansiones|length }} de {{ busqueda.total_nodos }} nodos expandidos)</summary>
+                    <div class="tabla-scroll">
+                        <table class="tabla-astar">
+                            <thead><tr><th>#</th><th>Nodo</th><th>g</th><th>h</th><th>f = g + h</th><th>Frontera</th></tr></thead>
+                            <tbody>
+                                {% for e in busqueda.expansiones %}
+                                    <tr{% if e.es_meta %} class="meta"{% endif %}>
+                                        <td>{{ e.orden }}</td><td>{{ e.nodo }}{% if e.es_meta %} ✔{% endif %}</td>
+                                        <td>{{ e.g|floatformat:3 }}</td><td>{{ e.h|floatformat:3 }}</td>
+                                        <td>{{ e.f|floatformat:3 }}</td><td>{{ e.abiertos }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            </section>
+        {% endif %}
+
         <section class="card">
             <h2 class="card-title">Cómo se decide</h2>
             <div class="pasos">
@@ -118,6 +160,7 @@
                 <div class="paso"><strong>3 · Reglas que impulsan</strong><span>R10, R12–R15: tu categoría, tus favoritos, lo que se compra junto, lo popular.</span></div>
                 <div class="paso"><strong>4 · Vetos</strong><span>R17–R19: nada sin existencias, de prueba o publicado por ti. Mandan sobre cualquier sugerencia, incluso de la IA (R20).</span></div>
                 <div class="paso"><strong>5 · Orden</strong><span>R16: probabilidad de compra por categoría (Bayes); cada regla extra suma.</span></div>
+                <div class="paso"><strong>6 · Búsqueda A*</strong><span>Rutas de menor costo en la red semántica, con una heurística que nunca sobreestima.</span></div>
             </div>
 
             {% if ver_arbol %}
