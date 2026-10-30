@@ -15,6 +15,7 @@ from decimal import Decimal
 from django.conf import settings
 
 from recomendador import hechos
+from recomendador.experto import candidatos_aprobados
 from recomendador.perfil import perfil_de_consumo
 
 MAX_RECOMENDACIONES = 5
@@ -107,8 +108,14 @@ def ia_configurada():
 
 
 def candidatos_para(usuario_id):
-    """Productos candidatos sin los que vende el propio usuario."""
-    return [p for p in hechos.productos_candidatos() if p.vendedor_id != usuario_id]
+    """R20: la IA solo elige entre los productos que el motor aprobó (sin vetos R17, R18, R19).
+
+    Lo que proponga fuera de esta lista se descarta en interpretar_respuesta: gana la regla.
+    """
+    return [
+        hechos.Producto(p['id'], p['vendedor_id'], p['nombre'], p['categoria'], p['precio'], p['inventario'])
+        for p in candidatos_aprobados(usuario_id)
+    ]
 
 
 def datos_de_entrada(perfil, candidatos):

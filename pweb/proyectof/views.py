@@ -10,6 +10,7 @@ from django.db import connection, transaction, IntegrityError
 from django.shortcuts import render, redirect
 
 from recomendador.perfil import perfil_de_consumo
+from recomendador.views import recomendaciones_para
 
 from .models import Usuarios
 
@@ -254,10 +255,13 @@ def catalogo(request):
             for fila in cursor.fetchall()
         ]
 
+    _, recomendados = recomendaciones_para(request.session['usuario_id'], productos)
+
     return render(request, 'proyectof/catalogo.html', {
         'usuario_rol': usuario_rol,
         'usuario_nombre': usuario_nombre,
         'productos': productos,
+        'recomendados': recomendados,
     })
 
 

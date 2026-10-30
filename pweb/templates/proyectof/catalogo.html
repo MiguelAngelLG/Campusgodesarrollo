@@ -146,6 +146,21 @@
     </div>
 </div>
 
+{% if recomendados %}
+    <section class="recomendados">
+        <div class="recomendados-head">
+            <h2 class="section-title">✨ Recomendado para ti</h2>
+            <a href="{% url 'para_ti' %}" class="btn btn-sm btn-soft">¿Cómo los elegimos?</a>
+        </div>
+        <div class="product-grid">
+            {% for p in recomendados %}
+                {% include 'partials/product_card.html' with producto=p tipo='recomendado' %}
+            {% endfor %}
+        </div>
+    </section>
+    <h2 class="section-title">Todo el catálogo</h2>
+{% endif %}
+
 {% if productos %}
 
     <div class="toolbar">
@@ -311,7 +326,7 @@
         const busqueda = document.getElementById('searchInput').value.trim().toLowerCase();
         let visibles = 0;
 
-        document.querySelectorAll('.product-card').forEach(card => {
+        document.querySelectorAll('#productsGrid .product-card').forEach(card => {
             const coincide = card.dataset.nombre.includes(busqueda)
                 && (categoriaActual === 'todos' || card.dataset.categoria === categoriaActual);
 
@@ -338,7 +353,7 @@
         });
     });
 
-    const categorias = new Set([...document.querySelectorAll('.product-card')].map(c => c.dataset.categoria));
+    const categorias = new Set([...document.querySelectorAll('#productsGrid .product-card')].map(c => c.dataset.categoria));
     document.getElementById('totalCategorias').innerText = categorias.size;
 
     actualizarCarrito();

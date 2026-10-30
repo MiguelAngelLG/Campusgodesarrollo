@@ -20,6 +20,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 from proyectof import views
+from recomendador import views as recomendador_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -28,6 +29,7 @@ urlpatterns = [
     path('logout/', views.logout_view, name='logout'),
     path('registro/', views.registro, name='registro'),
     path('perfil/', views.perfil, name='perfil'),
+    path('para-ti/', recomendador_views.para_ti, name='para_ti'),
     path('catalogo', views.catalogo, name='catalogo'),
 
 

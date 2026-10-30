@@ -18,6 +18,7 @@ Pull Request (PR) quedó, para poder citarlo en los reportes de avance.
 | 29/10/2026 | Fase 3 del recomendador: integración con Claude lista (falta la llave) | 4 | #12 |
 | 29/10/2026 | Fase 4: modelado del conocimiento (lluvia de ideas, mapas, red semántica, autómatas, reglas R01–R20) | 6 | #14 |
 | 29/10/2026 | Fase 5: motor de inferencia V01 (estilo Prolog en Python, backtracking, traza, porqué y por qué no) | 6 | #15 |
+| 30/10/2026 | Fase 6: el sistema experto en la página ("Recomendado para ti", página *Para ti*) y R20 sobre la IA | 7 | #16 |
 
 ---
 
@@ -98,7 +99,7 @@ La presentación del examen (documento 05) encontró problemas en los datos. Lo 
 | 4. Pruebas con la API de IA | 🔄 En curso | 🔄 En curso |
 | 5. Perfil de consumo | ⏳ Pendiente | ✅ Realizada (fase 2) |
 | 6. Desarrollo del recomendador | ⏳ Pendiente | 🟡 Motor V01 listo (fase 5); falta llevarlo a la página |
-| 7. Integración con Campus Go | ⏳ Pendiente | 🟡 Base lista (componentes de diseño) |
+| 7. Integración con Campus Go | ⏳ Pendiente | ✅ "Recomendado para ti" y página *Para ti* (fase 6) |
 | 8. Pruebas y evaluación | ⏳ Pendiente | 🟡 Base lista (pruebas automáticas) |
 
 ## 6. Plan de implementación del recomendador
@@ -111,7 +112,7 @@ La presentación del examen (documento 05) encontró problemas en los datos. Lo 
 | 3 | 🟡 Pruebas con la API de IA (comando `probar_ia`, llave fuera del código): lista, falta la llave | 4 | Avance 2 |
 | 4 | 🟡 Modelado para Avance 2 (borrador para revisión del equipo): lluvia de ideas, mapa mental, mapa conceptual con verbos, red semántica como marcos, **autómata**, tabla R01–R20 (causales y de diagnóstico) | 6 | Avance 2 (5 nov) |
 | 5 | ✅ **Motor de inferencia V01** en Python al estilo Prolog: base de conocimiento declarativa, backtracking, traza del árbol de búsqueda y explicación | 6 | Avance 2 (5 nov) |
-| 6 | Integración en la página: "Recomendado para ti" con "¿por qué?", Bayes, A*, veto del experto sobre la IA | 6–7 | Avance 3 (26 nov) |
+| 6 | ✅ Integración en la página: "Recomendado para ti" con "¿por qué?", página *Para ti*, veto del experto sobre la IA (R20). A* en el siguiente PR | 6–7 | Avance 3 (26 nov) |
 | 7 | Evaluación: 3+ casos con traza, hit rate y precisión@k (reglas vs. Bayes vs. IA) | 8 | Documento final (27 nov) |
 
 Cada fase agrega su entrada a esta bitácora.
@@ -229,3 +230,21 @@ Detalle completo: [docs/recomendador/MOTOR.md](../recomendador/MOTOR.md).
   - la prioridad indica el orden de la agenda, no el valor de la recomendación;
   - R07 ignora favoritos con nombre de prueba;
   - R12 recomienda solo el favorito.
+
+## 12. Fase 6 — El sistema experto en la página (etapa 7)
+
+Detalle completo: [docs/recomendador/MOTOR.md § En la página](../recomendador/MOTOR.md#en-la-página-fase-6).
+
+- **Catálogo:** sección "✨ Recomendado para ti" con hasta 4 productos. Cada tarjeta muestra la
+  razón principal y un "¿Por qué?" desplegable con las reglas que se dispararon (ID + frase) y la
+  confianza.
+- **Página "Para ti"** (en el menú):
+  - lo que el sistema diagnosticó del estudiante;
+  - sus recomendaciones;
+  - un formulario "¿Por qué no me recomiendan…?" que responde con el veto que lo bloquea (MYCIN);
+  - los 5 pasos de la decisión;
+  - el **árbol de búsqueda** coloreado (CALL/EXIT/REDO/FAIL), listo para la demostración en clase.
+- **R20 implementada:** la IA (Claude) solo puede elegir entre los productos que el motor aprobó.
+  Las reglas gobiernan a la IA, como pide el ejemplo NexTech.
+- **Tolerancia a fallas:** si el motor falla, el catálogo funciona igual, sin la sección.
+- 6 pruebas nuevas (catálogo, falla del motor, página, "por qué no", árbol, sesión y R20).

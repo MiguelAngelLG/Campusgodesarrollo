@@ -1,7 +1,8 @@
 {% comment %}
     Tarjeta de producto compartida.
     Uso: {% include 'partials/product_card.html' with producto=p tipo='catalogo' %}
-    tipo: 'catalogo' | 'favorito' | 'compra' | 'venta' (decide la etiqueta y los botones de abajo)
+    tipo: 'catalogo' | 'recomendado' | 'favorito' | 'compra' | 'venta' (decide la etiqueta y los botones de abajo)
+    'recomendado' espera además producto.razones = [(regla, texto)…] y producto.confianza (sistema experto).
 {% endcomment %}
 <article class="product-card"{% if tipo == 'catalogo' %} data-nombre="{{ producto.nombre|lower }}" data-categoria="{{ producto.categoria|lower }}"{% endif %}>
 
@@ -14,6 +15,8 @@
 
         {% if tipo == 'compra' %}
             <span class="badge badge-info">× {{ producto.cantidad }}</span>
+        {% elif tipo == 'recomendado' %}
+            <span class="badge badge-gold">✨ Para ti</span>
         {% elif tipo == 'venta' %}
             {% if producto.activo == 1 %}
                 <span class="badge badge-ok">● Activo</span>
@@ -28,8 +31,23 @@
         <h3 class="product-name">{{ producto.nombre }}</h3>
         {% if producto.descripcion %}<p class="product-desc">{{ producto.descripcion }}</p>{% endif %}
 
-        {% if tipo == 'catalogo' or tipo == 'favorito' %}
+        {% if tipo == 'catalogo' or tipo == 'favorito' or tipo == 'recomendado' %}
             <div class="product-meta">👤 {{ producto.vendedor_nombre|default:"Vendedor" }}</div>
+        {% endif %}
+
+        {% if tipo == 'recomendado' %}
+            {% with principal=producto.razones.0 %}
+                <p class="product-razon">💡 {{ principal.1 }}</p>
+            {% endwith %}
+            <details class="product-porque">
+                <summary>¿Por qué?</summary>
+                <ul>
+                    {% for regla, texto in producto.razones %}
+                        <li><span class="regla-id">{{ regla }}</span> {{ texto }}</li>
+                    {% endfor %}
+                </ul>
+                <div class="muted">Confianza {{ producto.confianza }}</div>
+            </details>
         {% endif %}
 
         {% if tipo == 'venta' %}
@@ -65,7 +83,7 @@
             <div class="product-footer">
                 <div class="price">${% if tipo == 'compra' %}{{ producto.precio_pagado }}{% else %}{{ producto.precio }}{% endif %}</div>
 
-                {% if tipo == 'catalogo' %}
+                {% if tipo == 'catalogo' or tipo == 'recomendado' %}
                     <div class="product-actions">
                         <form method="POST" action="{% url 'agregar_favorito' producto.id %}">
                             {% csrf_token %}
