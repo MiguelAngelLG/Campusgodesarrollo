@@ -17,6 +17,25 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def cargar_env(ruta):
+    """Lee variables KEY=valor de un archivo .env sin pisar las que ya existen.
+
+    El .env vive en la raíz del proyecto, está en .gitignore y nunca se sube al repo.
+    Ver docs/recomendador/API-IA.md.
+    """
+    if not ruta.exists():
+        return
+    for linea in ruta.read_text(encoding='utf-8').splitlines():
+        linea = linea.strip()
+        if not linea or linea.startswith('#') or '=' not in linea:
+            continue
+        clave, valor = linea.split('=', 1)
+        os.environ.setdefault(clave.strip(), valor.strip().strip('"\''))
+
+
+cargar_env(BASE_DIR.parent / '.env')
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
@@ -141,3 +160,8 @@ TEST_RUNNER = 'proyectof.test_runner.CampusGoTestRunner'
 
 MEDIA_URL ='/uploads/'
 MEDIA_ROOT = '/var/www/html/uploads'
+
+# Recomendador con IA (Claude). La llave va en la variable ANTHROPIC_API_KEY
+# (archivo .env de la raíz), nunca en el código. Sin llave, la IA queda desactivada.
+IA_MODELO = os.environ.get('CAMPUSGO_IA_MODELO', 'claude-opus-5-5')
+IA_ESFUERZO = os.environ.get('CAMPUSGO_IA_ESFUERZO', 'low')
