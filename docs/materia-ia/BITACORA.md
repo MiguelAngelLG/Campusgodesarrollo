@@ -20,6 +20,7 @@ Pull Request (PR) quedó, para poder citarlo en los reportes de avance.
 | 29/10/2026 | Fase 5: motor de inferencia V01 (estilo Prolog en Python, backtracking, traza, porqué y por qué no) | 6 | #15 |
 | 30/10/2026 | Fase 6: el sistema experto en la página ("Recomendado para ti", página *Para ti*) y R20 sobre la IA | 7 | #16 |
 | 30/10/2026 | Búsqueda heurística A* sobre la red semántica | 6 | #17 |
+| 30/10/2026 | Copia de pruebas anonimizada y recorrido de calidad (celular, favoritos, carrito, compra) | 8 | #18 |
 
 ---
 
@@ -264,3 +265,23 @@ Detalle completo: [docs/recomendador/BUSQUEDA-A-ESTRELLA.md](../recomendador/BUS
   regla individual recorre.
 - Se ve en la página *Para ti* (rutas y tabla de expansiones g, h, f) y con `manage.py astar`.
 - 5 pruebas nuevas.
+
+## 14. Copia de pruebas y recorrido de calidad (etapa 8)
+
+Detalle completo: [docs/PRUEBAS-DEMO.md](../PRUEBAS-DEMO.md).
+
+- **Copia de pruebas** en la Raspberry (`campusgo_demo`): datos reales con los usuarios
+  anonimizados y una contraseña de prueba. Sirve para probar como comprador, vendedor y
+  administrador sin tocar la base real.
+- Las pruebas automáticas ahora **también corren en la Raspberry**, no solo en GitHub.
+- **Recorrido completo** en escritorio y celular. Se corrigieron 13 hallazgos, entre ellos:
+  - desbordes en celular;
+  - catálogo 64 % más corto en celular (2 columnas);
+  - favoritos sin recargar y con estado visible;
+  - tope de inventario en el carrito;
+  - **bloqueo de autocompras**, la causa de 8 de las 31 compras ruidosas del muestreo;
+  - mensajes de compra claros, confirmación y versión de la hoja de estilos.
+- **Pendientes documentados:** pedidos recibidos para el vendedor (la función más importante que
+  falta), zona horaria de la Raspberry, límite de intentos de inicio de sesión y edición de
+  usuarios por el administrador.
+- 8 pruebas nuevas (75 en total).

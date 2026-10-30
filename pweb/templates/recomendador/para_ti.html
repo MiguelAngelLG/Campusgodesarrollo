@@ -185,15 +185,19 @@
         boton.addEventListener('click', () => {
             const d = boton.dataset;
             const carrito = JSON.parse(sessionStorage.getItem('campusgo_cart') || '[]');
+            const inventario = parseInt(d.inventario, 10) || 0;
             const item = carrito.find(p => p.id === d.id);
+            if (item && inventario && item.cantidad >= inventario) {
+                CampusGo.aviso(`Solo hay ${inventario} disponible${inventario === 1 ? '' : 's'} de ${d.nombre}`, 'error');
+                return;
+            }
             if (item) {
                 item.cantidad += 1;
             } else {
-                carrito.push({ id: d.id, nombre: d.nombre, precio: parseFloat(d.precio), imagen: d.imagen, cantidad: 1 });
+                carrito.push({ id: d.id, nombre: d.nombre, precio: parseFloat(d.precio), imagen: d.imagen, inventario, cantidad: 1 });
             }
             sessionStorage.setItem('campusgo_cart', JSON.stringify(carrito));
-            boton.textContent = '✓';
-            setTimeout(() => { boton.textContent = '+'; }, 1200);
+            CampusGo.aviso(`Agregado al carrito: ${d.nombre}`);
         });
     });
 </script>

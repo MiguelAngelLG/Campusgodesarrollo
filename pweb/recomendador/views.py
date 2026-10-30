@@ -15,17 +15,20 @@ SIMBOLOS = {'CALL': '→', 'EXIT': '✔', 'FAIL': '✘', 'REDO': '↺', 'REGLA':
 MAX_LINEAS_ARBOL = 250
 
 
-def productos_activos():
-    """Los mismos datos que usan las tarjetas del catálogo."""
+def productos_activos(usuario_id=None):
+    """Los datos que usan las tarjetas del catálogo; es_favorito es del usuario indicado."""
     with connection.cursor() as cursor:
         cursor.execute("""
             SELECT p.id, p.nombre, p.descripcion, p.precio, p.categoria, p.imagen,
-                   u.nombre AS vendedor_nombre
+                   p.inventario, p.vendedor_id,
+                   u.nombre AS vendedor_nombre,
+                   (f.id IS NOT NULL) AS es_favorito
             FROM productos p
             LEFT JOIN usuarios u ON p.vendedor_id = u.id
+            LEFT JOIN favoritos f ON f.producto_id = p.id AND f.usuario_id = %s
             WHERE p.activo = 1
             ORDER BY p.creado_en DESC
-        """)
+        """, [usuario_id])
         columnas = [col[0] for col in cursor.description]
         return [dict(zip(columnas, fila)) for fila in cursor.fetchall()]
 
@@ -58,7 +61,7 @@ def para_ti(request):
     if not usuario_id:
         return redirect('login')
 
-    productos = productos_activos()
+    productos = productos_activos(usuario_id)
     ver_arbol = request.GET.get('arbol') == '1'
     inferencia, tarjetas = recomendaciones_para(usuario_id, productos, maximo=8, trazar=ver_arbol)
 

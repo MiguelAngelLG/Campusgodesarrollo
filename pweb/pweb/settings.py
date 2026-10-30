@@ -91,6 +91,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'proyectof.context_processors.usuario_sesion',
+                'proyectof.context_processors.version_estaticos',
             ],
         },
     },
@@ -105,7 +106,7 @@ WSGI_APPLICATION = 'pweb.wsgi.application'
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'campusgo',
+        'NAME': os.environ.get('DB_NAME', 'campusgo'),  # campusgo_demo para la copia de pruebas
         'USER': 'campusgo_user',
         'PASSWORD': 'password123',
         # "localhost" usa el socket local de MariaDB (Raspberry); en Codespaces y en
@@ -159,7 +160,7 @@ STATIC_URL = 'static/'
 TEST_RUNNER = 'proyectof.test_runner.CampusGoTestRunner'
 
 MEDIA_URL ='/uploads/'
-MEDIA_ROOT = '/var/www/html/uploads'
+MEDIA_ROOT = os.environ.get('MEDIA_ROOT', '/var/www/html/uploads')
 
 # Recomendador con IA (Claude). La llave va en la variable ANTHROPIC_API_KEY
 # (archivo .env de la raíz), nunca en el código. Sin llave, la IA queda desactivada.

@@ -36,6 +36,7 @@ urlpatterns = [
 path('favoritos/', views.favoritos, name='favoritos'),
 path('agregar-favorito/<int:producto_id>/', views.agregar_favorito, name='agregar_favorito'),
 path('quitar-favorito/<int:producto_id>/', views.quitar_favorito, name='quitar_favorito'),
+path('favorito/<int:producto_id>/alternar/', views.alternar_favorito, name='alternar_favorito'),
 
 path('mis-compras/', views.mis_compras, name='mis_compras'),
 path('checkout/', views.checkout, name='checkout'),

@@ -19,7 +19,7 @@
 
 {% if productos %}
 
-    <div class="product-grid">
+    <div class="product-grid una-columna">
         {% for p in productos %}
             {% include 'partials/product_card.html' with producto=p tipo='venta' %}
         {% endfor %}

@@ -281,12 +281,48 @@ img.avatar { object-fit: cover; }
 
 .btn-fav { background: rgba(255, 92, 138, .12); border-color: rgba(255, 92, 138, .25); color: var(--pink); }
 .btn-fav:hover { background: rgba(255, 92, 138, .2); }
+.btn-fav.activo { background: var(--pink); border-color: var(--pink); color: #fff; }
+
+/* ---------- Avisos flotantes (CampusGo.aviso) ---------- */
+
+.avisos {
+    position: fixed;
+    left: 50%;
+    top: 16px;
+    z-index: 200;
+    display: grid;
+    gap: 8px;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+.aviso {
+    padding: 10px 16px;
+    border: 1px solid rgba(0, 245, 196, .35);
+    border-radius: 999px;
+    background: var(--panel-2);
+    box-shadow: var(--shadow);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    animation: aviso-entra .2s ease-out;
+    transition: opacity .4s, transform .4s;
+}
+
+.aviso-error { border-color: rgba(255, 107, 107, .5); color: #ffb4b4; }
+.aviso.saliendo { opacity: 0; transform: translateY(-8px); }
+
+@keyframes aviso-entra { from { opacity: 0; transform: translateY(-8px); } }
 
 .btn[disabled] { opacity: .45; cursor: not-allowed; }
 
 /* ---------- Tarjetas y paneles ---------- */
 
 .card {
+    min-width: 0; /* dentro de un grid, que pueda encogerse (si no, una tabla ancha desborda la página) */
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
@@ -620,4 +656,30 @@ img.avatar { object-fit: cover; }
 
     .page { padding-top: 24px; }
     .page-title { font-size: 25px; }
+
+    /* El menú se desliza de lado: el desvanecido a la derecha avisa que hay más opciones */
+    .nav { mask-image: linear-gradient(to right, #000 85%, transparent); padding-right: 24px; }
+}
+
+/* Celulares: estadísticas en una sola fila y productos en dos columnas */
+@media (max-width: 600px) {
+    .stats { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-bottom: 20px; }
+    .stat { padding: 10px 12px; border-radius: 14px; }
+    .stat-label { font-size: 10px; letter-spacing: .04em; }
+    .stat-value { margin-top: 2px; font-size: 18px; }
+
+    .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .product-grid.una-columna { grid-template-columns: minmax(0, 1fr); }
+    .product-card:hover { transform: none; }
+    .product-media { font-size: 32px; }
+    .product-body { padding: 10px 12px 12px; }
+    .product-name { font-size: 14px; }
+    .product-desc { display: none; }
+    .product-meta { font-size: 11px; }
+    .price { font-size: 16px; }
+    .product-footer { flex-wrap: wrap; gap: 8px; padding-top: 10px; }
+    .product-actions .btn-icon { width: 34px; height: 34px; }
+    .product-razon { font-size: 12px; }
+
+    .recomendados { padding: 12px; }
 }

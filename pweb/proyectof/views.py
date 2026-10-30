@@ -7,10 +7,11 @@ import bcrypt
 from django.conf import settings
 from django.contrib import messages
 from django.db import connection, transaction, IntegrityError
+from django.http import JsonResponse
 from django.shortcuts import render, redirect
 
 from recomendador.perfil import perfil_de_consumo
-from recomendador.views import recomendaciones_para
+from recomendador.views import productos_activos, recomendaciones_para
 
 from .models import Usuarios
 
@@ -231,30 +232,7 @@ def catalogo(request):
     if not request.session.get('usuario_id'):
         return redirect('login')
 
-    with connection.cursor() as cursor:
-
-        cursor.execute("""
-            SELECT
-                p.id,
-                p.nombre,
-                p.descripcion,
-                p.precio,
-                p.categoria,
-                p.imagen,
-                u.nombre AS vendedor_nombre
-            FROM productos p
-            LEFT JOIN usuarios u ON p.vendedor_id = u.id
-            WHERE p.activo = 1
-            ORDER BY p.creado_en DESC
-        """)
-
-        columnas = [col[0] for col in cursor.description]
-
-        productos = [
-            dict(zip(columnas, fila))
-            for fila in cursor.fetchall()
-        ]
-
+    productos = productos_activos(request.session['usuario_id'])
     _, recomendados = recomendaciones_para(request.session['usuario_id'], productos)
 
     return render(request, 'proyectof/catalogo.html', {
@@ -357,7 +335,35 @@ def quitar_favorito(request, producto_id):
     return redirect('favoritos')
 
 
+def alternar_favorito(request, producto_id):
+    """Agrega o quita un favorito sin recargar la página (lo usa campusgo.js con fetch)."""
+
+    usuario_id = request.session.get('usuario_id')
+    if not usuario_id:
+        return JsonResponse({'error': 'Inicia sesión.'}, status=401)
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Solo por POST.'}, status=405)
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1 FROM productos WHERE id = %s", [producto_id])
+        if not cursor.fetchone():
+            return JsonResponse({'error': 'El producto no existe.'}, status=404)
+
+        cursor.execute(
+            "DELETE FROM favoritos WHERE usuario_id = %s AND producto_id = %s", [usuario_id, producto_id])
+        borrados = cursor.rowcount
+        if not borrados:
+            cursor.execute(
+                "INSERT INTO favoritos (usuario_id, producto_id) VALUES (%s, %s)", [usuario_id, producto_id])
+
+    return JsonResponse({'favorito': not borrados})
+
+
 # ---------- Compras ----------
+
+class ErrorCompra(Exception):
+    """Una compra que no se puede completar; el mensaje se muestra tal cual al estudiante."""
+
 
 def mis_compras(request):
 
@@ -413,7 +419,16 @@ def checkout(request):
                 'error': 'No se recibieron productos del carrito.'
             })
 
-        carrito = json.loads(cart_data)
+        try:
+            carrito = [
+                (int(item['id']), max(1, int(item['cantidad'])))
+                for item in json.loads(cart_data)
+            ]
+        except (ValueError, TypeError, KeyError):
+            logger.warning("Carrito con formato inválido del usuario %s", usuario_id)
+            return render(request, 'proyectof/checkout.html', {
+                'error': 'Tu carrito llegó incompleto. Vuelve al catálogo y agrégalo de nuevo.'
+            })
 
         try:
 
@@ -421,10 +436,7 @@ def checkout(request):
 
                 with connection.cursor() as cursor:
 
-                    for item in carrito:
-
-                        producto_id = int(item['id'])
-                        cantidad = max(1, int(item['cantidad']))
+                    for producto_id, cantidad in carrito:
 
                         cursor.execute("""
                             SELECT
@@ -439,22 +451,25 @@ def checkout(request):
                                 vendedor_id
                             FROM productos
                             WHERE id = %s
-                            AND activo = 1
                             FOR UPDATE
                         """, [producto_id])
 
                         producto = cursor.fetchone()
 
-                        if not producto:
-                            raise Exception(
-                                f'Producto no disponible: {producto_id}'
-                            )
+                        if not producto or not producto[7]:
+                            nombre = f'«{producto[1]}»' if producto else 'Un producto de tu carrito'
+                            raise ErrorCompra(f'{nombre} ya no está disponible. Quítalo del carrito para continuar.')
 
+                        nombre = producto[1]
                         inventario_actual = int(producto[6])
 
+                        if producto[8] == usuario_id:
+                            raise ErrorCompra(f'«{nombre}» es una publicación tuya; no puedes comprarla.')
+
                         if inventario_actual < cantidad:
-                            raise Exception(
-                                f'Stock insuficiente para producto {producto_id}'
+                            raise ErrorCompra(
+                                f'Solo quedan {inventario_actual} de «{nombre}» y pediste {cantidad}. '
+                                'Ajusta la cantidad en tu carrito.'
                             )
 
                         precio_unitario = float(producto[3])
@@ -532,14 +547,18 @@ def checkout(request):
                             producto_id
                         ])
 
+            messages.success(request, '¡Compra realizada! Ya aparece en tu historial.')
             return redirect('mis_compras')
 
-        except Exception as e:
+        except ErrorCompra as e:
+            logger.info("Compra rechazada para el usuario %s: %s", usuario_id, e)
+            return render(request, 'proyectof/checkout.html', {'error': str(e)})
 
-            logger.warning("Error en checkout del usuario %s: %s", usuario_id, e)
-
+        except Exception:
+            # Un error inesperado no debe mostrar detalles técnicos; la transacción ya se deshizo.
+            logger.exception("Error inesperado en el checkout del usuario %s", usuario_id)
             return render(request, 'proyectof/checkout.html', {
-                'error': str(e)
+                'error': 'Ocurrió un error inesperado y no se registró ninguna compra. Inténtalo de nuevo.'
             })
 
     return render(request, 'proyectof/checkout.html')
