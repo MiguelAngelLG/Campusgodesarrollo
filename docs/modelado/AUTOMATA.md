@@ -87,32 +87,55 @@ que había ligado (el candidato P) y prueba la siguiente opción, igual que Prol
 ### 2.1 Árbol de búsqueda con datos reales
 
 Consulta: **`recomendable(usuario_13, P)`**. Usuario_13 compró 2 productos de tecnología, así que
-su categoría dominante es tecnología (R04) y su historial es corto (R06). Datos del 29-oct-2026.
+su categoría dominante es tecnología (R04) y su historial es corto (R06). Es la salida real del
+motor V01 (`python manage.py inferir 13 --arbol`) con los datos del 29-oct-2026.
+
+R10 recorre **todos** los productos de tecnología del catálogo (11 en total), y los vetos se
+prueban en orden: primero R17, luego R18, luego R19.
 
 ```mermaid
 flowchart TB
-    Q["recomendable(usuario_13, P)"] --> D["R04: dominante = tecnologia<br/>R06: historial corto"]
-    D --> R10["R10: categoria(P, tecnologia), activo(P)"]
-    R10 --> P14["P = 14 RTX 6090"]
-    R10 --> P15["P = 15 Cables Ethernet"]
-    R10 --> P32["P = 32 '21332'"]
-    R10 --> P44["P = 44 '12321321'"]
-    R10 --> P45["P = 45 'hvjhvvhjjkjb'"]
-    P14 --> V14["R17 inventario 1 ✔ · R18 ✔ · R19 ✔"] --> OK14["✅ éxito"]
-    P15 --> V15["R17 inventario 2 ✔ · R18 ✔ · R19 ✔"] --> OK15["✅ éxito"]
-    P32 --> V32["R17 ✔ · R18 nombre de prueba ✘"] --> F32["❌ falla → retrocede"]
-    P44 --> V44["R17 ✔ · R18 nombre de prueba ✘"] --> F44["❌ falla → retrocede"]
-    P45 --> V45["R17 ✔ · R18 nombre de prueba ✘"] --> F45["❌ falla → retrocede"]
-    OK14 --> ORD["R16: ordenar por P(compra | tecnologia)"]
+    Q["recomendable(13, P)"] --> D["R04: dominante(13, tecnologia)<br/>R06: historial corto"]
+    D --> R10["R10: categoria(P, tecnologia)"]
+    R10 --> P11["P = 11 'ewrwr'"] --> F11["R17 inactivo ✘ → retrocede"]
+    R10 --> P13["P = 13 GTA VI"] --> F13["R17 inactivo ✘ → retrocede"]
+    R10 --> P14["P = 14 RTX 6090"] --> OK14["R17 ✔ R18 ✔ R19 ✔ → ✅ éxito"]
+    R10 --> P15["P = 15 Cables Ethernet"] --> OK15["R17 ✔ R18 ✔ R19 ✔ → ✅ éxito"]
+    R10 --> P28["P = 28, 29, 33, 40<br/>sin existencias"] --> F28["R17 ✘ → retrocede"]
+    R10 --> P32["P = 32, 44, 45<br/>'21332', '12321321', 'hvjhvvhjjkjb'"] --> F32["R17 ✔ · R18 nombre de prueba ✘ → retrocede"]
+    OK14 --> ORD["R16: ordenar por P(compra | tecnologia) = 0.38"]
     OK15 --> ORD
 ```
 
 Orden real de la búsqueda:
-1. P=14 tiene éxito y se guarda.
-2. P=15 tiene éxito.
-3. P=32 falla en R18, se deshace la ligadura y se retrocede.
-4. P=44 y P=45 fallan en R18 de la misma forma.
-5. Ya no hay más candidatos de tecnología: se ordena y se explica.
+1. P=11 falla en R17 (inactivo); el motor deshace la ligadura y retrocede.
+2. P=13 falla igual.
+3. P=14 y P=15 pasan los tres vetos: **éxito**.
+4. P=28, 29, 33 y 40 fallan en R17 (sin existencias o inactivos).
+5. P=32, 44 y 45 pasan R17 pero fallan en R18.
+6. Ya no hay más productos de tecnología: se ordena (R16) y se explica.
+
+Resultado: **1.** Cables Ethernet, **2.** RTX 6090. La misma probabilidad (0.38) se desempata por
+popularidad en el campus.
+
+Fragmento de la traza real (modelo de 4 puertos de Prolog):
+
+```
+→ recomendable(13, P, R, D)
+  → impulsa(13, P, R, D)
+    ⇒ R10 · impulsa(13, P, R10, C)
+    ✔ dominante(13, tecnologia)
+    ✔ categoria(11, tecnologia)
+  → no(vetado(13, 11, _))
+    ✔ vetado(13, 11, R17)
+  ✘ no(vetado(13, 11, _))        ← falla: retrocede
+  ↺ impulsa(13, P, R, D)          ← REDO: siguiente producto
+    ✔ categoria(14, tecnologia)
+  → no(vetado(13, 14, _))
+    ✘ vetado(13, 14, _)
+  ✔ no(vetado(13, 14, _))
+✔ recomendable(13, 14, R10, tecnologia)
+```
 
 Explicación que vería el estudiante (traza → texto):
 

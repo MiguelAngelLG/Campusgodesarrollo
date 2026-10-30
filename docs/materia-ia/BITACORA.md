@@ -17,6 +17,7 @@ Pull Request (PR) quedó, para poder citarlo en los reportes de avance.
 | 29/10/2026 | Fase 2 del recomendador: perfil de consumo con R2, visible en *Mi perfil* | 5 | #11 |
 | 29/10/2026 | Fase 3 del recomendador: integración con Claude lista (falta la llave) | 4 | #12 |
 | 29/10/2026 | Fase 4: modelado del conocimiento (lluvia de ideas, mapas, red semántica, autómatas, reglas R01–R20) | 6 | #14 |
+| 29/10/2026 | Fase 5: motor de inferencia V01 (estilo Prolog en Python, backtracking, traza, porqué y por qué no) | 6 | #15 |
 
 ---
 
@@ -96,7 +97,7 @@ La presentación del examen (documento 05) encontró problemas en los datos. Lo 
 | 3. Selección y preparación de datos | ✅ Realizada | ✅ Se corrigió la causa de los checkouts repetidos |
 | 4. Pruebas con la API de IA | 🔄 En curso | 🔄 En curso |
 | 5. Perfil de consumo | ⏳ Pendiente | ✅ Realizada (fase 2) |
-| 6. Desarrollo del recomendador | ⏳ Pendiente | ⏳ Pendiente |
+| 6. Desarrollo del recomendador | ⏳ Pendiente | 🟡 Motor V01 listo (fase 5); falta llevarlo a la página |
 | 7. Integración con Campus Go | ⏳ Pendiente | 🟡 Base lista (componentes de diseño) |
 | 8. Pruebas y evaluación | ⏳ Pendiente | 🟡 Base lista (pruebas automáticas) |
 
@@ -109,7 +110,7 @@ La presentación del examen (documento 05) encontró problemas en los datos. Lo 
 | 2 | ✅ Perfil de consumo (pesos por categoría, R2) visible en *Mi perfil* | 5 | Avance 2 |
 | 3 | 🟡 Pruebas con la API de IA (comando `probar_ia`, llave fuera del código): lista, falta la llave | 4 | Avance 2 |
 | 4 | 🟡 Modelado para Avance 2 (borrador para revisión del equipo): lluvia de ideas, mapa mental, mapa conceptual con verbos, red semántica como marcos, **autómata**, tabla R01–R20 (causales y de diagnóstico) | 6 | Avance 2 (5 nov) |
-| 5 | **Motor de inferencia V01** en Python al estilo Prolog: base de conocimiento declarativa, backtracking, traza del árbol de búsqueda y explicación | 6 | Avance 2 (5 nov) |
+| 5 | ✅ **Motor de inferencia V01** en Python al estilo Prolog: base de conocimiento declarativa, backtracking, traza del árbol de búsqueda y explicación | 6 | Avance 2 (5 nov) |
 | 6 | Integración en la página: "Recomendado para ti" con "¿por qué?", Bayes, A*, veto del experto sobre la IA | 6–7 | Avance 3 (26 nov) |
 | 7 | Evaluación: 3+ casos con traza, hit rate y precisión@k (reglas vs. Bayes vs. IA) | 8 | Documento final (27 nov) |
 
@@ -201,3 +202,30 @@ revisar y reescribir antes de entregarlo.
 - Las reglas usan datos reales: hay 6 pedidos con varios productos (base de R13, "comprados juntos")
   y 7 usuarios con favoritos (base de R07 y R12).
 - Los 6 diagramas se validaron con Mermaid 11: todos se dibujan sin errores.
+
+## 11. Fase 5 — Motor de inferencia V01 (etapa 6)
+
+Detalle completo: [docs/recomendador/MOTOR.md](../recomendador/MOTOR.md).
+
+- **Motor estilo Prolog en Python** (`motor.py`): hechos, reglas con variables, unificación,
+  **backtracking**, negación por falla, `contar` y la **traza de 4 puertos** (CALL, EXIT, REDO,
+  FAIL), que es el árbol de búsqueda. Se comprobó con el ejemplo de la familia Simpson del curso:
+  da las mismas respuestas que Prolog.
+- **Base de conocimiento separada del motor** (`base_conocimiento.py` + `reglas.csv`): las reglas
+  R03, R05–R10, R12–R15 y R17–R19 escritas como cláusulas. R01, R02, R04 y R11 llegan como hechos
+  ya concluidos.
+- **Memoria de trabajo** (`memoria.py`): convierte la BD en hechos. Incluye 6 pedidos con varios
+  productos ("comprados juntos"), favoritos y los productos más populares del campus.
+- **Ranking R16:** Bayes con suavizado de Laplace. Cada regla extra suma evidencia y R09 (fuera de
+  rango) baja el puntaje sin vetar.
+- **Explicación:** cada recomendación lleva las frases de las reglas que la produjeron, y
+  `--por-que-no` dice qué veto bloquea un producto (MYCIN).
+- **3 casos reales documentados:**
+  - Usuario_13: historial corto;
+  - Usuario_21: varias reglas a la vez, con R09 ponderando;
+  - Usuario_9: arranque en frío y retracción no monótona de R15.
+- 11 pruebas automáticas nuevas (motor, cada regla, no monotonía, sistema experto con BD y comando).
+- Correcciones al modelado:
+  - la prioridad indica el orden de la agenda, no el valor de la recomendación;
+  - R07 ignora favoritos con nombre de prueba;
+  - R12 recomienda solo el favorito.

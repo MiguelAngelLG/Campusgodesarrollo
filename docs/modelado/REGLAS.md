@@ -4,7 +4,7 @@ Las reglas nacen de las ideas de la [lluvia de ideas](lluvia_de_ideas.csv) que s
 [mapa conceptual](MAPAS.md). Están escritas sobre las ranuras de la red semántica: cada condición
 lee hechos que ya existen en la base de datos o que el sistema calcula.
 
-Versión de máquina: [reglas.csv](reglas.csv) (la leerá el motor de la fase 5).
+Versión de máquina: [`pweb/recomendador/reglas.csv`](../../pweb/recomendador/reglas.csv), que usa el motor de inferencia (ver [MOTOR.md](../recomendador/MOTOR.md)).
 
 ## Formato
 
@@ -30,13 +30,13 @@ ID | Prioridad | Tipo | CUANDO (condición sobre hechos) | ENTONCES (acción o c
 | R04 | P2 | Diagnóstico | C tiene el mayor peso en el perfil (empate: mayor gasto) | C es la **categoría dominante** | Examen U1–U2 (R1) | "La mayoría de tus compras son de C" |
 | R05 | P3 | Diagnóstico | el estudiante no tiene compras válidas | **arranque en frío**: perfil desconocido | Ejemplo NexTech (arranque en frío) | "Como aún no compras, te mostramos lo que más se compra en el campus" |
 | R06 | P3 | Diagnóstico | 1 ≤ compras válidas ≤ 2 | **historial corto**: incertidumbre alta | Muestreo (6 de 7 compradores con una sola categoría) | "Todavía te conocemos poco; estas sugerencias pueden variar" |
-| R07 | P2 | Diagnóstico | el producto P está en favoritos y el estudiante no lo ha comprado | **interés explícito** en P y en su categoría | eBay (lista y favoritos pesan más que una vista) | "Lo guardaste en tus favoritos" |
+| R07 | P2 | Diagnóstico | el producto P está en favoritos, el estudiante no lo ha comprado y P no es de prueba | **interés explícito** en P | eBay (lista y favoritos pesan más que una vista) | "Lo guardaste en tus favoritos" |
 | R08 | P3 | Diagnóstico | mismo producto comprado ≥ 2 veces en comida o servicios | **consumo recurrente** de P | Lluvia de ideas (Campus 2) | "Lo compras seguido" |
 | R09 | P3 | Diagnóstico | precio de P > 2 × ticket promedio del estudiante | P está **fuera de su rango habitual** | NexTech R08 (presupuesto) | "Es más caro de lo que sueles gastar" |
 | R10 | P2 | Causal | C es dominante (R04) y P es de C | **recomendar** P | Examen U1–U2 (R1) | "Te lo recomendamos porque la mayoría de tus compras son de C" |
 | R11 | P2 | Causal | el estudiante es frecuente de C (R03) | **multiplicar ×1.5** el peso de C | Examen U1–U2 (R2) | "Le damos más peso a C porque compras ahí seguido" |
-| R12 | P2 | Causal | interés explícito en P (R07) | **recomendar** P y productos de su categoría | eBay (intención) | "Lo guardaste en favoritos y sigue disponible" |
-| R13 | P3 | Causal | P y Q se compraron en el mismo pedido y el estudiante compró P | **recomendar** Q como complemento | Amazon (comprados juntos) | "Quienes compraron P también llevaron Q" |
+| R12 | P2 | Causal | interés explícito en P (R07) | **recomendar** P | eBay (intención) | "Lo guardaste en tus favoritos y sigue disponible" |
+| R13 | P3 | Causal | P y Q se compraron en el mismo pedido y el estudiante compró P | **recomendar** Q como complemento | Amazon (comprados juntos) | "Se suele comprar junto con P" |
 | R14 | P3 | Causal | consumo recurrente de P (R08) | **sugerir recompra** de P | Lluvia de ideas (Comprador 5) | "¿Otra vez? Lo compras seguido" |
 | R15 | P3 | Causal (no monótona) | arranque en frío (R05) | **recomendar los más comprados** del campus | Mercado Libre / comunidad | "Es de lo más comprado en el campus" |
 | R16 | P1 | Causal (probabilística) | hay candidatos aceptados | **ordenar** por P(compra \| categoría) con suavizado de Laplace; con historial corto (R06) se marca confianza baja | Examen U1–U2 (R5) | "Ordenamos según lo que es más probable que te interese" |
@@ -62,11 +62,15 @@ más reglas**.
 
 1. **Primero los vetos (P5).** Si R17, R18, R19 o R20 se cumplen, el producto queda fuera, aunque
    otras reglas lo impulsen.
-2. **Luego, la prioridad.** Las reglas de mayor prioridad deciden: P4 limpia los hechos antes de
-   diagnosticar; P2 antes que P3.
+2. **Luego, la prioridad.** La prioridad dice **cuándo** se aplica una regla, no cuánto vale la
+   recomendación. El orden es P5 → P4 → P3 → P2 → P1: P4 limpia los hechos antes de diagnosticar,
+   y los diagnósticos alimentan a las reglas causales.
 3. **Un producto, una tarjeta.** Si un producto llega por varias reglas (por ejemplo R10 y R13),
    aparece una sola vez y su explicación junta todas las razones. Es el equivalente de `setof/3`.
-4. **Al final, el orden (P1).** R16 ordena lo que sobrevivió.
+   Cada regla extra **suma evidencia** al puntaje.
+4. **Al final, el orden (P1).** R16 ordena lo que sobrevivió:
+   `puntaje = P(compra | C) × (1 + 0.5 × (reglas que lo impulsan − 1))`, ×0.5 si R09 lo marca
+   fuera de rango.
 
 ## Razonamiento no monótono e incertidumbre
 
