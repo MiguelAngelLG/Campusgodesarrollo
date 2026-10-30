@@ -55,4 +55,4 @@ jobs:
 
       - name: Correr pruebas
         working-directory: pweb
-        run: python manage.py test proyectof --noinput -v 2
+        run: python manage.py test proyectof recomendador --noinput -v 2
