@@ -19,6 +19,7 @@ Pull Request (PR) quedó, para poder citarlo en los reportes de avance.
 | 29/10/2026 | Fase 4: modelado del conocimiento (lluvia de ideas, mapas, red semántica, autómatas, reglas R01–R20) | 6 | #14 |
 | 29/10/2026 | Fase 5: motor de inferencia V01 (estilo Prolog en Python, backtracking, traza, porqué y por qué no) | 6 | #15 |
 | 30/10/2026 | Fase 6: el sistema experto en la página ("Recomendado para ti", página *Para ti*) y R20 sobre la IA | 7 | #16 |
+| 30/10/2026 | Búsqueda heurística A* sobre la red semántica | 6 | #17 |
 
 ---
 
@@ -112,7 +113,7 @@ La presentación del examen (documento 05) encontró problemas en los datos. Lo 
 | 3 | 🟡 Pruebas con la API de IA (comando `probar_ia`, llave fuera del código): lista, falta la llave | 4 | Avance 2 |
 | 4 | 🟡 Modelado para Avance 2 (borrador para revisión del equipo): lluvia de ideas, mapa mental, mapa conceptual con verbos, red semántica como marcos, **autómata**, tabla R01–R20 (causales y de diagnóstico) | 6 | Avance 2 (5 nov) |
 | 5 | ✅ **Motor de inferencia V01** en Python al estilo Prolog: base de conocimiento declarativa, backtracking, traza del árbol de búsqueda y explicación | 6 | Avance 2 (5 nov) |
-| 6 | ✅ Integración en la página: "Recomendado para ti" con "¿por qué?", página *Para ti*, veto del experto sobre la IA (R20). A* en el siguiente PR | 6–7 | Avance 3 (26 nov) |
+| 6 | ✅ Integración en la página: "Recomendado para ti" con "¿por qué?", página *Para ti*, veto del experto sobre la IA (R20) y búsqueda A* | 6–7 | Avance 3 (26 nov) |
 | 7 | Evaluación: 3+ casos con traza, hit rate y precisión@k (reglas vs. Bayes vs. IA) | 8 | Documento final (27 nov) |
 
 Cada fase agrega su entrada a esta bitácora.
@@ -248,3 +249,18 @@ Detalle completo: [docs/recomendador/MOTOR.md § En la página](../recomendador/
   Las reglas gobiernan a la IA, como pide el ejemplo NexTech.
 - **Tolerancia a fallas:** si el motor falla, el catálogo funciona igual, sin la sección.
 - 6 pruebas nuevas (catálogo, falla del motor, página, "por qué no", árbol, sesión y R20).
+
+## 13. Búsqueda heurística A* (etapa 6)
+
+Detalle completo: [docs/recomendador/BUSQUEDA-A-ESTRELLA.md](../recomendador/BUSQUEDA-A-ESTRELLA.md).
+
+- A* busca las **rutas de menor costo** desde el estudiante hasta productos que el motor aprueba,
+  recorriendo la red semántica: categorías (costo 1 − P(compra | C)), favoritos, populares y
+  productos comprados juntos.
+- **Heurística admisible y consistente:** el costo mínimo de una categoría a sus productos. Las
+  pruebas automáticas lo comprueban contra Dijkstra.
+- **Ejemplo real (Usuario_13):** expande 16 de 40 nodos. Además de lo que recomienda el motor,
+  descubre **Hamburguesas** por la cadena favorito (inactivo) → comprado junto, algo que ninguna
+  regla individual recorre.
+- Se ve en la página *Para ti* (rutas y tabla de expansiones g, h, f) y con `manage.py astar`.
+- 5 pruebas nuevas.

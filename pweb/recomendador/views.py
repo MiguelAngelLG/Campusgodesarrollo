@@ -4,6 +4,7 @@ import logging
 from django.db import connection
 from django.shortcuts import redirect, render
 
+from recomendador.busqueda import buscar
 from recomendador.experto import inferir, por_que_no
 from recomendador.perfil import NOMBRES_CATEGORIA
 
@@ -79,6 +80,8 @@ def para_ti(request):
         except Exception:
             logger.exception('Falló "¿por qué no?" para el usuario %s', usuario_id)
 
+    busqueda = busqueda_a_estrella(usuario_id)
+
     recomendados = {t['id'] for t in tarjetas}
     return render(request, 'recomendador/para_ti.html', {
         'inferencia': inferencia,
@@ -90,4 +93,26 @@ def para_ti(request):
         'arbol_recortado': inferencia and inferencia.traza and len(inferencia.traza) > len(arbol),
         'ver_arbol': ver_arbol,
         'nombres_categoria': NOMBRES_CATEGORIA,
+        'busqueda': busqueda,
     })
+
+
+def busqueda_a_estrella(usuario_id, k=5):
+    """Rutas A* listas para la plantilla, o None si la búsqueda falla (la página sigue)."""
+    try:
+        grafo, resultado = buscar(usuario_id, k)
+    except Exception:
+        logger.exception('La búsqueda A* falló para el usuario %s', usuario_id)
+        return None
+    return {
+        'rutas': [
+            {'pasos': [grafo.nombre(n) for n in ruta.nodos], 'costo': ruta.costo}
+            for ruta in resultado.rutas
+        ],
+        'expansiones': [
+            {'orden': e.orden, 'nodo': grafo.nombre(e.nodo), 'g': e.g, 'h': e.h,
+             'f': round(e.g + e.h, 4), 'abiertos': e.abiertos, 'es_meta': e.es_meta}
+            for e in resultado.expansiones
+        ],
+        'total_nodos': resultado.total_nodos,
+    }

@@ -82,9 +82,11 @@ más reglas**.
   `P(compra | C) = (compras en C + 1) / (compras totales + número de categorías)`.
   Con el suavizado de Laplace, una categoría sin compras no queda en cero, lo cual importa porque
   el historial es corto (R06).
-- **Heurística A\* (fase 6):** búsqueda sobre la red semántica (estudiante → categoría → producto).
-  El costo de cada paso es 1 − peso de la arista y la heurística es 1 − P(compra | C). Llega
-  primero a los productos más prometedores sin recorrer todo el catálogo.
+- **Heurística A\*:** búsqueda de las rutas de menor costo en la red semántica (estudiante →
+  categoría / favorito → producto → producto comprado junto). La arista estudiante → categoría
+  cuesta 1 − P(compra | C), y la heurística de una categoría es su arista más barata hacia un
+  producto, de modo que es admisible y consistente. Detalle y ejemplo real:
+  [BUSQUEDA-A-ESTRELLA.md](../recomendador/BUSQUEDA-A-ESTRELLA.md).
 
 ## Cómo se usan hoy
 
