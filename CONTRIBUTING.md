@@ -24,6 +24,9 @@ git push -u origin mi-cambio
 
 Después abre un **Pull Request** hacia `main` en GitHub.
 
+Trabaja con ramas **dentro de este repositorio**, no con un *fork*. Como el repo es
+privado, GitHub no corre las pruebas automáticas en los PR que vienen de un fork.
+
 ## 3. Revisión y publicación
 
 El dueño del repo revisa el Pull Request. Al aceptarlo (Merge), GitHub Actions

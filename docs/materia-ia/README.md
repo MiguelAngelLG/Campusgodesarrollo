@@ -44,7 +44,8 @@ minería de datos avanzada, Self Checkout, sensores y visión artificial.
 
 ## Estado de la metodología
 
-Según el último documento (examen U1–U2). Los avances posteriores todavía no están documentados aquí.
+Según el último documento (examen U1–U2). Los avances posteriores y el estado actualizado
+están en la [bitácora de avances](BITACORA.md).
 
 | Etapa | Estado |
 |---|---|
