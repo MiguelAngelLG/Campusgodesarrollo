@@ -1,0 +1,111 @@
+# Bitácora de avances
+
+Registro de lo que se ha hecho en el proyecto y que todavía no aparece en los entregables
+(documentos 01–05). Cada entrada indica a qué etapa de la metodología corresponde y en qué
+Pull Request (PR) quedó, para poder citarlo en los reportes de avance.
+
+| Fecha | Avance | Etapa | PR |
+|---|---|---|---|
+| 28/10/2026 | Repositorio en GitHub, Codespaces y despliegue automático a la Raspberry | 1 | #1 |
+| 28/10/2026 | Acceso por IP local, desde Codespaces y desde internet (Cloudflare) | 1 | #2, #3 |
+| 28/10/2026 | Versiones de cada despliegue, respaldo de la BD y rollback | 1 | #4 |
+| 28/10/2026 | Rediseño de las templates con plantilla base y componentes | 7 (base) | #5 |
+| 29/10/2026 | Registro, perfil con foto, login sin rol, seguridad y pruebas automáticas | 1, 3, 8 (base) | #6 |
+| 29/10/2026 | Entregables de la materia y README del proyecto | — | #7 |
+| 29/10/2026 | Primer PR de un integrante (Marcos) desplegado con éxito | 1 | #8 |
+
+---
+
+## 1. Preparación de la plataforma (etapa 1)
+
+La metodología pedía "preparar la plataforma en GitHub". Ahora el equipo trabaja así:
+
+```
+Integrante (Codespaces) → rama → Pull Request → pruebas automáticas
+        → el líder acepta → GitHub Actions actualiza la Raspberry → versión etiquetada
+```
+
+- **Repositorio privado** `MiguelAngelLG/Campusgodesarrollo`, unido con el historial que ya
+  existía en la Raspberry (no se perdió nada).
+- **Codespaces** (`.devcontainer/`): cualquier integrante abre el proyecto en el navegador con
+  Python, Django y una MariaDB de prueba con la misma estructura que la real (`schema.sql`),
+  sin instalar nada en su computadora.
+- **Despliegue automático** (`.github/workflows/deploy.yml`): la Raspberry tiene un *runner* de
+  GitHub Actions. Al aceptar un PR:
+  1. respalda la base de datos en `~/respaldos/` (guarda los 15 más recientes);
+  2. actualiza el código e instala dependencias;
+  3. revisa el proyecto con `manage.py check`;
+  4. etiqueta la versión (`deploy-AAAA-MM-DD-HHMM-commit`) o, si algo falla, regresa sola a la anterior.
+- **Rollback manual** (`rollback.yml`): desde la pestaña *Actions* se regresa a cualquier versión
+  etiquetada. Ver [ROLLBACK.md](../ROLLBACK.md).
+- **Acceso externo**: túnel temporal de Cloudflare para que el equipo y el profesor vean la página
+  fuera de la red local. Ver [ACCESO-EXTERNO.md](../ACCESO-EXTERNO.md).
+- **Arranque automático**: al reiniciar la Raspberry se levantan solos el servidor de Django,
+  el túnel y el runner.
+- **Problema resuelto**: el runner aparecía desconectado porque la Raspberry no tiene salida por
+  IPv6; se configuró para usar solo IPv4.
+
+## 2. Mejoras a la plataforma base
+
+### Diseño (PR #5)
+- Todas las páginas heredan de `base.html` → `app_base.html` (con menú lateral) o `auth_base.html`
+  (login y registro). El HTML común se escribe una sola vez.
+- Componentes reutilizables (`partials/`): menú lateral, tarjeta de producto, avatar y mensajes.
+  La **tarjeta de producto** es la que después mostrará las recomendaciones (etapa 7).
+- Hoja de estilos única: `static/proyectof/campusgo.css`.
+
+### Cuenta y seguridad (PR #6)
+- **Registro** de usuarios nuevos, **perfil** con foto y cambio de contraseña, **cerrar sesión**.
+- El login ya no pide el rol: se toma de la base de datos.
+- Imágenes validadas (tipo real del archivo y tamaño máximo de 5 MB).
+- Favoritos solo se modifican por POST (un enlace externo no puede cambiarlos).
+- Un producto que ya tiene ventas no se borra: se desactiva. Así **no se pierde el historial**
+  que necesita el recomendador.
+- El estado de un producto publicado se guarda con los valores que acepta la BD
+  (antes fallaba al publicar).
+- Errores registrados con `logging` en lugar de `print`.
+
+## 3. Relación con el muestreo de datos (etapa 3)
+
+La presentación del examen (documento 05) encontró problemas en los datos. Lo que ya cambió:
+
+| Observación del muestreo | Qué se hizo |
+|---|---|
+| Checkouts repetidos (compras 7, 8 y 9) | El botón de confirmar compra se desactiva mientras se procesa. Ya no se generan duplicados desde la página. |
+| El perfil se basa en `compra_realizada` | Los productos vendidos se desactivan en vez de borrarse, así el historial queda completo. |
+| Nombres de prueba y cuentas de demostración | Pendiente: se filtrarán al leer los datos (fase 1 del plan, regla R4). |
+
+## 4. Pruebas y evaluación (base para la etapa 8)
+
+- **19 pruebas automáticas** (`pweb/proyectof/tests.py`): login, registro, perfil,
+  favoritos y publicación/eliminación de productos.
+- Se ejecutan en cada PR (`.github/workflows/pruebas.yml`) sobre una base de datos temporal:
+  no tocan la base real. Si fallan, el PR muestra una cruz roja antes de aceptarlo.
+- Esta misma infraestructura servirá para probar el recomendador.
+
+## 5. Estado actualizado de la metodología
+
+| Etapa | Estado según el examen | Estado actual |
+|---|---|---|
+| 1. Preparación de la plataforma | ✅ Realizada | ✅ Ampliada: Codespaces, CI/CD, versiones, acceso externo |
+| 2. Análisis de la base de datos | ✅ Realizada | ✅ Realizada |
+| 3. Selección y preparación de datos | ✅ Realizada | ✅ Se corrigió la causa de los checkouts repetidos |
+| 4. Pruebas con la API de IA | 🔄 En curso | 🔄 En curso |
+| 5. Perfil de consumo | ⏳ Pendiente | ⏳ Siguiente fase |
+| 6. Desarrollo del recomendador | ⏳ Pendiente | ⏳ Pendiente |
+| 7. Integración con Campus Go | ⏳ Pendiente | 🟡 Base lista (componentes de diseño) |
+| 8. Pruebas y evaluación | ⏳ Pendiente | 🟡 Base lista (pruebas automáticas) |
+
+## 6. Plan de implementación del recomendador
+
+| Fase | Contenido | Etapa | Meta |
+|---|---|---|---|
+| 0 | Esta bitácora | — | Avance 2 (5 nov) |
+| 1 | Hechos y limpieza de datos (`hechos.py`, R4, duplicados, comando `muestreo`) | 3–4 | Avance 2 |
+| 2 | Perfil de consumo (pesos por categoría, R2) visible en *Mi perfil* | 5 | Avance 2 |
+| 3 | Pruebas con la API de IA (comando `probar_ia`, llave fuera del código) | 4 | Avance 2 |
+| 4 | Motor de inferencia: reglas R1–R5 con explicación, Bayes y A* | 6 | Avance 3 (26 nov) |
+| 5 | "Recomendado para ti" en el catálogo y productos relacionados | 7 | Avance 3 |
+| 6 | Evaluación: hit rate y precisión@k comparando reglas, Bayes y API | 8 | Entrega final |
+
+Cada fase agrega su entrada a esta bitácora.
