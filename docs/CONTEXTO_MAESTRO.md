@@ -250,7 +250,7 @@ El anteproyecto ya entregado se **reutiliza y actualiza**, no se reescribe de ce
 | Motor de inferencia con backtracking y árbol de búsqueda | ✅ | `pweb/recomendador/motor.py` (unificación, backtracking, traza de 4 puertos), probado con la familia Simpson |
 | Módulo de explicación | 🟡 | "¿Por qué?" y "¿por qué no?" en `manage.py inferir`; falta mostrarlo en la página |
 | Heurística / búsqueda (A* o local) | ❌ | Planteado en U1–U2 |
-| Incertidumbre (Bayes / factores de certeza) | ✅ | R16: P(compra | categoría) con Laplace; confianza baja con historial corto (R06) |
+| Incertidumbre (Bayes / factores de certeza) | ✅ | R16: P(compra \| categoría) con Laplace; confianza baja con historial corto (R06) |
 | Interfaz con hechos de entrada y conclusiones explicadas | 🟡 | *Mi perfil* muestra el perfil; faltan las recomendaciones en la página |
 | 3+ casos de inferencia con traza | ✅ | `docs/recomendador/MOTOR.md`: Usuario_13, Usuario_21 y Usuario_9 (arranque en frío) |
 | Evidencia de consultas (árbol de búsqueda) | 🟡 | `inferir --arbol` genera el árbol; faltan las capturas para el reporte |
