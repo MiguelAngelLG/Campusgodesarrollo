@@ -231,12 +231,12 @@ El anteproyecto ya entregado se **reutiliza y actualiza**, no se reescribe de ce
 
 | Requisito | Estado | Evidencia o comentario |
 |---|---|---|
-| Lluvia de ideas (proposiciones por tema + campo de palabras) | ❌ | No hay corpus 50 × 10 |
-| Mapa mental | ❌ | No está en el repo |
-| Mapa conceptual con verbos | 🟡 | Entregado en U1–U2 (`docs/materia-ia/03`, `04`); revisar que los nexos sean verbos |
-| Red semántica / ontología (marcos y ranuras) | 🟡 | Entregada en U1–U2; falta expresarla como marcos con ranuras |
-| Autómata del proceso del dominio | ❌ | **Se pide para Avance 2** |
-| Documentos base (mecanismos, no marcas) | 🟡 | El anteproyecto cita Amazon y Spotify; falta tabla regla ← mecanismo |
+| Lluvia de ideas (proposiciones por tema + campo de palabras) | 🟡 | `docs/modelado/lluvia_de_ideas.csv`: 50 ideas × 10 palabras (borrador, falta revisión del equipo) |
+| Mapa mental | 🟡 | `docs/modelado/MAPAS.md` §1 (borrador) |
+| Mapa conceptual con verbos | 🟡 | `docs/modelado/MAPAS.md` §2, con nexos verbales (borrador) |
+| Red semántica / ontología (marcos y ranuras) | 🟡 | `docs/modelado/MAPAS.md` §3: 6 marcos, taxonomía, hechos estilo Prolog (borrador) |
+| Autómata del proceso del dominio | 🟡 | `docs/modelado/AUTOMATA.md`: dominio, motor y árbol de búsqueda real (borrador) |
+| Documentos base (mecanismos, no marcas) | 🟡 | Columna *Origen* de `docs/modelado/REGLAS.md`; falta un documento con las fuentes |
 
 **Sistema experto**
 
@@ -244,9 +244,9 @@ El anteproyecto ya entregado se **reutiliza y actualiza**, no se reescribe de ce
 |---|---|---|
 | Fuente de hechos mapeada (persistentes y volátiles) | 🟡 | `hechos.py` (persistentes); faltan los volátiles (sesión, carrito, producto visto) |
 | Base de conocimiento declarativa, separada del motor | ❌ | **Prioridad 1.** Hoy R2–R4 están como filtros dentro del código |
-| Tabla de ~20 reglas (ID, prioridad, CUANDO/ENTONCES, origen, explicación) | 🟡 | R1–R5 sin prioridad ni frase |
-| Reglas causales y de diagnóstico | ❌ | Clasificar cada regla |
-| Resolución de conflictos / veto (tipo R12) | ❌ | — |
+| Tabla de ~20 reglas (ID, prioridad, CUANDO/ENTONCES, origen, explicación) | 🟡 | `docs/modelado/REGLAS.md` y `reglas.csv`: R01–R20 (borrador) |
+| Reglas causales y de diagnóstico | 🟡 | 9 de diagnóstico, 7 causales, 4 vetos (`REGLAS.md`) |
+| Resolución de conflictos / veto (tipo R12) | 🟡 | Agenda y R20 definidas en `REGLAS.md`; falta implementarlas en el motor |
 | Motor de inferencia con backtracking y árbol de búsqueda | ❌ | Hay lógica en Python, pero no es un motor de reglas |
 | Módulo de explicación | 🟡 | La IA da una "razón"; el badge *Frecuente* (R2) en *Mi perfil*. Falta la traza de reglas |
 | Heurística / búsqueda (A* o local) | ❌ | Planteado en U1–U2 |

@@ -1,0 +1,51 @@
+tema,num,idea,palabras_asociadas
+Producto,1,Un producto solo se puede recomendar si existe y está disponible hoy,inventario|existencias|estado|disponible|activo|agotado|pausado|catálogo|oferta|promesa
+Producto,2,La categoría guardada al comprar describe el interés mejor que la categoría actual del producto,categoría|historial|compra|interés|tecnología|comida|ropa|libros|servicios|otros
+Producto,3,Un producto con nombre sin sentido es una prueba y no un producto real,nombre|prueba|ruido|limpieza|validación|catálogo|vendedor|calidad|filtro|R4
+Producto,4,Un producto recién publicado necesita exposición para venderse por primera vez,novedad|publicación|fecha|exposición|arranque en frío|vendedor|catálogo|visibilidad|primera venta|creado_en
+Producto,5,El precio de un producto se compara contra lo que el estudiante suele gastar,precio|ticket promedio|presupuesto|rango|gasto|caro|barato|estudiante|comparación|dinero
+Comprador,1,No hay un comprador típico: cada estudiante tiene su propio perfil de consumo,perfil|estudiante|categorías|frecuencia|gasto|preferencia|historial|personalización|consumo|peso
+Comprador,2,Un estudiante que compra tres veces en una categoría tiene una preferencia confirmada,frecuencia|categoría|preferencia|repetición|R2|peso|confirmación|hábito|umbral|compras
+Comprador,3,El estudiante sin compras no tiene perfil y se le recomienda lo que compra el campus,arranque en frío|nuevo|sin historial|populares|campus|registro|primera compra|incertidumbre|popularidad|bienvenida
+Comprador,4,Un favorito es una señal de interés explícita aunque el estudiante no haya comprado,favorito|interés|señal|intención|deseo|guardado|producto|explícito|lista|corazón
+Comprador,5,El estudiante que compra lo mismo varias veces tiene un consumo recurrente,recurrente|recompra|comida|servicios|hábito|repetición|rutina|cafetería|semana|consumo
+Vendedor,1,Un vendedor no debe recibir como recomendación sus propios productos,vendedor|propio|autocompra|conflicto|recomendación|exclusión|usuario|publicación|veto|identidad
+Vendedor,2,La compra de un vendedor a sí mismo no es evidencia de interés,autocompra|prueba|vendedor|comprador|mismo|ruido|limpieza|evidencia|interés|falso
+Vendedor,3,El vendedor controla el inventario y el sistema debe respetarlo,inventario|vendedor|control|existencias|actualización|publicar|pausar|stock|respeto|mis ventas
+Vendedor,4,Un vendedor que vende seguido en una categoría se vuelve referente de esa categoría,referente|vendedor|ventas|categoría|reputación|frecuencia|confianza|experiencia|campus|oferta
+Vendedor,5,Recomendar es también un canal de venta para los vendedores del campus,canal|venta|vendedor|exposición|recomendación|alcance|estudiantes|visibilidad|ingreso|emprendimiento
+Recomendador,1,La siguiente compra se infiere de los hechos y no se adivina,inferencia|hechos|reglas|motor|razonamiento|conclusión|evidencia|lógica|recomendación|deducción
+Recomendador,2,Los productos comprados juntos en un pedido se complementan,comprados juntos|pedido|complemento|kit|co-compra|Amazon|carrito|asociación|venta cruzada|par
+Recomendador,3,Con un historial corto la recomendación debe expresar incertidumbre,incertidumbre|historial corto|probabilidad|Bayes|suavizado|confianza|pocas compras|estimación|riesgo|duda
+Recomendador,4,La categoría dominante del estudiante orienta las primeras recomendaciones,dominante|categoría|peso|perfil|orientación|R1|prioridad|interés principal|ranking|primero
+Recomendador,5,Las recomendaciones se ordenan por la probabilidad de que el estudiante compre,orden|ranking|probabilidad|P(compra)|Bayes|puntaje|R5|lista|posición|relevancia
+Venta,1,Una recomendación útil termina en una compra dentro de Campus Go,conversión|compra|recomendación|checkout|carrito|venta|éxito|clic|resultado|cierre
+Venta,2,El checkout repetido en segundos es un mismo pedido enviado varias veces,checkout|duplicado|segundos|pedido|botón|error|limpieza|60 segundos|repetido|compra
+Venta,3,El carrito con productos sin comprar indica una intención pendiente,carrito|intención|pendiente|abandono|sesión|recordatorio|producto|compra|volátil|señal
+Venta,4,Un pedido con varios productos revela qué cosas se necesitan juntas,pedido|varios productos|necesidad|kit|asociación|fecha|ticket|combinación|complemento|canasta
+Venta,5,El historial de compras se actualiza con cada venta y cambia el perfil,actualización|historial|perfil|venta|hechos|memoria de trabajo|cambio|dinámico|ciclo|retroalimentación
+Experto,1,Si la IA y una regla de veto chocan gobierna la regla,gobernanza|veto|IA|regla|conflicto|prioridad|seguridad|R12|control|confianza
+Experto,2,Cada regla lleva un identificador una prioridad y una explicación,identificador|prioridad|explicación|regla|base de conocimiento|tabla|origen|trazabilidad|formato|documentación
+Experto,3,El conocimiento vive en reglas separadas del motor que las aplica,base de conocimiento|motor|separación|declarativo|reglas|editable|mantenimiento|hechos|inferencia|arquitectura
+Experto,4,El motor prueba reglas y retrocede cuando una condición falla,backtracking|árbol de búsqueda|unificación|falla|retroceso|meta|Prolog|rama|consulta|motor
+Experto,5,La explicación es parte de la recomendación y no un extra,explicación|porqué|traza|confianza|transparencia|MYCIN|reglas disparadas|usuario|segunda persona|justificación
+Datos,1,Lo que no se registra no se puede inferir,registro|datos|hechos|base de datos|evidencia|evento|captura|memoria|inferencia|historial
+Datos,2,Los datos reales tienen ruido y se limpian al leerlos sin borrarlos,ruido|limpieza|lectura|integridad|datos reales|filtro|duplicados|pruebas|auditoría|original
+Datos,3,Los hechos persistentes viven en la base y los volátiles en la sesión,persistente|volátil|sesión|base de datos|hecho|memoria de trabajo|carrito|perfil|tiempo|consulta
+Datos,4,El muestreo de compras es el conjunto de prueba del recomendador,muestreo|prueba|conjunto|evaluación|compras|limpias|exportación|CSV|JSON|repetible
+Datos,5,La privacidad limita qué datos del estudiante se comparten con la IA,privacidad|anonimato|Usuario_id|correo|nombre|IA|API|datos personales|protección|consentimiento
+Inventario,1,Sin existencias no hay promesa honesta al estudiante,existencias|promesa|honestidad|stock|cero|veto|R3|disponible|agotado|confianza
+Inventario,2,Un producto pausado o inactivo sale de las recomendaciones,pausado|inactivo|estado|activo|vendedor|retiro|catálogo|veto|disponibilidad|visibilidad
+Inventario,3,Un producto vendido se desactiva para conservar el historial,desactivar|historial|venta|borrar|integridad|clave foránea|activo|conservación|registro|auditoría
+Inventario,4,El inventario bajo puede anunciar urgencia sin engañar,inventario bajo|urgencia|últimas piezas|honestidad|stock|aviso|escasez|compra|decisión|transparencia
+Inventario,5,La caché de recomendaciones no debe ofrecer un producto agotado,caché|agotado|actualización|tiempo|consistencia|recomendación|stock|vigencia|refresco|veto
+Confianza,1,Si no se explica el porqué la recomendación no convence,explicación|porqué|convencer|confianza|clic|transparencia|razón|usuario|aceptación|credibilidad
+Confianza,2,Las cuentas de demostración no representan estudiantes reales,demostración|cuenta|prueba|hash compartido|test|ruido|usuario real|muestreo|exclusión|validez
+Confianza,3,La IA no puede recomendar un producto que no existe,alucinación|IA|validación|producto|candidatos|inexistente|control|descarte|veracidad|seguridad
+Confianza,4,El estudiante confía más en recomendaciones que coinciden con su historial,coherencia|historial|confianza|coincidencia|perfil|relevancia|personalización|aceptación|consistencia|preferencia
+Confianza,5,Las llaves y secretos del sistema nunca se exponen,secretos|llave|API|seguridad|.env|repositorio|exposición|configuración|protección|acceso
+Campus,1,El campus es un mercado cercano donde la entrega es en persona,campus|entrega|cercanía|punto de encuentro|edificio|cafetería|biblioteca|estudiantes|confianza|presencial
+Campus,2,La comida y los servicios se consumen en ciclos cortos dentro del campus,comida|servicios|ciclo|diario|semana|recurrente|almuerzo|clases|rutina|consumo
+Campus,3,Los libros y útiles dependen del semestre y de las materias,libros|útiles|semestre|materias|temporada|inicio de clases|exámenes|calendario|estudio|necesidad
+Campus,4,La tecnología es la categoría de mayor gasto en el campus,tecnología|gasto|importe|categoría|laptop|cargadores|accesorios|inversión|precio alto|muestreo
+Campus,5,Lo que compra la comunidad orienta al estudiante nuevo,comunidad|popularidad|más vendidos|nuevo|orientación|tendencia|campus|social|arranque en frío|referencia

@@ -16,6 +16,7 @@ Pull Request (PR) quedó, para poder citarlo en los reportes de avance.
 | 29/10/2026 | Fase 1 del recomendador: hechos y limpieza de datos, comando `muestreo` | 3–4 | #10 |
 | 29/10/2026 | Fase 2 del recomendador: perfil de consumo con R2, visible en *Mi perfil* | 5 | #11 |
 | 29/10/2026 | Fase 3 del recomendador: integración con Claude lista (falta la llave) | 4 | #12 |
+| 29/10/2026 | Fase 4: modelado del conocimiento (lluvia de ideas, mapas, red semántica, autómatas, reglas R01–R20) | 6 | #14 |
 
 ---
 
@@ -107,7 +108,7 @@ La presentación del examen (documento 05) encontró problemas en los datos. Lo 
 | 1 | ✅ Hechos y limpieza de datos (`hechos.py`, R4, duplicados, comando `muestreo`) | 3–4 | Avance 2 |
 | 2 | ✅ Perfil de consumo (pesos por categoría, R2) visible en *Mi perfil* | 5 | Avance 2 |
 | 3 | 🟡 Pruebas con la API de IA (comando `probar_ia`, llave fuera del código): lista, falta la llave | 4 | Avance 2 |
-| 4 | Modelado para Avance 2: lluvia de ideas, mapa mental, mapa conceptual con verbos, red semántica como marcos, **autómata**, tabla R01–R20 (causales y de diagnóstico) | 6 | Avance 2 (5 nov) |
+| 4 | 🟡 Modelado para Avance 2 (borrador para revisión del equipo): lluvia de ideas, mapa mental, mapa conceptual con verbos, red semántica como marcos, **autómata**, tabla R01–R20 (causales y de diagnóstico) | 6 | Avance 2 (5 nov) |
 | 5 | **Motor de inferencia V01** en Python al estilo Prolog: base de conocimiento declarativa, backtracking, traza del árbol de búsqueda y explicación | 6 | Avance 2 (5 nov) |
 | 6 | Integración en la página: "Recomendado para ti" con "¿por qué?", Bayes, A*, veto del experto sobre la IA | 6–7 | Avance 3 (26 nov) |
 | 7 | Evaluación: 3+ casos con traza, hit rate y precisión@k (reglas vs. Bayes vs. IA) | 8 | Documento final (27 nov) |
@@ -177,3 +178,26 @@ Detalle completo: [docs/recomendador/API-IA.md](../recomendador/API-IA.md).
   La solicitud llega bien formada y la respuesta se interpreta y valida.
 - 8 pruebas automáticas nuevas, todas con un cliente falso: nunca gastan créditos.
 - **Pendiente:** cargar créditos, crear la llave y correr las primeras pruebas reales.
+
+## 10. Fase 4 — Modelado del conocimiento (Avance 2)
+
+Detalle completo: [docs/modelado/](../modelado/README.md). Es un **borrador** que el equipo debe
+revisar y reescribir antes de entregarlo.
+
+- **Lluvia de ideas** (`lluvia_de_ideas.csv`): 10 temas × 5 ideas = 50 ideas, cada una con 10
+  palabras asociadas (500 palabras). Sigue el formato del ejemplo NexTech del profesor.
+- **Mapa mental** (8 ramas, pertenencia) y **mapa conceptual** (los mismos conceptos unidos con
+  verbos: *realiza*, *alimenta*, *activa*, *bloquea*, *gobierna*…).
+- **Red semántica:** 6 marcos con sus ranuras (Estudiante, Producto, Compra, Perfil,
+  Recomendación, Regla), con la fuente de cada ranura (persistente o volátil), taxonomía de 3
+  niveles y hechos estilo Prolog.
+- **Autómatas:** el del dominio (estados del estudiante en Campus Go y los hechos que genera cada
+  transición) y el del motor de inferencia (con el estado de **backtracking**). Incluye el
+  **árbol de búsqueda real** de `recomendable(usuario_13, P)`: 2 éxitos y 3 ramas que fallan por R18.
+- **Reglas R01–R20** (`REGLAS.md` y `reglas.csv`): 9 de diagnóstico, 7 causales y 4 vetos. Cada
+  una con prioridad P1–P5, origen y explicación en segunda persona. Se documentan también la
+  agenda de conflictos, la regla no monótona (R15), la probabilística (R16, Bayes con Laplace) y
+  la de gobernanza sobre la IA (R20).
+- Las reglas usan datos reales: hay 6 pedidos con varios productos (base de R13, "comprados juntos")
+  y 7 usuarios con favoritos (base de R07 y R12).
+- Los 6 diagramas se validaron con Mermaid 11: todos se dibujan sin errores.
