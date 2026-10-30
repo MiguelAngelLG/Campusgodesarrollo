@@ -7,16 +7,19 @@ from pathlib import Path
 
 from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
 
-from proyectof.tests import crear_usuario, sql
+from proyectof.tests import PASSWORD, crear_usuario, sql
 from recomendador import hechos
 from recomendador.hechos import Compra
+from recomendador.perfil import construir_perfil
 
 INICIO = datetime(2026, 5, 14, 8, 56, 6)
 
 
-def compra(id, comprador=1, vendedor=2, nombre='Laptop HP', segundos=0, cantidad=1, importe='100'):
-    return Compra(id, comprador, vendedor, nombre, 'tecnologia', cantidad, Decimal(importe),
+def compra(id, comprador=1, vendedor=2, nombre='Laptop HP', segundos=0, cantidad=1, importe='100',
+           categoria='tecnologia'):
+    return Compra(id, comprador, vendedor, nombre, categoria, cantidad, Decimal(importe),
                   INICIO + timedelta(seconds=segundos))
 
 
@@ -136,3 +139,81 @@ class HechosDesdeLaBaseTests(TestCase):
         texto = json.dumps(datos)
         self.assertNotIn('Ana Lopez', texto)
         self.assertNotIn('comprador@test.com', texto)
+
+
+class PerfilDeConsumoTests(SimpleTestCase):
+
+    def test_peso_por_proporcion_de_compras_y_r2(self):
+        # 3 compras de tecnología (R2: peso x1.5 = 4.5) y 1 de comida (peso 1): 4.5/5.5 y 1/5.5.
+        compras = [compra(i, nombre=f'Producto {i}', segundos=i * 600) for i in range(1, 4)]
+        compras.append(compra(4, nombre='Pizza', categoria='comida', importe='5000', segundos=3000))
+        perfil = construir_perfil(1, compras)
+
+        tecnologia, comida = perfil.categorias
+        self.assertEqual(perfil.dominante.categoria, 'tecnologia')
+        self.assertTrue(tecnologia.frecuente)
+        self.assertFalse(comida.frecuente)
+        self.assertAlmostEqual(tecnologia.peso, 4.5 / 5.5)
+        self.assertAlmostEqual(comida.peso, 1 / 5.5)
+        self.assertEqual(perfil.gasto_total, Decimal('5300'))
+        self.assertEqual(perfil.ticket_promedio, Decimal('1325'))
+
+    def test_unidades_y_gasto_no_cambian_el_peso(self):
+        # Una compra de 8 cargadores caros pesa lo mismo que una compra de 1 libro.
+        perfil = construir_perfil(1, [
+            compra(1, nombre='Cargadores', cantidad=8, importe='3600'),
+            compra(2, nombre='Libro', categoria='libros', importe='340', segundos=600),
+        ])
+        self.assertEqual([c.peso for c in perfil.categorias], [0.5, 0.5])
+        self.assertEqual(perfil.categorias[0].unidades, 8)
+        # Con el mismo peso gana la categoría en la que gastó más.
+        self.assertEqual(perfil.dominante.categoria, 'tecnologia')
+
+    def test_productos_mas_comprados(self):
+        perfil = construir_perfil(1, [
+            compra(1, nombre='Bocchichona', categoria='servicios'),
+            compra(2, nombre='Bocchichona', categoria='servicios', segundos=600),
+            compra(3, nombre='Pizza', categoria='comida', segundos=1200),
+        ])
+        self.assertEqual(perfil.productos, [('Bocchichona', 2), ('Pizza', 1)])
+
+    def test_usuario_sin_compras(self):
+        perfil = construir_perfil(1, [])
+        self.assertTrue(perfil.vacio)
+        self.assertIsNone(perfil.dominante)
+        self.assertEqual(perfil.ticket_promedio, 0)
+
+
+class PerfilEnLaPaginaTests(TestCase):
+
+    def setUp(self):
+        self.comprador = crear_usuario('comprador@test.com', nombre='Ana Lopez')
+        self.vendedor = crear_usuario('vendedor@test.com', rol='vendedor', nombre='Luis Diaz')
+        self.client.post(reverse('login'), {'email': 'comprador@test.com', 'password': PASSWORD})
+
+    def test_sin_compras_muestra_mensaje(self):
+        respuesta = self.client.get(reverse('perfil'))
+        self.assertContains(respuesta, 'Tu perfil de consumo')
+        self.assertContains(respuesta, 'Todavía no tienes compras')
+
+    def test_muestra_categorias_y_r2(self):
+        for minuto in range(3):
+            crear_compra(self.comprador, self.vendedor, 'Burritos', f'2026-05-14 08:0{minuto * 3}:00',
+                         categoria='comida', importe=35)
+        crear_compra(self.comprador, self.vendedor, 'Audifonos', '2026-05-14 09:00:00', importe=300)
+        crear_compra(self.comprador, self.vendedor, 'ewrwr', '2026-05-14 10:00:00')
+
+        respuesta = self.client.get(reverse('perfil'))
+        self.assertEqual(respuesta.context['perfil_consumo'].total_compras, 4)
+        self.assertContains(respuesta, '🍕 Comida')
+        self.assertContains(respuesta, 'Frecuente')
+        self.assertContains(respuesta, 'Burritos ×3')
+        self.assertNotContains(respuesta, 'ewrwr')
+
+    def test_comando_perfil(self):
+        crear_compra(self.comprador, self.vendedor, 'Audifonos', '2026-05-14 09:00:00', importe=300)
+        salida = StringIO()
+        call_command('perfil', stdout=salida)
+        self.assertIn(f'Usuario_{self.comprador}', salida.getvalue())
+        self.assertIn('dominante: tecnologia', salida.getvalue())
+        self.assertNotIn('Ana Lopez', salida.getvalue())
