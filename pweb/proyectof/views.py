@@ -6,11 +6,14 @@ import uuid
 import bcrypt
 from django.conf import settings
 from django.contrib import messages
+from django.core.cache import cache
 from django.db import connection, transaction, IntegrityError
+from django.http import JsonResponse
 from django.shortcuts import render, redirect
+from django.urls import reverse
 
 from recomendador.perfil import perfil_de_consumo
-from recomendador.views import recomendaciones_para
+from recomendador.views import productos_activos, recomendaciones_para
 
 from .models import Usuarios
 
@@ -22,6 +25,7 @@ logger = logging.getLogger(__name__)
 EXTENSIONES_IMAGEN = {'.jpg', '.jpeg', '.png', '.gif', '.webp'}
 TAMANO_MAX_IMAGEN = 5 * 1024 * 1024  # 5 MB
 LONGITUD_MIN_PASSWORD = 8
+ROLES = ('comprador', 'vendedor', 'admin')
 
 
 def validar_imagen(archivo):
@@ -80,19 +84,35 @@ def index(request):
     return render(request, "proyectof/index.html", {})
 
 
+MAX_INTENTOS_LOGIN = 5
+MINUTOS_BLOQUEO_LOGIN = 10
+
+
 def login_view(request):
 
     if request.method == 'POST':
         email = request.POST.get('email', '').strip().lower()
         password = request.POST.get('password', '')
 
+        # Límite de intentos por cuenta (no por IP: por el túnel de Cloudflare todas las
+        # peticiones llegan desde la misma dirección local).
+        clave_intentos = f'login-fallido:{email}'
+        intentos = cache.get(clave_intentos, 0)
+        if intentos >= MAX_INTENTOS_LOGIN:
+            logger.warning("Inicio de sesión bloqueado por intentos fallidos: %s", email)
+            return render(request, 'proyectof/login.html', {
+                'error': f'Demasiados intentos fallidos. Espera {MINUTOS_BLOQUEO_LOGIN} minutos e inténtalo de nuevo.'
+            }, status=429)
+
         # El correo es único: el rol se toma de la base de datos
         usuario = Usuarios.objects.filter(email=email, activo=1).first()
 
         if usuario and bcrypt.checkpw(password.encode('utf-8'), usuario.password.encode('utf-8')):
+            cache.delete(clave_intentos)
             iniciar_sesion(request, usuario)
             return redirect('catalogo')
 
+        cache.set(clave_intentos, intentos + 1, MINUTOS_BLOQUEO_LOGIN * 60)
         return render(request, 'proyectof/login.html', {
             'error': 'Correo o contraseña incorrectos.'
         })
@@ -231,30 +251,7 @@ def catalogo(request):
     if not request.session.get('usuario_id'):
         return redirect('login')
 
-    with connection.cursor() as cursor:
-
-        cursor.execute("""
-            SELECT
-                p.id,
-                p.nombre,
-                p.descripcion,
-                p.precio,
-                p.categoria,
-                p.imagen,
-                u.nombre AS vendedor_nombre
-            FROM productos p
-            LEFT JOIN usuarios u ON p.vendedor_id = u.id
-            WHERE p.activo = 1
-            ORDER BY p.creado_en DESC
-        """)
-
-        columnas = [col[0] for col in cursor.description]
-
-        productos = [
-            dict(zip(columnas, fila))
-            for fila in cursor.fetchall()
-        ]
-
+    productos = productos_activos(request.session['usuario_id'])
     _, recomendados = recomendaciones_para(request.session['usuario_id'], productos)
 
     return render(request, 'proyectof/catalogo.html', {
@@ -357,7 +354,35 @@ def quitar_favorito(request, producto_id):
     return redirect('favoritos')
 
 
+def alternar_favorito(request, producto_id):
+    """Agrega o quita un favorito sin recargar la página (lo usa campusgo.js con fetch)."""
+
+    usuario_id = request.session.get('usuario_id')
+    if not usuario_id:
+        return JsonResponse({'error': 'Inicia sesión.'}, status=401)
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Solo por POST.'}, status=405)
+
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT 1 FROM productos WHERE id = %s", [producto_id])
+        if not cursor.fetchone():
+            return JsonResponse({'error': 'El producto no existe.'}, status=404)
+
+        cursor.execute(
+            "DELETE FROM favoritos WHERE usuario_id = %s AND producto_id = %s", [usuario_id, producto_id])
+        borrados = cursor.rowcount
+        if not borrados:
+            cursor.execute(
+                "INSERT INTO favoritos (usuario_id, producto_id) VALUES (%s, %s)", [usuario_id, producto_id])
+
+    return JsonResponse({'favorito': not borrados})
+
+
 # ---------- Compras ----------
+
+class ErrorCompra(Exception):
+    """Una compra que no se puede completar; el mensaje se muestra tal cual al estudiante."""
+
 
 def mis_compras(request):
 
@@ -378,7 +403,8 @@ def mis_compras(request):
                 imagen,
                 precio_pagado,
                 cantidad,
-                fecha
+                fecha,
+                vendedor_id
             FROM compra_realizada
             WHERE comprador_id = %s
             ORDER BY fecha DESC
@@ -390,11 +416,46 @@ def mis_compras(request):
             for fila in cursor.fetchall()
         ]
 
+    asignar_estado_de_entrega(usuario_id, compras)
+
     return render(request, 'proyectof/mis_compras.html', {
         'compras': compras,
         'usuario_rol': usuario_rol,
         'usuario_nombre': usuario_nombre,
     })
+
+
+SEGUNDOS_MISMO_PEDIDO = 5
+
+
+def asignar_estado_de_entrega(comprador_id, compras):
+    """Pone compra['estado'] ('pendiente', 'completada' o 'cancelada') desde la tabla ventas.
+
+    El checkout registra cada producto en compra_realizada y en ventas dentro de la misma
+    transacción, pero las tablas no comparten un id. Se emparejan por vendedor, nombre del
+    producto, importe y una diferencia de pocos segundos. Si no hay pareja, no hay estado.
+    """
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT v.id, v.vendedor_id, v.precio_final, v.estado, v.fecha, p.nombre
+            FROM ventas v JOIN productos p ON p.id = v.producto_id
+            WHERE v.comprador_id = %s
+        """, [comprador_id])
+        ventas = [dict(zip(['id', 'vendedor_id', 'precio_final', 'estado', 'fecha', 'nombre'], fila))
+                  for fila in cursor.fetchall()]
+
+    usadas = set()
+    for compra in compras:
+        compra['estado'] = None
+        for venta in ventas:
+            if (venta['id'] not in usadas
+                    and venta['vendedor_id'] == compra['vendedor_id']
+                    and venta['nombre'] == compra['nombre']
+                    and venta['precio_final'] == compra['precio_pagado']
+                    and abs((venta['fecha'] - compra['fecha']).total_seconds()) <= SEGUNDOS_MISMO_PEDIDO):
+                usadas.add(venta['id'])
+                compra['estado'] = venta['estado']
+                break
 
 
 def checkout(request):
@@ -413,7 +474,16 @@ def checkout(request):
                 'error': 'No se recibieron productos del carrito.'
             })
 
-        carrito = json.loads(cart_data)
+        try:
+            carrito = [
+                (int(item['id']), max(1, int(item['cantidad'])))
+                for item in json.loads(cart_data)
+            ]
+        except (ValueError, TypeError, KeyError):
+            logger.warning("Carrito con formato inválido del usuario %s", usuario_id)
+            return render(request, 'proyectof/checkout.html', {
+                'error': 'Tu carrito llegó incompleto. Vuelve al catálogo y agrégalo de nuevo.'
+            })
 
         try:
 
@@ -421,10 +491,7 @@ def checkout(request):
 
                 with connection.cursor() as cursor:
 
-                    for item in carrito:
-
-                        producto_id = int(item['id'])
-                        cantidad = max(1, int(item['cantidad']))
+                    for producto_id, cantidad in carrito:
 
                         cursor.execute("""
                             SELECT
@@ -439,22 +506,25 @@ def checkout(request):
                                 vendedor_id
                             FROM productos
                             WHERE id = %s
-                            AND activo = 1
                             FOR UPDATE
                         """, [producto_id])
 
                         producto = cursor.fetchone()
 
-                        if not producto:
-                            raise Exception(
-                                f'Producto no disponible: {producto_id}'
-                            )
+                        if not producto or not producto[7]:
+                            nombre = f'«{producto[1]}»' if producto else 'Un producto de tu carrito'
+                            raise ErrorCompra(f'{nombre} ya no está disponible. Quítalo del carrito para continuar.')
 
+                        nombre = producto[1]
                         inventario_actual = int(producto[6])
 
+                        if producto[8] == usuario_id:
+                            raise ErrorCompra(f'«{nombre}» es una publicación tuya; no puedes comprarla.')
+
                         if inventario_actual < cantidad:
-                            raise Exception(
-                                f'Stock insuficiente para producto {producto_id}'
+                            raise ErrorCompra(
+                                f'Solo quedan {inventario_actual} de «{nombre}» y pediste {cantidad}. '
+                                'Ajusta la cantidad en tu carrito.'
                             )
 
                         precio_unitario = float(producto[3])
@@ -532,14 +602,18 @@ def checkout(request):
                             producto_id
                         ])
 
+            messages.success(request, '¡Compra realizada! Ya aparece en tu historial.')
             return redirect('mis_compras')
 
-        except Exception as e:
+        except ErrorCompra as e:
+            logger.info("Compra rechazada para el usuario %s: %s", usuario_id, e)
+            return render(request, 'proyectof/checkout.html', {'error': str(e)})
 
-            logger.warning("Error en checkout del usuario %s: %s", usuario_id, e)
-
+        except Exception:
+            # Un error inesperado no debe mostrar detalles técnicos; la transacción ya se deshizo.
+            logger.exception("Error inesperado en el checkout del usuario %s", usuario_id)
             return render(request, 'proyectof/checkout.html', {
-                'error': str(e)
+                'error': 'Ocurrió un error inesperado y no se registró ninguna compra. Inténtalo de nuevo.'
             })
 
     return render(request, 'proyectof/checkout.html')
@@ -642,6 +716,16 @@ def mis_ventas(request):
         producto_id = request.POST.get('producto_id')
         accion = request.POST.get('accion')
 
+        if accion == 'entregar':
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    UPDATE ventas SET estado = 'completada'
+                    WHERE id = %s AND vendedor_id = %s AND estado = 'pendiente'
+                """, [request.POST.get('venta_id'), usuario_id])
+                if cursor.rowcount:
+                    messages.success(request, 'Pedido marcado como entregado.')
+            return redirect(reverse('mis_ventas') + '#pedidos')
+
         with connection.cursor() as cursor:
 
             if accion == 'sumar':
@@ -686,8 +770,10 @@ def mis_ventas(request):
                     """, [producto_id, usuario_id])
 
                     messages.success(request, 'Producto eliminado.')
+                    return redirect('mis_ventas')
 
-        return redirect('mis_ventas')
+        # Volver a la misma tarjeta en lugar de al inicio de la página.
+        return redirect(f"{reverse('mis_ventas')}#producto-{producto_id}")
 
     with connection.cursor() as cursor:
         cursor.execute("""
@@ -712,11 +798,42 @@ def mis_ventas(request):
             for fila in cursor.fetchall()
         ]
 
+    pedidos = pedidos_del_vendedor(usuario_id)
+
     return render(request, 'proyectof/mis_ventas.html', {
         'productos': productos,
+        'pendientes': [p for p in pedidos if p['estado'] == 'pendiente'],
+        'entregados': [p for p in pedidos if p['estado'] == 'completada'][:10],
         'usuario_rol': usuario_rol,
         'usuario_nombre': usuario_nombre,
     })
+
+
+def cantidad_vendida(precio_final, precio):
+    """ventas no guarda la cantidad: sale del total entre el precio (los precios no se editan)."""
+    return max(1, round(float(precio_final) / float(precio))) if precio else 1
+
+
+def pedidos_del_vendedor(vendedor_id):
+    """Ventas recibidas por el vendedor, con el comprador y su punto de entrega."""
+    with connection.cursor() as cursor:
+        cursor.execute("""
+            SELECT v.id, v.precio_final, v.estado, v.fecha,
+                   p.id AS producto_id, p.nombre, p.precio, p.imagen,
+                   u.nombre AS comprador_nombre, u.direccion AS punto_entrega
+            FROM ventas v
+            JOIN productos p ON p.id = v.producto_id
+            JOIN usuarios u ON u.id = v.comprador_id
+            WHERE v.vendedor_id = %s AND v.comprador_id <> v.vendedor_id
+            ORDER BY v.fecha DESC, v.id DESC
+            LIMIT 100
+        """, [vendedor_id])
+        columnas = [col[0] for col in cursor.description]
+        pedidos = [dict(zip(columnas, fila)) for fila in cursor.fetchall()]
+
+    for pedido in pedidos:
+        pedido['cantidad'] = cantidad_vendida(pedido['precio_final'], pedido['precio'])
+    return pedidos
 
 
 # ---------- Administración ----------
@@ -744,33 +861,56 @@ def administrar_usuarios(request):
             email = request.POST.get('email', '').strip().lower()
             password = request.POST.get('password')
             rol = request.POST.get('rol')
-            activo = request.POST.get('activo', '1')
+            activo = '0' if request.POST.get('activo') == '0' else '1'
 
-            password_hash = bcrypt.hashpw(
-                password.encode('utf-8'),
-                bcrypt.gensalt()
-            ).decode('utf-8')
+            if not nombre or not email or rol not in ROLES:
+                error = 'Completa nombre, correo y un rol válido.'
+            elif len(password or '') < LONGITUD_MIN_PASSWORD:
+                error = f'La contraseña debe tener al menos {LONGITUD_MIN_PASSWORD} caracteres.'
+            else:
+                password_hash = bcrypt.hashpw(
+                    password.encode('utf-8'),
+                    bcrypt.gensalt()
+                ).decode('utf-8')
 
-            try:
+                try:
+                    with connection.cursor() as cursor:
+                        cursor.execute("""
+                            INSERT INTO usuarios
+                                (nombre, email, password, rol, activo)
+                            VALUES
+                                (%s, %s, %s, %s, %s)
+                        """, [
+                            nombre,
+                            email,
+                            password_hash,
+                            rol,
+                            activo
+                        ])
+
+                    mensaje = 'Usuario creado correctamente.'
+
+                except IntegrityError as e:
+                    logger.warning("No se pudo crear el usuario %s: %s", email, e)
+                    error = 'No se pudo crear el usuario. Puede que el correo ya exista.'
+
+        elif accion in ('cambiar_rol', 'alternar_activo'):
+            otro_id = request.POST.get('usuario_id')
+            nuevo_rol = request.POST.get('rol')
+
+            if str(otro_id) == str(usuario_id):
+                error = 'No puedes cambiar el rol ni desactivar tu propia cuenta.'
+            elif accion == 'cambiar_rol' and nuevo_rol not in ROLES:
+                error = 'Rol no válido.'
+            else:
                 with connection.cursor() as cursor:
-                    cursor.execute("""
-                        INSERT INTO usuarios
-                            (nombre, email, password, rol, activo)
-                        VALUES
-                            (%s, %s, %s, %s, %s)
-                    """, [
-                        nombre,
-                        email,
-                        password_hash,
-                        rol,
-                        activo
-                    ])
-
-                mensaje = 'Usuario creado correctamente.'
-
-            except IntegrityError as e:
-                logger.warning("No se pudo crear el usuario %s: %s", email, e)
-                error = 'No se pudo crear el usuario. Puede que el correo ya exista.'
+                    if accion == 'cambiar_rol':
+                        cursor.execute("UPDATE usuarios SET rol = %s WHERE id = %s", [nuevo_rol, otro_id])
+                        mensaje = 'Rol actualizado.'
+                    else:
+                        # Desactivar no borra nada: la cuenta conserva su historial pero ya no puede entrar.
+                        cursor.execute("UPDATE usuarios SET activo = 1 - activo WHERE id = %s", [otro_id])
+                        mensaje = 'Estado de la cuenta actualizado.'
 
         elif accion == 'eliminar':
             usuario_eliminar_id = request.POST.get('usuario_id')

@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
-    <link rel="stylesheet" href="{% static 'proyectof/campusgo.css' %}">
+    <link rel="stylesheet" href="{% static 'proyectof/campusgo.css' %}?v={{ version_estaticos }}">
 
     {% block extra_css %}{% endblock %}
 </head>
@@ -18,6 +18,7 @@
 <body>
     {% block body %}{% endblock %}
 
+    <script src="{% static 'proyectof/campusgo.js' %}?v={{ version_estaticos }}"></script>
     {% block extra_js %}{% endblock %}
 </body>
 </html>

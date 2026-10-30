@@ -164,7 +164,7 @@
 {% if productos %}
 
     <div class="toolbar">
-        <input type="search" id="searchInput" class="input search" placeholder="🔍  Buscar producto..." oninput="filtrarProductos()">
+        <input type="search" id="searchInput" class="input search" placeholder="🔍  Buscar producto..." aria-label="Buscar producto" oninput="filtrarProductos()">
 
         <div class="filters">
             <button class="chip active" type="button" data-categoria="todos">Todos</button>
@@ -243,13 +243,25 @@
 
     document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarCarrito(); });
 
-    function agregarCarrito(id, nombre, precio, imagen) {
-        const item = carrito.find(p => p.id === id);
+    // No se puede pedir más de lo que hay en inventario (el servidor también lo valida al comprar).
+    function hayExistencias(item) {
+        if (item.inventario && item.cantidad >= item.inventario) {
+            CampusGo.aviso(`Solo hay ${item.inventario} disponible${item.inventario === 1 ? '' : 's'} de ${item.nombre}`, 'error');
+            return false;
+        }
+        return true;
+    }
+
+    function agregarCarrito(id, nombre, precio, imagen, inventario) {
+        let item = carrito.find(p => p.id === id);
 
         if (item) {
+            item.inventario = inventario || item.inventario;
+            if (!hayExistencias(item)) return;
             item.cantidad += 1;
         } else {
-            carrito.push({ id, nombre, precio: parseFloat(precio), imagen, cantidad: 1 });
+            item = { id, nombre, precio: parseFloat(precio), imagen, inventario, cantidad: 1 };
+            carrito.push(item);
         }
 
         actualizarCarrito();
@@ -259,6 +271,7 @@
     function cambiarCantidad(id, cambio) {
         const item = carrito.find(p => p.id === id);
         if (!item) return;
+        if (cambio > 0 && !hayExistencias(item)) return;
 
         item.cantidad += cambio;
 
@@ -349,7 +362,7 @@
     document.querySelectorAll('.js-agregar').forEach(boton => {
         boton.addEventListener('click', () => {
             const d = boton.dataset;
-            agregarCarrito(d.id, d.nombre, d.precio, d.imagen);
+            agregarCarrito(d.id, d.nombre, d.precio, d.imagen, parseInt(d.inventario, 10) || 0);
         });
     });
 

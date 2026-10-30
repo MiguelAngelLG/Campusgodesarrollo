@@ -34,6 +34,7 @@ basado en el historial y perfil de consumo de cada usuario. Ver [docs/materia-ia
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Cómo trabajar: Codespaces, ramas y Pull Requests. |
 | [docs/materia-ia/](docs/materia-ia/README.md) | Entregables de la materia: anteproyecto, examen, base de conocimiento y equipo. |
 | [docs/ACCESO-EXTERNO.md](docs/ACCESO-EXTERNO.md) | Ver la página desde fuera de la red local. |
+| [docs/PRUEBAS-DEMO.md](docs/PRUEBAS-DEMO.md) | Copia de pruebas anonimizada para probar sin tocar los datos reales; recorrido de calidad. |
 | [docs/ROLLBACK.md](docs/ROLLBACK.md) | Versiones desplegadas y cómo regresar a una anterior. |
 
 ## Flujo de trabajo

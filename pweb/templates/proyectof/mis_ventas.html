@@ -7,7 +7,7 @@
 <div class="page-head">
     <div>
         <h1 class="page-title">Mis productos</h1>
-        <p class="page-subtitle">Administra el inventario de lo que tienes publicado.</p>
+        <p class="page-subtitle">Entrega tus pedidos y administra el inventario de lo que tienes publicado.</p>
     </div>
     <div class="page-actions">
         {% if productos %}
@@ -17,9 +17,47 @@
     </div>
 </div>
 
+<section class="card pedidos" id="pedidos">
+    <h2 class="card-title">📬 Pedidos por entregar {% if pendientes %}<span class="badge badge-gold">{{ pendientes|length }}</span>{% endif %}</h2>
+
+    {% for p in pendientes %}
+        <div class="pedido">
+            <div class="pedido-info">
+                <strong>{{ p.nombre }}</strong> × {{ p.cantidad }} · <span class="price">${{ p.precio_final }}</span>
+                <div class="muted">
+                    👤 {{ p.comprador_nombre }} ·
+                    📍 {{ p.punto_entrega|default:"No indicó punto de entrega" }} ·
+                    🕑 {{ p.fecha|date:"d M, H:i" }}
+                </div>
+            </div>
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="entregar">
+                <input type="hidden" name="venta_id" value="{{ p.id }}">
+                <button type="submit" class="btn btn-sm btn-primary">✓ Marcar como entregado</button>
+            </form>
+        </div>
+    {% empty %}
+        <p class="muted">No tienes pedidos pendientes. Cuando alguien compre uno de tus productos aparecerá aquí,
+            con su punto de entrega.</p>
+    {% endfor %}
+
+    {% if entregados %}
+        <details class="product-porque" style="margin-top: 14px;">
+            <summary>Entregados recientes ({{ entregados|length }})</summary>
+            <ul>
+                {% for p in entregados %}
+                    <li>✓ {{ p.nombre }} × {{ p.cantidad }} · ${{ p.precio_final }} · {{ p.comprador_nombre }} · {{ p.fecha|date:"d M" }}</li>
+                {% endfor %}
+            </ul>
+        </details>
+    {% endif %}
+</section>
+
 {% if productos %}
 
-    <div class="product-grid">
+    <h2 class="section-title">Mis publicaciones</h2>
+    <div class="product-grid una-columna">
         {% for p in productos %}
             {% include 'partials/product_card.html' with producto=p tipo='venta' %}
         {% endfor %}

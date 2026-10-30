@@ -6,7 +6,7 @@
 <style>
     .perfil-grid {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 24px;
         align-items: start;
         max-width: 980px;
@@ -16,7 +16,7 @@
     .perfil-top .avatar { width: 84px; height: 84px; font-size: 32px; }
     .perfil-top h2 { font-size: 20px; }
 
-    .foto-input { font-size: 13px; color: var(--muted); }
+    .foto-input { max-width: 100%; font-size: 13px; color: var(--muted); }
     .foto-input::file-selector-button {
         margin-right: 10px;
         padding: 8px 12px;
@@ -42,7 +42,7 @@
     .nota { margin-top: 18px; font-size: 13px; }
 
     @media (max-width: 900px) {
-        .perfil-grid { grid-template-columns: 1fr; }
+        .perfil-grid { grid-template-columns: minmax(0, 1fr); }
     }
 </style>
 {% endblock %}
