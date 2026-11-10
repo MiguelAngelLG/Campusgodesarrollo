@@ -1,0 +1,64 @@
+{% comment %}
+    Encabezado de las páginas con sesión (diseño "Mercado Campus"):
+    fila 1 = marca, buscador y usuario; fila 2 = menú horizontal.
+    El buscador manda a catálogo con ?q=; en el catálogo filtra sin recargar (ver catalogo.html).
+{% endcomment %}
+{% with actual=request.resolver_match.url_name %}
+<header class="topbar">
+
+    <div class="topbar-fila">
+        <a href="{% url 'catalogo' %}" class="brand brand-claro" aria-label="Campus Go, ir al catálogo">
+            <span class="brand-icon">CG</span>
+            <span>campus <span class="brand-go">go</span></span>
+        </a>
+
+        <form class="buscador" method="GET" action="{% url 'catalogo' %}" role="search">
+            <input type="search" id="buscador" name="q" value="{{ request.GET.q }}"
+                   placeholder="Buscar libros, comida, tecnología…" aria-label="Buscar productos">
+            <button type="submit" class="buscador-btn" aria-label="Buscar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+            </button>
+        </form>
+
+        <div class="user-card">
+            <a href="{% url 'perfil' %}" class="user-link{% if actual == 'perfil' %} active{% endif %}" title="Mi perfil">
+                {% include 'partials/avatar.html' with nombre=usuario_nombre imagen=usuario_avatar %}
+                <div class="user-info">
+                    <strong>{{ usuario_nombre }}</strong>
+                    <span>{{ usuario_rol }}</span>
+                </div>
+            </a>
+            <a href="{% url 'logout' %}" class="logout" title="Cerrar sesión" aria-label="Cerrar sesión">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </a>
+        </div>
+    </div>
+
+    <nav class="nav" aria-label="Menú principal">
+        <a href="{% url 'catalogo' %}" class="nav-link{% if actual == 'catalogo' %} active{% endif %}">Catálogo</a>
+        <a href="{% url 'para_ti' %}" class="nav-link{% if actual == 'para_ti' %} active{% endif %}">✨ Para ti</a>
+        <a href="{% url 'favoritos' %}" class="nav-link{% if actual == 'favoritos' %} active{% endif %}">Favoritos</a>
+        <a href="{% url 'mis_compras' %}" class="nav-link{% if actual == 'mis_compras' %} active{% endif %}">Mis compras</a>
+
+        {% if usuario_rol == 'vendedor' or usuario_rol == 'admin' %}
+            <span class="nav-separador" aria-hidden="true"></span>
+            <a href="{% url 'publicar_producto' %}" class="nav-link{% if actual == 'publicar_producto' %} active{% endif %}">Vender</a>
+            <a href="{% url 'mis_ventas' %}" class="nav-link{% if actual == 'mis_ventas' %} active{% endif %}">
+                Mis productos
+                {% if pedidos_pendientes %}<span class="nav-contador" title="Pedidos por entregar">{{ pedidos_pendientes }}</span>{% endif %}
+            </a>
+        {% endif %}
+
+        {% if usuario_rol == 'admin' %}
+            <a href="{% url 'administrar_usuarios' %}" class="nav-link{% if actual == 'administrar_usuarios' %} active{% endif %}">Usuarios</a>
+        {% endif %}
+
+        <span class="nav-entrega">📍 Entrega en el campus</span>
+    </nav>
+
+</header>
+{% endwith %}

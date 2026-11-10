@@ -1,0 +1,11 @@
+:root{--bg:#ffffff;--side-bg:#fbfcff;--panel:#fff;--panel-2:#f7f9ff;--input:#fff;--border:#e1e8f5;--border-strong:#c9d5ea;--text:#0d1b33;--muted:#5b6780;
+--primary:#0a58ca;--blue:#0a58ca;--neon:#0a58ca;--gold:#0a58ca;--hover:#f1f5fd;--active-bg:#0a58ca;--active-tx:#fff;--soft-bg:#eaf1fd;--soft-bd:#b8cdf1;--media:#f5f8fe;--reco-bg:#fff;--razon:#0d1b33;--radius-lg:12px}
+body{background-image:linear-gradient(#eef3fc 1px,transparent 1px),linear-gradient(90deg,#eef3fc 1px,transparent 1px)!important;background-size:24px 24px!important}
+.sidebar{border-right:2px solid #0a58ca!important}
+.page-title{font-weight:900}.page-title::after{content:"";display:block;width:56px;height:4px;background:#0a58ca;border-radius:4px;margin-top:6px}
+.regla-id,.product-porque summary{font-family:ui-monospace,Consolas,monospace!important}
+.flujo{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}
+.flujo div{position:relative;padding:12px 12px 12px 46px;border:1px solid #b8cdf1;border-radius:10px;background:#fff;font-size:13px;color:#41506d}
+.flujo div b{display:block;color:#0d1b33;font-size:14px}.flujo div i{position:absolute;left:12px;top:12px;width:24px;height:24px;border-radius:50%;background:#0a58ca;color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center;font-size:12px}
+.product-card{border-width:1.5px!important}.recomendados{border:1.5px solid #0a58ca!important}
+.product-razon{padding-left:8px;border-left:3px solid #0a58ca}

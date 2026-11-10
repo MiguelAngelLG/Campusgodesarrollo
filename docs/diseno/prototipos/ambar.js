@@ -1,0 +1,1 @@
+const t=document.createElement('div');t.className='topbar';t.innerHTML='<span class="t-menu">☰</span><span class="t-brand">🎓 Campus Go</span><span class="t-sub">Mercado estudiantil · ISC</span><span style="font-size:20px">👤</span>';document.body.prepend(t);

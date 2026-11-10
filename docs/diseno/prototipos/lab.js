@@ -1,0 +1,1 @@
+const g=document.querySelector('.recomendados .product-grid');if(g){const f=document.createElement('div');f.className='flujo';f.innerHTML='<div><i>1</i><b>Hechos</b>Tus compras y favoritos</div><div><i>2</i><b>Diagnóstico</b>R03–R09: tu perfil</div><div><i>3</i><b>Vetos</b>R17–R20: lo que no se muestra</div><div><i>4</i><b>Orden</b>R16: Bayes P(compra|C)</div>';g.before(f)}

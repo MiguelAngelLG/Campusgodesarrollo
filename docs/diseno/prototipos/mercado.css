@@ -1,0 +1,16 @@
+:root{--bg:#ededed;--side-bg:#fff;--panel:#fff;--panel-2:#fafafa;--input:#fff;--border:transparent;--border-strong:#ddd;--text:#333;--muted:#737373;
+--primary:#2968c8;--blue:#2968c8;--neon:#2968c8;--gold:#2968c8;--hover:#f5f5f5;--active-bg:#e8f0fc;--active-tx:#2968c8;--soft-bg:#e8f0fc;--soft-bd:#bcd3f5;--media:#fff;--reco-bg:#fff;--razon:#00a650;--shadow:0 2px 8px rgba(0,0,0,.12);--radius-lg:6px}
+.mlhead{background:#1f5fbf;padding:10px 0 0}.mlrow{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:22px;padding:0 20px}
+.mlbrand{color:#fff;font-weight:900;font-size:22px;white-space:nowrap}.mlbrand b{background:#fff;color:#1f5fbf;border-radius:50%;padding:2px 8px;margin-right:6px}
+.mlsearch{flex:1;max-width:600px;height:40px;border:none;border-radius:2px;padding:0 14px;font-size:15px;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.mlpromo{color:#fff;font-size:14px;white-space:nowrap}
+.mllinks{max-width:1200px;margin:0 auto;display:flex;gap:22px;padding:10px 20px 10px;font-size:14px;color:rgba(255,255,255,.9)}
+.mllinks span:first-child{color:#fff;font-weight:600}
+.app-shell{grid-template-columns:1fr!important;max-width:1200px;margin:0 auto}.sidebar{display:none!important}
+.page-head,.stats{display:none!important}.page{padding-top:20px!important}
+.product-card{border-radius:6px!important;box-shadow:0 1px 2px rgba(0,0,0,.12)}.product-card:hover{box-shadow:0 7px 16px rgba(0,0,0,.15)!important;transform:none!important}
+.product-media{border-bottom:1px solid #eee}.product-cat{display:none}.product-name{font-weight:400!important;font-size:15px!important;color:#333}
+.price{font-size:24px!important;font-weight:400!important}.product-meta::after{content:"Entrega gratis en el campus";display:block;color:#00a650;font-weight:600;margin-top:4px}
+.recomendados{border:none!important;border-radius:6px!important;box-shadow:0 1px 2px rgba(0,0,0,.12)}.recomendados-head .section-title{text-transform:none!important;letter-spacing:0!important;font-size:22px!important;color:#333!important;font-weight:400!important}
+.section-title{text-transform:none!important;letter-spacing:0!important;font-size:22px!important;color:#333!important;font-weight:400!important}
+.product-razon{font-weight:600}

@@ -120,6 +120,8 @@
                 {% elif tipo == 'compra' %}
                     <span class="product-meta">{{ producto.fecha|date:"d M Y, H:i" }}</span>
                 {% endif %}
+
+                {% if tipo == 'catalogo' or tipo == 'recomendado' %}<span class="product-entrega">Entrega en el campus</span>{% endif %}
             </div>
 
         {% endif %}
