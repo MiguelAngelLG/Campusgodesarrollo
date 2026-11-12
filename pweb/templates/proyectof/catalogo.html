@@ -354,7 +354,7 @@
 
         document.getElementById('sinResultados').style.display = visibles ? 'none' : 'block';
 
-        // Mientras se busca, los resultados suben: se ocultan las estadísticas y "Recomendado para ti"
+        // Mientras se busca, los resultados suben: se ocultan las estadísticas y las recomendaciones
         const buscando = busqueda !== '';
         document.querySelectorAll('[data-al-buscar="ocultar"]').forEach(el => { el.hidden = buscando; });
         document.getElementById('tituloResultados').hidden = !buscando;
