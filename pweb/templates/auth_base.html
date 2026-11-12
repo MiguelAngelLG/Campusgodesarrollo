@@ -11,12 +11,13 @@
         min-height: 100vh;
         display: flex;
         flex-direction: column;
-        background:
-            radial-gradient(circle at 15% 20%, rgba(0, 214, 163, .16), transparent 30%),
-            radial-gradient(circle at 85% 80%, rgba(0, 140, 255, .14), transparent 32%);
+        background: var(--header-bg);
     }
 
     .login-header { padding: 22px clamp(20px, 6vw, 80px); }
+    .login-header .brand { color: var(--header-text); }
+    .login-header .brand-icon { background: var(--header-text); color: var(--header-bg); }
+    .login-header .brand-go { color: #ffe27a; }
 
     .login-main {
         flex: 1;
@@ -37,26 +38,20 @@
 
     .hero, .login-card { min-width: 0; }
 
-    .hero h1 span {
-        padding-right: 4px;
-        background: var(--gradient);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        font-style: italic;
-    }
+    .hero { color: var(--header-text); }
+    .hero h1 span { padding-right: 4px; color: #ffe27a; font-style: italic; }
 
-    .hero p { max-width: 520px; color: #b7c1d6; font-size: 18px; line-height: 1.6; }
+    .hero p { max-width: 520px; color: rgba(255, 255, 255, .88); font-size: 18px; line-height: 1.6; }
+    .hero-points .badge { background: var(--panel); }
 
     .hero-points { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 
     .login-card {
-        background: rgba(14, 16, 25, .9);
-        border: 1px solid rgba(0, 245, 196, .18);
-        border-radius: 24px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
         padding: 32px;
-        box-shadow: 0 24px 70px rgba(0, 0, 0, .45);
-        backdrop-filter: blur(8px);
+        box-shadow: 0 8px 28px rgba(0, 0, 0, .14);
     }
 
     .login-card h2 { font-size: 26px; font-weight: 800; }

@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
 
 {% comment %}
-    Estructura de las páginas con sesión iniciada: barra lateral + contenido.
+    Estructura de las páginas con sesión iniciada: encabezado con buscador y menú + contenido.
     Las páginas extienden esta plantilla y llenan el bloque "page".
 {% endcomment %}
 
 {% block body %}
 <div class="app-shell">
 
-    {% include 'partials/sidebar.html' %}
+    {% include 'partials/encabezado.html' %}
 
     <main class="page">
         {% include 'partials/mensajes.html' %}

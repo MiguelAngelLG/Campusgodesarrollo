@@ -295,3 +295,23 @@ Detalle completo: [docs/PRUEBAS-DEMO.md](../PRUEBAS-DEMO.md).
   - script para poner la Raspberry en hora de Tijuana.
 
   85 pruebas en total.
+
+## 15. Diseño claro "Mercado Campus"
+
+El equipo eligió la propuesta 2 de `docs/diseno/` (entre la 2 y la 4) para cambiar la página del
+tema oscuro a un diseño claro en azul y blanco, con la forma de comprar de un marketplace.
+
+- **Encabezado azul** en lugar de la barra lateral (`partials/encabezado.html`): marca, buscador
+  grande, usuario y un menú horizontal con los mismos enlaces por rol y el contador de pedidos.
+  En celular el buscador baja a su propia fila y el menú se desliza de lado.
+- **Buscador global:** desde cualquier página manda a `catalogo?q=`; dentro del catálogo filtra
+  sin recargar. Sustituye al buscador que estaba dentro del catálogo.
+- **Colores solo con variables** en `campusgo.css` (fondo gris claro, tarjetas blancas, azul de
+  acción, verde de entrega). Se quitaron los colores fijos del tema oscuro del CSS y de las
+  plantillas de catálogo, checkout, perfil, registro y *Para ti*.
+- **Tarjetas estilo tienda:** precio grande y la línea "Entrega en el campus" en verde.
+- **Login y registro** sobre fondo azul con la tarjeta en blanco.
+- El sistema experto sigue igual de visible: "Recomendado para ti", "¿Por qué?", "¿Por qué no?",
+  A* y el árbol de búsqueda (con verde para lo que se cumple y rojo para lo que falla).
+
+Sin cambios en vistas, reglas ni base de datos; las pruebas existentes no cambian.

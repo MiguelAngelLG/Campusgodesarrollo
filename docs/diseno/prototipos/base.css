@@ -1,0 +1,28 @@
+/* base clara común: reemplaza colores fijos del tema oscuro */
+html{color-scheme:light}
+body{background:var(--bg)!important}
+.sidebar{background:var(--side-bg)!important}
+.nav-link:hover,.user-link:hover{background:var(--hover)!important;color:var(--text)!important}
+.nav-link.active{background:var(--active-bg)!important;color:var(--active-tx)!important}
+.btn-soft{background:var(--soft-bg)!important;border-color:var(--soft-bd)!important;color:var(--primary)!important}
+.btn-primary{background:var(--primary)!important;color:#fff!important}
+.btn-ghost:hover{background:var(--hover)!important}
+.avatar{background:var(--soft-bg)!important;color:var(--primary)!important}
+.badge-gold{background:#fff4d6!important;color:#8a5a00!important}
+.badge-ok{background:#e3f6ec!important;color:#0b7a3e!important}
+.badge-info{background:var(--soft-bg)!important;color:var(--primary)!important}
+.product-card:hover{border-color:var(--soft-bd)!important}
+.product-media{background:var(--media)!important}
+.price,.stat-value,.stat-value.blue{color:var(--text)!important}
+.stat-value.gold{color:var(--primary)!important}
+.product-razon{color:var(--razon)!important}
+.product-porque summary{color:var(--primary)!important}
+.regla-id{background:var(--soft-bg)!important;color:var(--primary)!important}
+.recomendados{background:var(--reco-bg)!important;border-color:var(--soft-bd)!important}
+.recomendados-head .section-title{color:var(--primary)!important}
+.chip{background:#fff!important}.chip.active{background:var(--primary)!important;border-color:var(--primary)!important;color:#fff!important}
+.cart-count{background:var(--primary)!important;color:#fff!important}
+.input{background:#fff!important}
+.cart-panel{box-shadow:none!important}
+.brand-icon{background:var(--primary)!important;color:#fff!important;box-shadow:none!important}
+.brand-go{color:var(--primary)!important}

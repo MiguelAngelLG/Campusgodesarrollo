@@ -5,7 +5,6 @@
 {% block extra_css %}
 <style>
     .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 24px; }
-    .toolbar .search { flex: 1; min-width: 220px; max-width: 420px; }
 
     .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -23,6 +22,7 @@
 
     .chip:hover { color: var(--text); }
     .chip.active { background: var(--neon); border-color: var(--neon); color: var(--on-accent); }
+    .chip { box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
 
     .cart-count {
         min-width: 22px;
@@ -60,12 +60,12 @@
         flex-direction: column;
         background: var(--panel-2);
         border-left: 1px solid var(--border);
-        box-shadow: -20px 0 60px rgba(0, 0, 0, .55);
+        box-shadow: none;
         transform: translateX(100%);
         transition: transform .25s;
     }
 
-    .cart-open .cart-panel { transform: none; }
+    .cart-open .cart-panel { transform: none; box-shadow: -12px 0 32px rgba(0, 0, 0, .18); }
     .cart-open .cart-backdrop { opacity: 1; pointer-events: auto; }
 
     .cart-head {
@@ -95,7 +95,7 @@
         width: 56px;
         height: 56px;
         border-radius: 12px;
-        background: rgba(0, 196, 255, .08);
+        background: var(--accent-soft);
         object-fit: cover;
         display: grid;
         place-items: center;
@@ -106,8 +106,8 @@
     .cart-info .price { font-size: 14px; }
 
     .qty { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
-    .qty button { width: 26px; height: 26px; border: none; border-radius: 8px; background: rgba(255, 255, 255, .08); cursor: pointer; }
-    .qty button:hover { background: rgba(255, 255, 255, .14); }
+    .qty button { width: 26px; height: 26px; border: none; border-radius: 8px; background: var(--accent-soft); color: var(--neon); cursor: pointer; }
+    .qty button:hover { background: rgba(41, 104, 200, .18); }
 
     .cart-foot { padding: 20px 24px; border-top: 1px solid var(--border); }
     .cart-line { display: flex; justify-content: space-between; color: var(--muted); margin-bottom: 8px; }
@@ -164,8 +164,6 @@
 {% if productos %}
 
     <div class="toolbar">
-        <input type="search" id="searchInput" class="input search" placeholder="🔍  Buscar producto..." aria-label="Buscar producto" oninput="filtrarProductos()">
-
         <div class="filters">
             <button class="chip active" type="button" data-categoria="todos">Todos</button>
             <button class="chip" type="button" data-categoria="tecnologia">💻 Tecnología</button>
@@ -336,7 +334,9 @@
     }
 
     function filtrarProductos() {
-        const busqueda = document.getElementById('searchInput').value.trim().toLowerCase();
+        // La búsqueda vive en el buscador del encabezado (partials/encabezado.html)
+        const buscador = document.getElementById('buscador');
+        const busqueda = buscador ? buscador.value.trim().toLowerCase() : '';
         let visibles = 0;
 
         document.querySelectorAll('#productsGrid .product-card').forEach(card => {
@@ -368,6 +368,14 @@
 
     const categorias = new Set([...document.querySelectorAll('#productsGrid .product-card')].map(c => c.dataset.categoria));
     document.getElementById('totalCategorias').innerText = categorias.size;
+
+    // En el catálogo, el buscador del encabezado filtra sin recargar la página
+    const buscadorGlobal = document.getElementById('buscador');
+    if (buscadorGlobal && document.getElementById('productsGrid')) {
+        buscadorGlobal.addEventListener('input', filtrarProductos);
+        buscadorGlobal.form.addEventListener('submit', e => { e.preventDefault(); filtrarProductos(); });
+        if (buscadorGlobal.value) filtrarProductos();   // viene de otra página con ?q=
+    }
 
     actualizarCarrito();
 </script>

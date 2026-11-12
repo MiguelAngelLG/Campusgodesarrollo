@@ -1,0 +1,12 @@
+:root{--bg:#f7faff;--side-bg:#0f3d8c;--panel:#fff;--panel-2:#f2f6ff;--input:#fff;--border:#dbe5f5;--border-strong:#c3d3ee;--text:#14233f;--muted:#5a6884;
+--primary:#1554c0;--blue:#1554c0;--neon:#1554c0;--gold:#1554c0;--hover:rgba(255,255,255,.10);--active-bg:#fff;--active-tx:#0f3d8c;--soft-bg:#e7efff;--soft-bd:#bcd0f7;--media:#eef4ff;--reco-bg:#eef4ff;--razon:#14233f;--radius-lg:16px}
+.sidebar .nav-link,.sidebar .nav-section,.sidebar .user-info span,.sidebar .brand{color:#dbe6ff!important}.sidebar .user-card{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.15)!important}.sidebar .user-info strong{color:#fff}
+.sidebar .brand-icon{background:#fff!important;color:#0f3d8c!important}.sidebar .brand-go{color:#9cc0ff!important}
+.leccion{display:flex;gap:14px;align-items:flex-start;margin-bottom:22px;padding:16px 18px;border-radius:14px;background:#fff;border:1px solid #bcd0f7;border-left:6px solid #1554c0}
+.leccion .ico{font-size:26px}.leccion b{color:#0f3d8c}.leccion p{color:#41506d;font-size:14px;margin-top:2px}
+.leccion .pill{display:inline-block;margin:6px 6px 0 0;padding:3px 10px;border-radius:999px;background:#e7efff;color:#1554c0;font-size:12px;font-weight:700}
+.product-porque[open],.product-porque{background:#f2f6ff;border:1px dashed #bcd0f7;border-radius:10px;padding:8px 10px}
+.product-razon::before{content:"Conclusión del experto";display:block;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#1554c0;margin-bottom:2px}
+.regla-id{border:1px solid #1554c0;background:#fff!important}
+.recomendados{border:2px solid #bcd0f7!important}
+.sidebar .nav-link.active{color:#0f3d8c!important}
