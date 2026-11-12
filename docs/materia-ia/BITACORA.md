@@ -21,6 +21,8 @@ Pull Request (PR) quedó, para poder citarlo en los reportes de avance.
 | 30/10/2026 | Fase 6: el sistema experto en la página ("Recomendado para ti", página *Para ti*) y R20 sobre la IA | 7 | #16 |
 | 30/10/2026 | Búsqueda heurística A* sobre la red semántica | 6 | #17 |
 | 30/10/2026 | Copia de pruebas anonimizada y recorrido de calidad (celular, favoritos, carrito, compra) | 8 | #18 |
+| 10/11/2026 | Diseño claro "Mercado Campus" (azul y blanco, encabezado con buscador) | 7 | #19 |
+| 12/11/2026 | Ajustes al diseño: búsqueda con resultados arriba y menú completo en celular | 7 | #20 |
 
 ---
 
@@ -315,3 +317,16 @@ tema oscuro a un diseño claro en azul y blanco, con la forma de comprar de un m
   A* y el árbol de búsqueda (con verde para lo que se cumple y rojo para lo que falla).
 
 Sin cambios en vistas, reglas ni base de datos; las pruebas existentes no cambian.
+
+## 16. Ajustes al diseño "Mercado Campus" tras la revisión
+
+Al probar el PR del diseño claro en la copia de pruebas (computadora a 1366 px y celular a 390 px)
+salieron tres detalles, que se corrigen aquí:
+
+- **La búsqueda sube los resultados:** al escribir en el buscador dentro del catálogo se ocultan
+  las estadísticas y "Recomendado para ti", y aparece el título *Resultados para «…»*. Antes los
+  resultados quedaban abajo y parecía que no pasaba nada. Al borrar el texto vuelve todo.
+- **Menú completo en celular:** el menú se acomoda en renglones en lugar de deslizarse de lado,
+  así "Vender", "Mis productos" y el contador de pedidos pendientes siempre se ven. En celular el
+  encabezado deja de ser fijo para no tapar la página.
+- Se borró `partials/sidebar.html`, que ya no usaba ninguna plantilla.
