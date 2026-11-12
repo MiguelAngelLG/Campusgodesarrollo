@@ -2,14 +2,6 @@
 
 {% block title %}Iniciar sesión{% endblock %}
 
-{% block auth_css %}
-<style>
-    .demo { margin-top: 20px; }
-    .demo .section-title { margin-bottom: 10px; text-align: center; }
-    .demo-buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-</style>
-{% endblock %}
-
 {% block card %}
 
 <h2>Bienvenido 👋</h2>
@@ -33,26 +25,8 @@
     <button type="submit" class="btn btn-primary btn-block">Iniciar sesión →</button>
 </form>
 
-<div class="demo">
-    <div class="section-title">Cuentas de prueba</div>
-    <div class="demo-buttons">
-        <button type="button" class="btn btn-ghost btn-sm" onclick="llenarPrueba('cliente@campusgo.com')">Cliente</button>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="llenarPrueba('vendedor_test@campusgo.com')">Vendedor</button>
-        <button type="button" class="btn btn-ghost btn-sm" onclick="llenarPrueba('test@campusgo.com')">Admin</button>
-    </div>
-</div>
-
 <div class="card-foot">
     ¿No tienes cuenta? <a href="{% url 'registro' %}">Crear una</a>
 </div>
 
-{% endblock %}
-
-{% block extra_js %}
-<script>
-    function llenarPrueba(email) {
-        document.getElementById('email').value = email;
-        document.getElementById('password').value = '12345678';
-    }
-</script>
 {% endblock %}
