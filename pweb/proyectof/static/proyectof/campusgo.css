@@ -66,6 +66,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 :focus-visible { outline: 2px solid var(--neon); outline-offset: 2px; }
 
+/* El atributo hidden siempre oculta, aunque la clase del elemento le ponga display (p. ej. .stats) */
+[hidden] { display: none !important; }
+
 /* ---------- Marca ---------- */
 
 .brand {
@@ -696,8 +699,11 @@ img.avatar { object-fit: cover; }
     .user-card .user-info { display: none; }
     .nav-entrega { display: none; }
 
-    /* El menú se desliza de lado: el desvanecido a la derecha avisa que hay más opciones */
-    .topbar .nav { mask-image: linear-gradient(to right, #000 85%, transparent); padding-right: 24px; }
+    /* En celular el menú se acomoda en renglones para que todas las opciones (incluidas las de vendedor
+       y el contador de pedidos) se vean sin deslizar. El encabezado deja de ser fijo para no tapar la página. */
+    .topbar { position: static; }
+    .topbar .nav { flex-wrap: wrap; overflow: visible; gap: 4px 2px; }
+    .nav-separador { display: none; }
 
     .form-grid { grid-template-columns: 1fr; }
 

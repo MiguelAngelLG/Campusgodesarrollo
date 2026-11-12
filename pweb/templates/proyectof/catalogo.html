@@ -131,7 +131,8 @@
     </div>
 </div>
 
-<div class="stats">
+{# Lo marcado con data-al-buscar se oculta mientras hay texto en el buscador, para que los resultados queden arriba #}
+<div class="stats" data-al-buscar="ocultar">
     <div class="stat">
         <div class="stat-label">Productos disponibles</div>
         <div class="stat-value">{{ productos|length }}</div>
@@ -147,6 +148,7 @@
 </div>
 
 {% if recomendados %}
+<div data-al-buscar="ocultar">
     <section class="recomendados">
         <div class="recomendados-head">
             <h2 class="section-title">✨ Recomendado para ti</h2>
@@ -159,7 +161,10 @@
         </div>
     </section>
     <h2 class="section-title">Todo el catálogo</h2>
+</div>
 {% endif %}
+
+<h2 class="section-title" id="tituloResultados" hidden>Resultados para «<span id="textoBuscado"></span>»</h2>
 
 {% if productos %}
 
@@ -348,6 +353,12 @@
         });
 
         document.getElementById('sinResultados').style.display = visibles ? 'none' : 'block';
+
+        // Mientras se busca, los resultados suben: se ocultan las estadísticas y "Recomendado para ti"
+        const buscando = busqueda !== '';
+        document.querySelectorAll('[data-al-buscar="ocultar"]').forEach(el => { el.hidden = buscando; });
+        document.getElementById('tituloResultados').hidden = !buscando;
+        document.getElementById('textoBuscado').textContent = buscador ? buscador.value.trim() : '';
     }
 
     document.querySelectorAll('.chip').forEach(chip => {
