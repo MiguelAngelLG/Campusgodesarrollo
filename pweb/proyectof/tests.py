@@ -49,6 +49,14 @@ class LoginTests(BaseTest):
         self.assertRedirects(respuesta, reverse('catalogo'))
         self.assertEqual(self.client.session['usuario_rol'], 'vendedor')
 
+    def test_login_no_muestra_cuentas_de_prueba(self):
+        # La página es pública: no debe ofrecer cuentas ni llenar contraseñas por el usuario
+        respuesta = self.client.get(reverse('login'))
+
+        self.assertNotContains(respuesta, 'Cuentas de prueba')
+        self.assertNotContains(respuesta, 'llenarPrueba')
+        self.assertNotContains(respuesta, '@campusgo.com')
+
     def test_login_con_contrasena_incorrecta(self):
         crear_usuario('a@test.com')
 

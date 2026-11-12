@@ -23,6 +23,7 @@ Pull Request (PR) quedó, para poder citarlo en los reportes de avance.
 | 30/10/2026 | Copia de pruebas anonimizada y recorrido de calidad (celular, favoritos, carrito, compra) | 8 | #18 |
 | 10/11/2026 | Diseño claro "Mercado Campus" (azul y blanco, encabezado con buscador) | 7 | #19 |
 | 12/11/2026 | Ajustes al diseño: búsqueda con resultados arriba y menú completo en celular | 7 | #20 |
+| 12/11/2026 | Login sin cuentas de prueba (antes de enlazar la tienda desde el Google Site) | 1 | #21 |
 
 ---
 
@@ -330,3 +331,14 @@ salieron tres detalles, que se corrigen aquí:
   así "Vender", "Mis productos" y el contador de pedidos pendientes siempre se ven. En celular el
   encabezado deja de ser fijo para no tapar la página.
 - Se borró `partials/sidebar.html`, que ya no usaba ninguna plantilla.
+
+## 17. Login sin cuentas de prueba
+
+El login tenía botones de "Cuentas de prueba" (Cliente, Vendedor y Admin) que llenaban el correo
+y la contraseña. Servían para probar, pero la página es pública: cualquiera que la abriera podía
+entrar con esas cuentas, incluida la de administrador. Antes de enlazar la tienda desde el
+Google Site se quitaron los botones y su script, y una prueba revisa que no vuelvan.
+
+Para probar ahora se usa la copia de pruebas anonimizada (`docs/PRUEBAS-DEMO.md`). Si esas cuentas
+existen en la base de datos real, su contraseña se cambia aparte, porque estuvo
+publicada en el código de la página.
