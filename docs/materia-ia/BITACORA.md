@@ -394,6 +394,16 @@ disparar reglas distintas del experto:
 - Pruebas en `proyectof/tests_compras.py`: revisan que cada perfil dispare sus reglas.
   104 pruebas en total.
 
-**Hallazgo:** el experto recomienda productos que el estudiante ya compró (por ejemplo, la Memoria
-USB al Estudiante de Sistemas): R10 y R13 no revisan el historial. Para comida y servicios tiene
-sentido (R14, recompra); para tecnología, libros, ropa y otros no.
+**Hallazgo y regla nueva R21:** al probar los perfiles, el experto recomendaba productos que el
+estudiante ya compró (la Memoria USB y el Mouse al Estudiante de Sistemas, la Libreta al de
+Primer Semestre): R10 y R13 no revisan el historial. Se agrega el veto **R21** (P5): *si el
+estudiante ya compró P y P no es de consumo (comida o servicios), no recomendar P* — "Ya lo
+compraste; te mostramos otras opciones". En comida y servicios no aplica, porque ahí la recompra
+es lo que buscan R08 y R14.
+
+- Cláusula en `base_conocimiento.py`, fila en `reglas.csv` y en `docs/modelado/REGLAS.md`
+  (ahora 5 vetos: R17–R21). Como es un veto, también lo respetan "¿por qué no?", la búsqueda A*
+  y la lista de candidatos que puede usar la IA (R20).
+- Cuatro pruebas existentes esperaban que a Ana se le recomendaran los cables que ya había
+  comprado; ahora esperan el Mouse y que "¿por qué no?" responda R21. Pruebas nuevas de R21 en
+  `tests_motor.py` y `tests_compras.py`. 106 pruebas en total.

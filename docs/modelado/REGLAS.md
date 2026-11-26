@@ -1,4 +1,4 @@
-# Base de conocimiento: reglas de producción R01–R20
+# Base de conocimiento: reglas de producción R01–R21
 
 Las reglas nacen de las ideas de la [lluvia de ideas](lluvia_de_ideas.csv) que sobrevivieron al
 [mapa conceptual](MAPAS.md). Están escritas sobre las ranuras de la red semántica: cada condición
@@ -43,7 +43,12 @@ ID | Prioridad | Tipo | CUANDO (condición sobre hechos) | ENTONCES (acción o c
 | R17 | P5 | Veto | inventario de P = 0, estado ≠ disponible o P inactivo | **no recomendar** P | Examen U1–U2 (R3) | "Ya no tiene existencias" |
 | R18 | P5 | Veto | el nombre de P es de prueba (sin letras o tecleo al azar) | **no recomendar** P | Examen U1–U2 (R4) | "No mostramos publicaciones de prueba" |
 | R19 | P5 | Veto | vendedor de P = el estudiante | **no recomendar** P | Lluvia de ideas (Vendedor 1) | "Es una publicación tuya" |
-| R20 | P5 | Veto (gobernanza) | la IA propone P y P viola R17, R18 o R19, o no está entre los candidatos | **gana la regla**: se descarta P | NexTech R12 | "Revisamos cada sugerencia contra nuestras reglas" |
+| R20 | P5 | Veto (gobernanza) | la IA propone P y P viola R17, R18, R19 o R21, o no está entre los candidatos | **gana la regla**: se descarta P | NexTech R12 | "Revisamos cada sugerencia contra nuestras reglas" |
+| R21 | P5 | Veto | el estudiante ya compró P y la categoría de P no es de consumo (comida o servicios) | **no recomendar** P | Prueba con compradores simulados (26-nov) | "Ya lo compraste; te mostramos otras opciones" |
+
+> **R21 se agregó el 26-nov** al probar el experto con compradores simulados: R10 y R13 volvían a
+> ofrecer lo que el estudiante ya tenía (la memoria USB, el kit Arduino). En comida y servicios no
+> aplica, porque ahí la recompra es justo lo que buscan R08 y R14.
 
 ## Resumen por tipo
 
@@ -51,7 +56,7 @@ ID | Prioridad | Tipo | CUANDO (condición sobre hechos) | ENTONCES (acción o c
 |---|---|---|
 | Diagnóstico (9) | R01–R09 | Van de la **evidencia** (compras, favoritos, precios) a una **conclusión probable** sobre el estudiante o sobre los datos |
 | Causal (7) | R10–R16 | Van de una **condición** (perfil, pedido, arranque en frío) a una **acción** (recomendar, ponderar, ordenar) |
-| Veto (4) | R17–R20 | **Restricciones** que anulan cualquier impulso, incluso el de la IA |
+| Veto (5) | R17–R21 | **Restricciones** que anulan cualquier impulso, incluso el de la IA |
 
 Las reglas causales se **encadenan** sobre las conclusiones de diagnóstico: R04 → R10,
 R03 → R11, R07 → R12, R08 → R14, R05 → R15 y R06 → R16. Esa es la arquitectura de un sistema de
@@ -60,7 +65,7 @@ más reglas**.
 
 ## Resolución de conflictos (agenda)
 
-1. **Primero los vetos (P5).** Si R17, R18, R19 o R20 se cumplen, el producto queda fuera, aunque
+1. **Primero los vetos (P5).** Si R17, R18, R19, R20 o R21 se cumplen, el producto queda fuera, aunque
    otras reglas lo impulsen.
 2. **Luego, la prioridad.** La prioridad dice **cuándo** se aplica una regla, no cuánto vale la
    recomendación. El orden es P5 → P4 → P3 → P2 → P1: P4 limpia los hechos antes de diagnosticar,

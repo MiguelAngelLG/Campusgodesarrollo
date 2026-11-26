@@ -33,7 +33,7 @@ dos veces) y la misma única respuesta para `abuelo(X, bart)`.
 ```
 01 HECHOS      memoria.py           BD → hechos: catálogo, compras limpias (R01, R02), perfil (R04, R11),
                                     favoritos, comprados juntos, populares
-02 EXPERTO     base_conocimiento.py reglas R03, R05–R10, R12–R15, R17–R19 como cláusulas
+02 EXPERTO     base_conocimiento.py reglas R03, R05–R10, R12–R15, R17–R19, R21 como cláusulas
                motor.py             unificación + backtracking + traza
 03 RANKING     experto.py           R16: P(compra | categoría) con Laplace; R09 baja el puntaje
 04 INTERFAZ    manage.py inferir    (la página llega en la fase 6)

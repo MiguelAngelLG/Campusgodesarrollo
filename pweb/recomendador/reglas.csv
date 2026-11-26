@@ -18,4 +18,5 @@ R16,P1,causal probabilística,"hay candidatos aceptados","ordenar por P(compra |
 R17,P5,veto,"inventario de P = 0, estado distinto de disponible o P inactivo","no recomendar P","Examen U1-U2 (R3)","Ya no tiene existencias o no está disponible"
 R18,P5,veto,"nombre de P de prueba","no recomendar P","Examen U1-U2 (R4)","Su nombre parece de una publicación de prueba"
 R19,P5,veto,"vendedor de P = el estudiante","no recomendar P","Lluvia de ideas","Es una publicación tuya"
-R20,P5,veto de gobernanza,"la IA propone P y P viola R17-R19 o no es candidato","gana la regla: se descarta P","NexTech R12","Revisamos cada sugerencia contra nuestras reglas"
+R20,P5,veto de gobernanza,"la IA propone P y P viola R17-R19 o R21 o no es candidato","gana la regla: se descarta P","NexTech R12","Revisamos cada sugerencia contra nuestras reglas"
+R21,P5,veto,"el estudiante ya compró P y la categoría de P no es de consumo (comida o servicios)","no recomendar P","Compras simuladas 26-nov","Ya lo compraste; te mostramos otras opciones"

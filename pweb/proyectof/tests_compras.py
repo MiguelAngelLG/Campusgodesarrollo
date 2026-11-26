@@ -9,6 +9,7 @@ from django.test import TestCase, override_settings
 
 from proyectof.management.commands.cargar_compras import COMPRADORES
 from recomendador.experto import inferir
+from recomendador.hechos import historial
 
 MEDIA_TEMPORAL = tempfile.mkdtemp()
 
@@ -80,6 +81,13 @@ class ComprasSimuladasTests(TestCase):
         self.assertIn('R05', {r for r, _ in inferencia.diagnosticos})
         self.assertTrue(inferencia.recomendaciones)
         self.assertTrue(all('R15' in r.reglas for r in inferencia.recomendaciones))
+
+    def test_r21_no_recomienda_lo_que_ya_compro_salvo_consumo(self):
+        for clave in COMPRADORES:
+            comprados = {c.nombre for c in historial(usuario(clave))}
+            for r in inferir(usuario(clave), maximo=50).recomendaciones:
+                if r.nombre in comprados:
+                    self.assertIn(r.categoria, ('comida', 'servicios'), f'{clave}: {r.nombre}')
 
     def test_todos_reciben_recomendaciones(self):
         for clave in COMPRADORES:
