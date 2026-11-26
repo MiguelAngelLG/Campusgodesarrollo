@@ -1,4 +1,5 @@
 """Interfaz del sistema experto: "Recomendado para ti" y la página "Para ti" con su explicación."""
+import json
 import logging
 
 from django.core.cache import cache
@@ -6,6 +7,7 @@ from django.db import connection
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 from recomendador import ia
 from recomendador.busqueda import buscar
@@ -38,10 +40,33 @@ def productos_activos(usuario_id=None):
         return [dict(zip(columnas, fila)) for fila in cursor.fetchall()]
 
 
-def recomendaciones_para(usuario_id, productos, maximo=MAX_EN_CATALOGO, trazar=False):
+MAX_EN_CARRITO = 50
+
+
+def carrito_de_sesion(request):
+    """Hecho volátil: ids de producto del carrito, que el navegador sincroniza en la sesión."""
+    return frozenset(i for i in request.session.get('carrito_ids', []) if isinstance(i, int))
+
+
+@require_POST
+def sincronizar_carrito(request):
+    """El navegador avisa qué hay en el carrito (vive en sessionStorage). Se guarda solo en la
+    sesión, no en la base: es un hecho del momento, no un historial."""
+    if not request.session.get('usuario_id'):
+        return JsonResponse({'ok': False}, status=401)
+    try:
+        ids = json.loads(request.body or b'{}').get('ids', [])
+        ids = sorted({int(i) for i in ids})[:MAX_EN_CARRITO]
+    except (ValueError, TypeError, AttributeError):
+        return JsonResponse({'ok': False}, status=400)
+    request.session['carrito_ids'] = ids
+    return JsonResponse({'ok': True, 'productos': len(ids)})
+
+
+def recomendaciones_para(usuario_id, productos, maximo=MAX_EN_CATALOGO, trazar=False, carrito=frozenset()):
     """Corre el sistema experto y arma las tarjetas. Si algo falla, regresa (None, []): la página sigue."""
     try:
-        inferencia = inferir(usuario_id, maximo=maximo, trazar=trazar)
+        inferencia = inferir(usuario_id, maximo=maximo, trazar=trazar, carrito=carrito)
     except Exception:
         logger.exception('El sistema experto falló para el usuario %s', usuario_id)
         return None, []
@@ -68,7 +93,8 @@ def para_ti(request):
 
     productos = productos_activos(usuario_id)
     ver_arbol = request.GET.get('arbol') == '1'
-    inferencia, tarjetas = recomendaciones_para(usuario_id, productos, maximo=8, trazar=ver_arbol)
+    carrito = carrito_de_sesion(request)
+    inferencia, tarjetas = recomendaciones_para(usuario_id, productos, maximo=8, trazar=ver_arbol, carrito=carrito)
 
     arbol = []
     if inferencia and ver_arbol and inferencia.traza:
@@ -84,7 +110,7 @@ def para_ti(request):
         producto_id = int(request.GET['producto'])
         producto_consultado = next((p for p in productos if p['id'] == producto_id), None)
         try:
-            respuesta_por_que_no = por_que_no(usuario_id, producto_id)
+            respuesta_por_que_no = por_que_no(usuario_id, producto_id, carrito)
         except Exception:
             logger.exception('Falló "¿por qué no?" para el usuario %s', usuario_id)
 
@@ -118,14 +144,16 @@ def sugerencia_ia(request):
     if not usuario_id:
         return JsonResponse({'estado': 'sin_sesion'}, status=401)
 
-    clave = f'ia_para_ti_{usuario_id}'
+    carrito = carrito_de_sesion(request)
+    # La caché depende del carrito: si cambia lo que hay en él, cambian los candidatos (R25).
+    clave = f"ia_para_ti_{usuario_id}_{'-'.join(map(str, sorted(carrito)))}"
     if request.GET.get('nuevo') != '1':
         guardada = cache.get(clave)
         if guardada:
             return JsonResponse({**guardada, 'en_cache': True})
 
     try:
-        resultado = ia.recomendar_con_ia(usuario_id)
+        resultado = ia.recomendar_con_ia(usuario_id, carrito=carrito)
     except ia.IANoConfigurada:
         return JsonResponse({'estado': 'no_configurada',
                              'mensaje': 'La IA no está configurada en este servidor.'})

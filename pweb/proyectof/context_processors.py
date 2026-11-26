@@ -2,7 +2,7 @@ from pathlib import Path
 
 from django.db import connection
 
-HOJA_DE_ESTILOS = Path(__file__).parent / 'static' / 'proyectof' / 'campusgo.css'
+ESTATICOS = [Path(__file__).parent / 'static' / 'proyectof' / nombre for nombre in ('campusgo.css', 'campusgo.js')]
 
 
 def usuario_sesion(request):
@@ -28,9 +28,13 @@ def pedidos_pendientes(request):
 
 
 def version_estaticos(request):
-    """Número que cambia cada vez que cambia la hoja de estilos (?v=…), para que el navegador
-    descargue la versión nueva después de un despliegue en vez de usar la que tenía guardada."""
-    try:
-        return {'version_estaticos': int(HOJA_DE_ESTILOS.stat().st_mtime)}
-    except OSError:
-        return {'version_estaticos': 0}
+    """Número que cambia cada vez que cambia la hoja de estilos o el JavaScript compartido (?v=…),
+    para que el navegador descargue la versión nueva después de un despliegue en vez de usar la
+    que tenía guardada."""
+    fechas = []
+    for archivo in ESTATICOS:
+        try:
+            fechas.append(int(archivo.stat().st_mtime))
+        except OSError:
+            continue
+    return {'version_estaticos': max(fechas, default=0)}

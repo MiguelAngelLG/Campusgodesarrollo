@@ -479,3 +479,22 @@ Ejemplo: la Estudiante de la Cafetería recibe primero el café a las 8 y el bur
 tarde R23 no aplica. Es razonamiento **no monótono** con un hecho que cambia con el tiempo. Los
 promedios de la evaluación no cambian (R23 reordena, no agrega); `evaluar --hora` permite
 repetirla a una hora fija. 129 pruebas en total.
+
+## 24. El carrito como hecho volátil: R24 y R25 (26-nov-2026)
+
+Segundo hecho volátil que pide el contexto maestro ("faltan los volátiles: sesión, carrito…").
+
+- El carrito vive en el navegador (`sessionStorage`). Cada vez que cambia, `campusgo.js` manda
+  **solo los ids** a `POST /carrito/sincronizar/`, que los guarda en la **sesión**, no en la
+  base: es un hecho del momento, no historial. Al comprar se vacía.
+- Hecho `en_carrito(U, P)` en la memoria de trabajo (catálogo, *Para ti*, "¿por qué no?" y la
+  sugerencia de la IA, cuya caché ahora depende del carrito).
+- **R24** (P3, causal): `impulsa(U, Q, 'R24', P) :- en_carrito(U, P), comprados_juntos(P, Q), Q \= P.`
+  "Va con P, que tienes en tu carrito".
+- **R25** (P5, veto): lo que ya está en el carrito no se recomienda ("Ya está en tu carrito").
+- Probado en la página: con "Bases de datos" en el carrito, *Para ti* recomienda "Redes de
+  computadoras" por R24 y el paso "Hechos" muestra "lo que tienes en el carrito (1)".
+- **Corrección encontrada en la prueba:** el número de versión de los archivos estáticos
+  (`?v=…`) solo cambiaba con el CSS, así que el navegador seguía usando un `campusgo.js` viejo
+  después de un despliegue. Ahora cambia con el CSS o con el JS, y el catálogo revisa que la
+  función exista antes de llamarla, para que el carrito nunca se rompa. 135 pruebas en total.

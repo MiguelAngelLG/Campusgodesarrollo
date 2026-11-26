@@ -102,6 +102,38 @@ class PaginaTests(TestCase):
         self.assertNotContains(respuesta, 'id="botonIA"')
         self.assertContains(respuesta, 'La IA no está configurada')
 
+    def sincronizar(self, cuerpo):
+        return self.client.post(reverse('sincronizar_carrito'), cuerpo, content_type='application/json')
+
+    def test_sincronizar_carrito_lo_vuelve_hecho_volatil(self):
+        respuesta = self.sincronizar({'ids': [self.mouse, str(self.mouse), 'x']})
+        self.assertEqual(respuesta.status_code, 400)                        # 'x' no es un id
+        respuesta = self.sincronizar({'ids': [self.mouse, str(self.mouse)]})
+        self.assertEqual(respuesta.json(), {'ok': True, 'productos': 1})
+        self.assertEqual(self.client.session['carrito_ids'], [self.mouse])
+        catalogo = self.client.get(reverse('catalogo'))
+        self.assertEqual(catalogo.context['recomendados'], [])             # el mouse ya está en el carrito (R25)
+        para_ti = self.client.get(reverse('para_ti'), {'producto': self.mouse})
+        self.assertContains(para_ti, 'Ya está en tu carrito')
+        self.assertContains(para_ti, 'lo que tienes en el carrito (1)')
+        self.sincronizar({'ids': []})
+        self.assertEqual([p['id'] for p in self.client.get(reverse('catalogo')).context['recomendados']], [self.mouse])
+
+    def test_sincronizar_carrito_pide_sesion_y_post(self):
+        self.assertEqual(self.client.get(reverse('sincronizar_carrito')).status_code, 405)
+        self.client.get(reverse('logout'))
+        self.assertEqual(self.sincronizar({'ids': [self.mouse]}).status_code, 401)
+
+    def test_la_version_de_estaticos_cambia_tambien_con_el_javascript(self):
+        from proyectof.context_processors import ESTATICOS, version_estaticos
+        js = next(a for a in ESTATICOS if a.suffix == '.js')
+        self.assertEqual(version_estaticos(None)['version_estaticos'],
+                         max(int(a.stat().st_mtime) for a in ESTATICOS))
+        self.assertGreaterEqual(version_estaticos(None)['version_estaticos'], int(js.stat().st_mtime))
+
+    def test_pagina_con_sesion_avisa_donde_sincronizar(self):
+        self.assertContains(self.client.get(reverse('catalogo')), 'data-sincronizar-carrito="/carrito/sincronizar/"')
+
     def test_r20_la_ia_solo_elige_entre_candidatos_aprobados(self):
         propio = self.producto('Mis apuntes', 'libros')
         sql("UPDATE productos SET vendedor_id = %s WHERE id = %s", [self.ana, propio])

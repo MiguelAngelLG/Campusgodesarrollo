@@ -8,6 +8,7 @@ Hechos del estudiante (de su historial limpio y su perfil):
     compra_franja(U, IdCompra, P, Franja)   (R23: a qué hora del día compra)
 Hechos volátiles (del momento de la consulta; si cambian, no cambia ninguna regla):
     franja_actual(Franja)   mañana · mediodía · tarde · noche
+    en_carrito(U, P)        lo que tiene en el carrito ahora (sesión, no la base)
 
 Las compras ya llegan limpias (R01 autocompras, R02 duplicados, R18 nombres de prueba) y el
 perfil ya trae R04 (dominante) y R11 (peso de las frecuentes).
@@ -51,6 +52,7 @@ class Memoria:
     perfil: object = None
     popularidad: Counter = field(default_factory=Counter)
     franja_actual: str = ''
+    carrito: list = field(default_factory=list)  # ids de producto en el carrito (hecho volátil)
 
 
 def _catalogo():
@@ -75,14 +77,18 @@ def _indice_por_nombre(productos):
     return indice
 
 
-def cargar_memoria(motor, usuario_id, ocultar=frozenset(), ahora=None):
+def cargar_memoria(motor, usuario_id, ocultar=frozenset(), ahora=None, carrito=frozenset()):
     """Carga los hechos al motor. `ocultar` son ids de compra que se ignoran, como si no hubieran
     ocurrido: lo usa la evaluación (manage.py evaluar) para esconder una compra y ver si el
-    experto la habría recomendado. `ahora` es la hora de la consulta (por omisión, la actual)."""
+    experto la habría recomendado. `ahora` es la hora de la consulta (por omisión, la actual) y
+    `carrito` los ids de producto que tiene en el carrito en este momento."""
     memoria = Memoria(usuario_id, productos=_catalogo())
-    # Hecho volátil: la franja del día en que se hace la consulta.
+    # Hechos volátiles: la franja del día de la consulta y lo que hay en el carrito.
     memoria.franja_actual = franja_de((ahora or ahora_local()).hour)
     motor.hecho('franja_actual', memoria.franja_actual)
+    memoria.carrito = sorted(p for p in carrito if p in memoria.productos)
+    for producto in memoria.carrito:
+        motor.hecho('en_carrito', usuario_id, producto)
     indice = _indice_por_nombre(memoria.productos)
 
     def producto_de(compra):

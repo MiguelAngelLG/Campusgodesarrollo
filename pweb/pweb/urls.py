@@ -31,6 +31,7 @@ urlpatterns = [
     path('perfil/', views.perfil, name='perfil'),
     path('para-ti/', recomendador_views.para_ti, name='para_ti'),
     path('para-ti/ia/', recomendador_views.sugerencia_ia, name='sugerencia_ia'),
+    path('carrito/sincronizar/', recomendador_views.sincronizar_carrito, name='sincronizar_carrito'),
     path('catalogo', views.catalogo, name='catalogo'),
 
 

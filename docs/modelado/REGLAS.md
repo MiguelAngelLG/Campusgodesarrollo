@@ -1,4 +1,4 @@
-# Base de conocimiento: reglas de producción R01–R23
+# Base de conocimiento: reglas de producción R01–R25
 
 Las reglas nacen de las ideas de la [lluvia de ideas](lluvia_de_ideas.csv) que sobrevivieron al
 [mapa conceptual](MAPAS.md). Están escritas sobre las ranuras de la red semántica: cada condición
@@ -50,6 +50,9 @@ ID | Prioridad | Tipo | CUANDO (condición sobre hechos) | ENTONCES (acción o c
 
 | R23 | P3 | Diagnóstico y causal (horario) | el estudiante compró P (comida o servicios) 2 o más veces en la franja F (mañana, mediodía, tarde o noche) **y** la consulta ocurre en la franja F | **hábito de horario**: recomendar P a esa hora | Anteproyecto (factor "horarios") | "Sueles comprarlo a esta hora (F)" |
 
+| R24 | P3 | Causal (carrito) | Q se compró en el mismo pedido que P y el estudiante **tiene P en el carrito ahora** | **recomendar** Q como complemento de lo que está por comprar | Amazon (comprados juntos) + hecho volátil | "Va con P, que tienes en tu carrito" |
+| R25 | P5 | Veto | P ya está en el carrito del estudiante | **no recomendar** P | Hecho volátil (carrito) | "Ya está en tu carrito" |
+
 > **R21 se agregó el 26-nov** al probar el experto con compradores simulados: R10 y R13 volvían a
 > ofrecer lo que el estudiante ya tenía (la memoria USB, el kit Arduino). En comida y servicios no
 > aplica, porque ahí la recompra es justo lo que buscan R08 y R14.
@@ -62,6 +65,11 @@ ID | Prioridad | Tipo | CUANDO (condición sobre hechos) | ENTONCES (acción o c
 > **hecho volátil** del sistema, `franja_actual(F)`, que sale de la hora de la consulta y no de la
 > base: la misma memoria con otra hora da otra conclusión (razonamiento no monótono). Ejemplo:
 > la Estudiante de la Cafetería recibe primero el café a las 8 y el burrito a la 1.
+>
+> **R24 y R25 se agregaron el 26-nov** con el segundo hecho volátil, `en_carrito(U, P)`: lo que
+> el estudiante tiene en el carrito en ese momento (vive en el navegador y se sincroniza en la
+> sesión, nunca en la base). Ejemplo: con "Bases de datos" en el carrito se recomienda "Redes de
+> computadoras", que otro estudiante compró en el mismo pedido.
 
 ## Resumen por tipo
 
@@ -70,7 +78,8 @@ ID | Prioridad | Tipo | CUANDO (condición sobre hechos) | ENTONCES (acción o c
 | Diagnóstico (9) | R01–R09 | Van de la **evidencia** (compras, favoritos, precios) a una **conclusión probable** sobre el estudiante o sobre los datos |
 | Causal (8) | R10–R16, R22 | Van de una **condición** (perfil, pedido, arranque en frío, otras categorías) a una **acción** (recomendar, ponderar, ordenar, repartir) |
 | Diagnóstico + causal (1) | R23 | Del **hábito** (a qué hora compra) y la **hora actual** (hecho volátil) a una **acción** (recomendar a esa hora) |
-| Veto (5) | R17–R21 | **Restricciones** que anulan cualquier impulso, incluso el de la IA |
+| Veto (6) | R17–R21, R25 | **Restricciones** que anulan cualquier impulso, incluso el de la IA |
+| Causal con hecho volátil (1) | R24 | Del **carrito actual** a una **acción** (recomendar el complemento) |
 
 Las reglas causales se **encadenan** sobre las conclusiones de diagnóstico: R04 → R10,
 R03 → R11, R07 → R12, R08 → R14, R05 → R15 y R06 → R16. Esa es la arquitectura de un sistema de
@@ -79,7 +88,7 @@ más reglas**.
 
 ## Resolución de conflictos (agenda)
 
-1. **Primero los vetos (P5).** Si R17, R18, R19, R20 o R21 se cumplen, el producto queda fuera, aunque
+1. **Primero los vetos (P5).** Si R17, R18, R19, R20, R21 o R25 se cumplen, el producto queda fuera, aunque
    otras reglas lo impulsen.
 2. **Luego, la prioridad.** La prioridad dice **cuándo** se aplica una regla, no cuánto vale la
    recomendación. El orden es P5 → P4 → P3 → P2 → P1: P4 limpia los hechos antes de diagnosticar,

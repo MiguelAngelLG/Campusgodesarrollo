@@ -293,6 +293,9 @@
 
     function actualizarCarrito() {
         sessionStorage.setItem(CLAVE_CARRITO, JSON.stringify(carrito));
+        // El experto usa el carrito como hecho volátil (R24/R25). Se revisa que exista por si el
+        // navegador aún tiene guardado un campusgo.js anterior: el carrito nunca debe romperse.
+        if (CampusGo.sincronizarCarrito) CampusGo.sincronizarCarrito();
 
         const cantidad = carrito.reduce((acc, item) => acc + item.cantidad, 0);
         const total = carrito.reduce((acc, item) => acc + item.precio * item.cantidad, 0);

@@ -59,10 +59,10 @@ def _dato_legible(dato, memoria):
     return dato if isinstance(dato, str) else ''
 
 
-def preparar(usuario_id, ocultar=frozenset(), ahora=None):
+def preparar(usuario_id, ocultar=frozenset(), ahora=None, carrito=frozenset()):
     motor = Motor()
     cargar_conocimiento(motor)
-    memoria = cargar_memoria(motor, usuario_id, ocultar, ahora)
+    memoria = cargar_memoria(motor, usuario_id, ocultar, ahora, carrito)
     return motor, memoria
 
 
@@ -94,8 +94,9 @@ def _diagnosticos(motor, memoria):
     return resultado
 
 
-def inferir(usuario_id, maximo=MAX_RECOMENDACIONES, trazar=False, ocultar=frozenset(), ahora=None):
-    motor, memoria = preparar(usuario_id, ocultar, ahora)
+def inferir(usuario_id, maximo=MAX_RECOMENDACIONES, trazar=False, ocultar=frozenset(), ahora=None,
+            carrito=frozenset()):
+    motor, memoria = preparar(usuario_id, ocultar, ahora, carrito)
     inferencia = Inferencia(usuario_id, memoria=memoria)
     inferencia.diagnosticos = _diagnosticos(motor, memoria)
 
@@ -154,18 +155,18 @@ def repartir(ordenadas, maximo):
     return sorted(elegidas, key=lambda r: (-r.puntaje, r.producto_id))
 
 
-def candidatos_aprobados(usuario_id):
-    """Productos que ningún veto bloquea (R17, R18, R19, R21). Es la lista que puede usar la IA (R20)."""
-    motor, memoria = preparar(usuario_id)
+def candidatos_aprobados(usuario_id, carrito=frozenset()):
+    """Productos que ningún veto bloquea (R17, R18, R19, R21, R25). Es la lista que puede usar la IA (R20)."""
+    motor, memoria = preparar(usuario_id, carrito=carrito)
     return [
         datos for producto_id, datos in sorted(memoria.productos.items())
         if not motor.se_cumple(('vetado', usuario_id, producto_id, '_'))
     ]
 
 
-def por_que_no(usuario_id, producto_id):
+def por_que_no(usuario_id, producto_id, carrito=frozenset()):
     """Explica por qué un producto no se recomienda: los vetos que lo bloquean o la falta de impulso."""
-    motor, memoria = preparar(usuario_id)
+    motor, memoria = preparar(usuario_id, carrito=carrito)
     if producto_id not in memoria.productos:
         return [('—', 'Ese producto no existe en el catálogo.')]
     vetos = sorted({s['R'] for s in motor.consultar(('vetado', usuario_id, producto_id, R))})

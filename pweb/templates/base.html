@@ -15,7 +15,7 @@
     {% block extra_css %}{% endblock %}
 </head>
 
-<body>
+<body{% if request.session.usuario_id %} data-sincronizar-carrito="{% url 'sincronizar_carrito' %}"{% endif %}>
     {% block body %}{% endblock %}
 
     <script src="{% static 'proyectof/campusgo.js' %}?v={{ version_estaticos }}"></script>

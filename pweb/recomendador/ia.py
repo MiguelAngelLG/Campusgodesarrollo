@@ -46,8 +46,9 @@ dirigida al estudiante y en español.
 Reglas de la base de conocimiento:
 - R1: prioriza productos de su categoría dominante.
 - R2: las categorías marcadas como frecuentes ya tienen más peso; respétalo.
-- Vetos (R17, R18, R19, R21): todos los candidatos ya los pasaron; tienen existencias, nombres \
-válidos, no son del estudiante y no repiten algo que ya compró (salvo comida o servicios). \
+- Vetos (R17, R18, R19, R21, R25): todos los candidatos ya los pasaron; tienen existencias, nombres \
+válidos, no son del estudiante, no repiten algo que ya compró (salvo comida o servicios) y no están \
+ya en su carrito. \
 Recomienda solo productos de la lista, usando su producto_id exacto (R20).
 - R5: si el historial es corto, combina su categoría dominante con productos populares o \
 relacionados, y baja la confianza.
@@ -219,14 +220,14 @@ class ClienteGemini:
         )
 
 
-def candidatos_para(usuario_id):
-    """R20: la IA solo elige entre los productos que el motor aprobó (sin vetos R17, R18, R19, R21).
+def candidatos_para(usuario_id, carrito=frozenset()):
+    """R20: la IA solo elige entre los productos que el motor aprobó (sin vetos R17, R18, R19, R21, R25).
 
     Lo que proponga fuera de esta lista se descarta en interpretar_respuesta: gana la regla.
     """
     return [
         hechos.Producto(p['id'], p['vendedor_id'], p['nombre'], p['categoria'], p['precio'], p['inventario'])
-        for p in candidatos_aprobados(usuario_id)
+        for p in candidatos_aprobados(usuario_id, carrito)
     ]
 
 
@@ -339,14 +340,14 @@ def interpretar_respuesta(respuesta, usuario_id, candidatos, cantidad=MAX_RECOME
     return resultado
 
 
-def recomendar_con_ia(usuario_id, cantidad=MAX_RECOMENDACIONES, cliente=None):
+def recomendar_con_ia(usuario_id, cantidad=MAX_RECOMENDACIONES, cliente=None, carrito=frozenset()):
     """Pide recomendaciones a la IA para un usuario. Lanza IANoConfigurada o ErrorIA."""
     if cliente is None:
         if not ia_configurada():
             raise IANoConfigurada(f'Falta {LLAVES.get(proveedor(), "la llave")} en el archivo .env.')
         cliente = _crear_cliente()
 
-    candidatos = candidatos_para(usuario_id)
+    candidatos = candidatos_para(usuario_id, carrito)
     if not candidatos:
         return ResultadoIA(usuario_id=usuario_id, modelo=settings.IA_MODELO)
 

@@ -9,7 +9,7 @@ Grafo (las aristas salen de la memoria de trabajo):
     categoría C → producto P      costo 1 − 0.5 × popularidad(P) / max  (lo popular está más cerca)
     producto P → producto Q       costo 0.4                             (comprados juntos, R13)
 
-Meta: un nodo producto aprobado por el motor (sin vetos R17, R18, R19, R21). Los productos vetados se
+Meta: un nodo producto aprobado por el motor (sin vetos R17, R18, R19, R21; R25 solo con carrito). Los productos vetados se
 pueden atravesar (por ejemplo, llegar a un complemento a través de un producto agotado), pero no
 son meta.
 
