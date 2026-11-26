@@ -43,6 +43,19 @@
     .tabla-astar { width: 100%; border-collapse: collapse; font-size: 12px; }
     .tabla-astar th, .tabla-astar td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
     .tabla-astar tr.meta td { color: var(--ok-text); font-weight: 600; }
+
+    .ia-cabecera { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+    .ia-beta { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); vertical-align: middle; }
+    .ia-estado { margin-top: 14px; }
+    .ia-resumen { margin: 14px 0 0; padding: 12px 14px; border-radius: var(--radius); background: var(--panel-2); }
+    .ia-lista { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 10px; }
+    .ia-item { display: grid; grid-template-columns: 72px 1fr auto; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+    .ia-item img, .ia-item .ia-sin-foto { width: 72px; height: 54px; object-fit: cover; border-radius: 8px; background: var(--panel-2); display: grid; place-items: center; font-size: 22px; }
+    .ia-item strong { display: block; }
+    .ia-razon { font-size: 14px; margin-top: 2px; }
+    .ia-meta { font-size: 12px; margin-top: 4px; }
+    .ia-pie { font-size: 12px; margin-top: 10px; }
+    @media (max-width: 560px) { .ia-item { grid-template-columns: 56px 1fr; } .ia-item .btn { grid-column: 1 / -1; } }
 </style>
 {% endblock %}
 
@@ -92,6 +105,23 @@
                     <p>Puede que lo que te interesa no tenga existencias. Explora el catálogo mientras tanto.</p>
                     <a href="{% url 'catalogo' %}" class="btn btn-primary">Ir al catálogo</a>
                 </div>
+            {% endif %}
+        </section>
+
+        <section class="card" id="seccionIA">
+            <div class="ia-cabecera">
+                <div>
+                    <h2 class="card-title">🤖 Sugerencia de la IA <span class="ia-beta">BETA</span></h2>
+                    <p class="muted">La IA lee tu perfil y elige <strong>solo entre los productos que aprobó el sistema experto</strong> (R20): no puede saltarse los vetos.</p>
+                </div>
+                {% if ia_configurada %}
+                    <button type="button" class="btn btn-primary" id="botonIA" data-url="{% url 'sugerencia_ia' %}">Pedir sugerencia a la IA</button>
+                {% endif %}
+            </div>
+            {% if ia_configurada %}
+                <div class="ia-estado" id="estadoIA" aria-live="polite"></div>
+            {% else %}
+                <p class="muted ia-estado">La IA no está configurada en este servidor; las recomendaciones de arriba son del sistema experto.</p>
             {% endif %}
         </section>
 
@@ -181,24 +211,100 @@
 {% block extra_js %}
 <script>
     // Mismo carrito que el catálogo (sessionStorage).
+    function agregarAlCarrito(d) {
+        const carrito = JSON.parse(sessionStorage.getItem('campusgo_cart') || '[]');
+        const inventario = parseInt(d.inventario, 10) || 0;
+        const item = carrito.find(p => p.id === String(d.id));
+        if (item && inventario && item.cantidad >= inventario) {
+            CampusGo.aviso(`Solo hay ${inventario} disponible${inventario === 1 ? '' : 's'} de ${d.nombre}`, 'error');
+            return;
+        }
+        if (item) {
+            item.cantidad += 1;
+        } else {
+            carrito.push({ id: String(d.id), nombre: d.nombre, precio: parseFloat(d.precio), imagen: d.imagen, inventario, cantidad: 1 });
+        }
+        sessionStorage.setItem('campusgo_cart', JSON.stringify(carrito));
+        CampusGo.aviso(`Agregado al carrito: ${d.nombre}`);
+    }
+
     document.querySelectorAll('.js-agregar').forEach(boton => {
-        boton.addEventListener('click', () => {
-            const d = boton.dataset;
-            const carrito = JSON.parse(sessionStorage.getItem('campusgo_cart') || '[]');
-            const inventario = parseInt(d.inventario, 10) || 0;
-            const item = carrito.find(p => p.id === d.id);
-            if (item && inventario && item.cantidad >= inventario) {
-                CampusGo.aviso(`Solo hay ${inventario} disponible${inventario === 1 ? '' : 's'} de ${d.nombre}`, 'error');
-                return;
-            }
-            if (item) {
-                item.cantidad += 1;
-            } else {
-                carrito.push({ id: d.id, nombre: d.nombre, precio: parseFloat(d.precio), imagen: d.imagen, inventario, cantidad: 1 });
-            }
-            sessionStorage.setItem('campusgo_cart', JSON.stringify(carrito));
-            CampusGo.aviso(`Agregado al carrito: ${d.nombre}`);
-        });
+        boton.addEventListener('click', () => agregarAlCarrito(boton.dataset));
     });
+
+    // Sugerencia de la IA: se pide aparte porque tarda unos segundos. Todo el texto que viene de la
+    // IA se pone con textContent (nunca como HTML).
+    const botonIA = document.getElementById('botonIA');
+    const estadoIA = document.getElementById('estadoIA');
+
+    function nodo(etiqueta, clase, texto) {
+        const el = document.createElement(etiqueta);
+        if (clase) el.className = clase;
+        if (texto !== undefined) el.textContent = texto;
+        return el;
+    }
+
+    function mostrarSugerencia(datos) {
+        estadoIA.replaceChildren();
+        if (datos.estado !== 'ok') {
+            estadoIA.append(nodo('p', 'muted', datos.mensaje || 'La IA no respondió. El sistema experto sigue funcionando.'));
+            return;
+        }
+        if (datos.resumen) estadoIA.append(nodo('p', 'ia-resumen', datos.resumen));
+        if (!datos.recomendaciones.length) {
+            estadoIA.append(nodo('p', 'muted', 'La IA no encontró nada que encaje entre los productos aprobados.'));
+        }
+        const lista = nodo('ul', 'ia-lista');
+        datos.recomendaciones.forEach(r => {
+            const li = nodo('li', 'ia-item');
+            if (r.imagen) {
+                const img = nodo('img');
+                img.src = r.imagen;
+                img.alt = r.nombre;
+                img.loading = 'lazy';
+                li.append(img);
+            } else {
+                li.append(nodo('div', 'ia-sin-foto', '📦'));
+            }
+            const info = nodo('div');
+            info.append(nodo('strong', '', r.nombre));
+            info.append(nodo('div', 'ia-razon', r.razon));
+            info.append(nodo('div', 'muted ia-meta', `${r.categoria} · $${r.precio} · confianza ${r.confianza}`));
+            li.append(info);
+            const agregar = nodo('button', 'btn btn-sm btn-soft', 'Agregar');
+            agregar.type = 'button';
+            agregar.addEventListener('click', () => agregarAlCarrito(r));
+            li.append(agregar);
+            lista.append(li);
+        });
+        estadoIA.append(lista);
+        const pie = [`Modelo: ${datos.modelo}`, `generado a las ${datos.generado}`];
+        if (datos.en_cache) pie.push('guardado de tu consulta anterior');
+        if (datos.descartadas) pie.push(`R20 descartó ${datos.descartadas} propuesta(s) de la IA`);
+        estadoIA.append(nodo('p', 'muted ia-pie', pie.join(' · ')));
+    }
+
+    if (botonIA) {
+        let yaPedida = false;
+        botonIA.addEventListener('click', async () => {
+            botonIA.disabled = true;
+            botonIA.textContent = 'Pensando…';
+            estadoIA.replaceChildren(nodo('p', 'muted', 'La IA está revisando tu perfil. Puede tardar hasta un minuto.'));
+            const control = new AbortController();
+            const limite = setTimeout(() => control.abort(), 120000);
+            try {
+                const url = botonIA.dataset.url + (yaPedida ? '?nuevo=1' : '');
+                const respuesta = await fetch(url, { signal: control.signal, headers: { 'Accept': 'application/json' } });
+                mostrarSugerencia(await respuesta.json());
+                yaPedida = true;
+            } catch (error) {
+                mostrarSugerencia({ estado: 'error', mensaje: 'La IA tardó demasiado o no hay conexión. El sistema experto sigue funcionando.' });
+            } finally {
+                clearTimeout(limite);
+                botonIA.disabled = false;
+                botonIA.textContent = yaPedida ? 'Pedir otra sugerencia' : 'Pedir sugerencia a la IA';
+            }
+        });
+    }
 </script>
 {% endblock %}

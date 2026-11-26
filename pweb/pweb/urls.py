@@ -30,6 +30,7 @@ urlpatterns = [
     path('registro/', views.registro, name='registro'),
     path('perfil/', views.perfil, name='perfil'),
     path('para-ti/', recomendador_views.para_ti, name='para_ti'),
+    path('para-ti/ia/', recomendador_views.sugerencia_ia, name='sugerencia_ia'),
     path('catalogo', views.catalogo, name='catalogo'),
 
 

@@ -425,4 +425,9 @@ profesor se usó una **API gratuita: Gemini** (Google AI Studio, sin tarjeta).
   Flash estaba saturado 4 de 5 veces y respondió Flash-Lite. Tardó 15–60 s por consulta.
 - Pruebas nuevas con un cliente falso de Gemini (nunca llaman a la API): respaldo entre
   modelos, llave inválida, respuesta bloqueada o cortada, esquema y que la llave no vaya en la
-  URL. 113 pruebas en total. Detalle en `docs/recomendador/API-IA.md`.
+  URL. Detalle en `docs/recomendador/API-IA.md`.
+- **En la página:** *Para ti* tiene la sección "🤖 Sugerencia de la IA (BETA)" con un botón que
+  pide la sugerencia aparte (`/para-ti/ia/`), la muestra con foto, razón, confianza y botón para
+  agregar al carrito, y la guarda 30 minutos en caché. Si la IA no responde, la página sigue con
+  el sistema experto. Se probó en local con el Estudiante de Sistemas: respondió Flash-Lite con
+  5 productos de tecnología y servicios, sin descartes. 116 pruebas en total.

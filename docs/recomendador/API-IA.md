@@ -31,9 +31,22 @@ Código: `pweb/recomendador/ia.py` · Comando: `manage.py probar_ia` · Pruebas:
 **Primera corrida real (26-nov, base local, 5 compradores simulados):** los 5 recibieron 4–5
 recomendaciones coherentes con su perfil; **0 productos descartados por R20**. `gemini-3.5-flash`
 respondió 1 vez y 4 veces estaba saturado (503), así que respondió `gemini-3.5-flash-lite`.
-Cada consulta tardó de 15 a 60 s por los reintentos: para mostrarla en la página conviene
-pedirla aparte (botón o en segundo plano) y guardarla en caché. Evidencia en
-`pweb/muestreos/pruebas-ia/` (fuera del repo).
+Cada consulta tardó de 15 a 60 s por los reintentos. Evidencia en `pweb/muestreos/pruebas-ia/`
+(fuera del repo).
+
+### En la página: "🤖 Sugerencia de la IA (BETA)" en *Para ti*
+
+Como la IA tarda, no se pide al cargar la página: el estudiante pulsa **"Pedir sugerencia a la
+IA"** y la página llama a `GET /para-ti/ia/`, que responde JSON. Mientras tanto se ve "Pensando…".
+
+- Muestra el resumen del perfil que hizo la IA y cada producto con su foto, su razón, su
+  confianza y un botón **Agregar** al carrito.
+- **Caché de 30 minutos** por estudiante: la segunda vez responde al instante ("guardado de tu
+  consulta anterior"); "Pedir otra sugerencia" la vuelve a pedir (`?nuevo=1`).
+- **Nunca rompe la página:** sin llave, sin conexión o con los modelos saturados se muestra un
+  aviso y el sistema experto sigue arriba. Sin llave, el botón no aparece.
+- El texto de la IA se pone en la página como texto, nunca como HTML.
+- Si R20 descarta algo, el pie lo dice ("R20 descartó N propuestas de la IA").
 
 ## Cómo funciona
 
