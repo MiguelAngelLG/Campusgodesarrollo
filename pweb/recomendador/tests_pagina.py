@@ -1,6 +1,7 @@
 """Pruebas de la interfaz del sistema experto: catálogo, página "Para ti" y gobernanza de la IA (R20)."""
 from unittest import mock
 
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 
@@ -59,6 +60,47 @@ class PaginaTests(TestCase):
     def test_para_ti_pide_sesion(self):
         self.client.get(reverse('logout'))
         self.assertRedirects(self.client.get(reverse('para_ti')), reverse('login'), fetch_redirect_response=False)
+
+    def resultado_ia(self, *ids):
+        candidatos = {p.id: p for p in ia.candidatos_para(self.ana)}
+        return ia.ResultadoIA(
+            self.ana, 'gemini-prueba', resumen_perfil='Le gusta la tecnología.', descartadas=[999],
+            recomendaciones=[ia.Recomendacion(candidatos[i], '<b>Te va a servir</b>', 'alta') for i in ids])
+
+    def test_sugerencia_ia_en_json_con_cache(self):
+        cache.clear()
+        with mock.patch('recomendador.views.ia.recomendar_con_ia', return_value=self.resultado_ia(self.mouse)) as pedir:
+            datos = self.client.get(reverse('sugerencia_ia')).json()
+            otra = self.client.get(reverse('sugerencia_ia')).json()
+            nueva = self.client.get(reverse('sugerencia_ia'), {'nuevo': '1'}).json()
+        self.assertEqual(datos['estado'], 'ok')
+        self.assertEqual([r['id'] for r in datos['recomendaciones']], [self.mouse])
+        self.assertEqual(datos['recomendaciones'][0]['razon'], '<b>Te va a servir</b>')  # el JS lo pone como texto
+        self.assertEqual(datos['descartadas'], 1)
+        self.assertFalse(datos['en_cache'])
+        self.assertTrue(otra['en_cache'])                                   # la segunda vez no llama a la IA
+        self.assertFalse(nueva['en_cache'])
+        self.assertEqual(pedir.call_count, 2)
+
+    def test_sugerencia_ia_sin_llave_o_con_error_no_rompe(self):
+        cache.clear()
+        with mock.patch('recomendador.views.ia.recomendar_con_ia', side_effect=ia.IANoConfigurada('sin llave')):
+            self.assertEqual(self.client.get(reverse('sugerencia_ia')).json()['estado'], 'no_configurada')
+        with mock.patch('recomendador.views.ia.recomendar_con_ia', side_effect=ia.ErrorIA('Gemini saturado.')), \
+                self.assertLogs('recomendador.views', level='WARNING'):
+            datos = self.client.get(reverse('sugerencia_ia')).json()
+        self.assertEqual(datos['estado'], 'error')
+        self.assertIn('sistema experto sigue funcionando', datos['mensaje'])
+        self.client.get(reverse('logout'))
+        self.assertEqual(self.client.get(reverse('sugerencia_ia')).status_code, 401)
+
+    def test_para_ti_muestra_el_boton_solo_si_hay_ia(self):
+        with mock.patch('recomendador.views.ia.ia_configurada', return_value=True):
+            self.assertContains(self.client.get(reverse('para_ti')), 'id="botonIA"')
+        with mock.patch('recomendador.views.ia.ia_configurada', return_value=False):
+            respuesta = self.client.get(reverse('para_ti'))
+        self.assertNotContains(respuesta, 'id="botonIA"')
+        self.assertContains(respuesta, 'La IA no está configurada')
 
     def test_r20_la_ia_solo_elige_entre_candidatos_aprobados(self):
         propio = self.producto('Mis apuntes', 'libros')

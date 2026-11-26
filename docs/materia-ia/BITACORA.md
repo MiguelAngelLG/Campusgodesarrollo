@@ -407,3 +407,27 @@ es lo que buscan R08 y R14.
 - Cuatro pruebas existentes esperaban que a Ana se le recomendaran los cables que ya había
   comprado; ahora esperan el Mouse y que "¿por qué no?" responda R21. Pruebas nuevas de R21 en
   `tests_motor.py` y `tests_compras.py`. 106 pruebas en total.
+
+## 20. Primeras pruebas reales con una API de IA: Gemini (26-nov-2026)
+
+Objetivo 4 del anteproyecto ("experimentar con una API de IA"). La integración con Claude estaba
+lista desde la fase 3, pero sin llave nunca se había probado de verdad. Por recomendación del
+profesor se usó una **API gratuita: Gemini** (Google AI Studio, sin tarjeta).
+
+- `ia.py` ahora elige proveedor (`gemini` o `claude`) según la llave del `.env`. Gemini se llama
+  por REST sin dependencias nuevas y, si un modelo está saturado, prueba el siguiente
+  (`gemini-3.5-flash` → `gemini-3.5-flash-lite`).
+- **Gobernanza igual que antes (R20):** la IA solo elige entre los candidatos que aprobó el
+  experto (sin R17, R18, R19 ni R21) y todo lo que proponga fuera se descarta.
+- **Resultado de la primera corrida** (5 compradores simulados): recomendaciones coherentes
+  con cada perfil (tecnología al de Sistemas, comida y bebidas a la Cafetería, papelería al de
+  Primer Semestre, básicos del campus al de Nuevo Ingreso); **0 descartes por R20**. El modelo
+  Flash estaba saturado 4 de 5 veces y respondió Flash-Lite. Tardó 15–60 s por consulta.
+- Pruebas nuevas con un cliente falso de Gemini (nunca llaman a la API): respaldo entre
+  modelos, llave inválida, respuesta bloqueada o cortada, esquema y que la llave no vaya en la
+  URL. Detalle en `docs/recomendador/API-IA.md`.
+- **En la página:** *Para ti* tiene la sección "🤖 Sugerencia de la IA (BETA)" con un botón que
+  pide la sugerencia aparte (`/para-ti/ia/`), la muestra con foto, razón, confianza y botón para
+  agregar al carrito, y la guarda 30 minutos en caché. Si la IA no responde, la página sigue con
+  el sistema experto. Se probó en local con el Estudiante de Sistemas: respondió Flash-Lite con
+  5 productos de tecnología y servicios, sin descartes. 116 pruebas en total.

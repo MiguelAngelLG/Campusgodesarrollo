@@ -1,13 +1,52 @@
-# Fase 3 — Pruebas con la API de IA (Claude)
+# Fase 3 — Pruebas con la API de IA (Gemini y Claude)
 
-Etapa 4 de la metodología. El recomendador le manda a **Claude** el perfil de consumo (fase 2) y
-los productos candidatos (fase 1), y Claude responde qué productos recomendar y por qué.
+Etapa 4 de la metodología. El recomendador le manda a la IA el perfil de consumo (fase 2) y
+los productos candidatos que aprobó el experto (fase 1 y R20), y la IA responde qué productos
+recomendar y por qué.
 
 Código: `pweb/recomendador/ia.py` · Comando: `manage.py probar_ia` · Pruebas: `pweb/recomendador/tests_ia.py`
 
-> **Estado (29/10/2026):** todo listo y probado **sin llave**. Se probó la solicitud con el SDK
-> real contra una API falsa local. Falta crear la llave y cargar créditos para hacer las primeras
-> pruebas reales.
+> **Estado (26/11/2026):** **primeras pruebas reales hechas con Gemini** (capa gratuita de Google
+> AI Studio), por recomendación del profesor de usar APIs gratuitas. Claude sigue disponible
+> como proveedor alternativo (necesita créditos).
+
+## Gemini (capa gratuita) — proveedor usado en la beta
+
+- **Llave:** se crea en https://aistudio.google.com → *Get API key*, sin tarjeta ni facturación.
+  Va en el `.env` de la raíz como `GEMINI_API_KEY=...` (en la Raspberry con `chmod 600 .env`).
+  Nunca en el código ni en el chat.
+- **Proveedor:** con `GEMINI_API_KEY` y sin `ANTHROPIC_API_KEY` se usa Gemini solo; se puede
+  forzar con `CAMPUSGO_IA_PROVEEDOR=gemini` o `claude`.
+- **Modelos con respaldo:** `CAMPUSGO_GEMINI_MODELOS` (por defecto
+  `gemini-3.5-flash,gemini-3.5-flash-lite`). Si el primero responde 503/429 (saturado o sin
+  cuota), se prueba el siguiente. Si todos fallan, el experto sigue funcionando sin IA.
+- **Sin dependencias nuevas:** se llama por REST con `urllib`. La llave va en el encabezado
+  `x-goog-api-key`, nunca en la URL.
+- **Mismo formato y misma gobernanza:** se pide JSON con el mismo esquema; la respuesta se
+  normaliza al formato de Claude y pasa por la misma validación (R20).
+- **Privacidad:** en la capa gratuita Google puede usar los datos para mejorar sus productos.
+  Solo se envían categorías, pesos, nombres de productos y el catálogo candidato, con el
+  estudiante como `Usuario_<id>` (sin nombres ni correos).
+
+**Primera corrida real (26-nov, base local, 5 compradores simulados):** los 5 recibieron 4–5
+recomendaciones coherentes con su perfil; **0 productos descartados por R20**. `gemini-3.5-flash`
+respondió 1 vez y 4 veces estaba saturado (503), así que respondió `gemini-3.5-flash-lite`.
+Cada consulta tardó de 15 a 60 s por los reintentos. Evidencia en `pweb/muestreos/pruebas-ia/`
+(fuera del repo).
+
+### En la página: "🤖 Sugerencia de la IA (BETA)" en *Para ti*
+
+Como la IA tarda, no se pide al cargar la página: el estudiante pulsa **"Pedir sugerencia a la
+IA"** y la página llama a `GET /para-ti/ia/`, que responde JSON. Mientras tanto se ve "Pensando…".
+
+- Muestra el resumen del perfil que hizo la IA y cada producto con su foto, su razón, su
+  confianza y un botón **Agregar** al carrito.
+- **Caché de 30 minutos** por estudiante: la segunda vez responde al instante ("guardado de tu
+  consulta anterior"); "Pedir otra sugerencia" la vuelve a pedir (`?nuevo=1`).
+- **Nunca rompe la página:** sin llave, sin conexión o con los modelos saturados se muestra un
+  aviso y el sistema experto sigue arriba. Sin llave, el botón no aparece.
+- El texto de la IA se pone en la página como texto, nunca como HTML.
+- Si R20 descarta algo, el pie lo dice ("R20 descartó N propuestas de la IA").
 
 ## Cómo funciona
 
@@ -32,7 +71,7 @@ perfil de consumo + productos candidatos
   respuesta cortada o rechazada: cada caso tiene su mensaje.
 - **Sin llave, la IA queda desactivada.** El resto de la página funciona igual.
 
-## Paso a paso para activarla (cuando tengas los créditos)
+## Claude: paso a paso para activarla (cuando tengas los créditos)
 
 1. Entra a **https://platform.claude.com** y crea una cuenta (o inicia sesión).
 2. **Billing → Add credits**: carga el monto (por ejemplo, $10 USD).

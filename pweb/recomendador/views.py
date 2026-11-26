@@ -1,9 +1,13 @@
 """Interfaz del sistema experto: "Recomendado para ti" y la página "Para ti" con su explicación."""
 import logging
 
+from django.core.cache import cache
 from django.db import connection
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
+from django.utils import timezone
 
+from recomendador import ia
 from recomendador.busqueda import buscar
 from recomendador.experto import inferir, por_que_no
 from recomendador.perfil import NOMBRES_CATEGORIA
@@ -11,6 +15,7 @@ from recomendador.perfil import NOMBRES_CATEGORIA
 logger = logging.getLogger(__name__)
 
 MAX_EN_CATALOGO = 4
+SEGUNDOS_CACHE_IA = 30 * 60  # la sugerencia de la IA se guarda media hora por estudiante
 SIMBOLOS = {'CALL': '→', 'EXIT': '✔', 'FAIL': '✘', 'REDO': '↺', 'REGLA': '⇒'}
 MAX_LINEAS_ARBOL = 250
 
@@ -97,7 +102,63 @@ def para_ti(request):
         'ver_arbol': ver_arbol,
         'nombres_categoria': NOMBRES_CATEGORIA,
         'busqueda': busqueda,
+        'ia_configurada': ia.ia_configurada(),
+        'ia_modelo': ia.descripcion_modelo(),
     })
+
+
+def sugerencia_ia(request):
+    """JSON con la sugerencia de la IA para el estudiante (botón de "Para ti").
+
+    Se pide aparte porque la IA tarda varios segundos. La IA solo elige entre los candidatos que
+    aprobó el experto (R20). El resultado se guarda en caché media hora; ?nuevo=1 lo vuelve a pedir.
+    Nunca rompe la página: los errores regresan {"estado": "error", ...}.
+    """
+    usuario_id = request.session.get('usuario_id')
+    if not usuario_id:
+        return JsonResponse({'estado': 'sin_sesion'}, status=401)
+
+    clave = f'ia_para_ti_{usuario_id}'
+    if request.GET.get('nuevo') != '1':
+        guardada = cache.get(clave)
+        if guardada:
+            return JsonResponse({**guardada, 'en_cache': True})
+
+    try:
+        resultado = ia.recomendar_con_ia(usuario_id)
+    except ia.IANoConfigurada:
+        return JsonResponse({'estado': 'no_configurada',
+                             'mensaje': 'La IA no está configurada en este servidor.'})
+    except ia.ErrorIA as error:
+        logger.warning('La IA falló para el usuario %s: %s', usuario_id, error)
+        return JsonResponse({'estado': 'error', 'mensaje': f'{error} El sistema experto sigue funcionando.'})
+    except Exception:
+        logger.exception('Error inesperado al pedir la sugerencia de la IA para el usuario %s', usuario_id)
+        return JsonResponse({'estado': 'error', 'mensaje': 'La IA no respondió. El sistema experto sigue funcionando.'})
+
+    productos = {p['id']: p for p in productos_activos(usuario_id)}
+    datos = {
+        'estado': 'ok',
+        'modelo': resultado.modelo,
+        'resumen': resultado.resumen_perfil,
+        'descartadas': len(resultado.descartadas),
+        'generado': timezone.localtime().strftime('%H:%M'),
+        'recomendaciones': [
+            {
+                'id': r.producto.id,
+                'nombre': r.producto.nombre,
+                'categoria': NOMBRES_CATEGORIA.get(r.producto.categoria, r.producto.categoria),
+                'precio': str(r.producto.precio),
+                'imagen': f"/{productos[r.producto.id]['imagen']}" if productos.get(r.producto.id, {}).get('imagen') else '',
+                'inventario': r.producto.inventario,
+                'razon': r.razon,
+                'confianza': r.confianza,
+            }
+            for r in resultado.recomendaciones
+        ],
+    }
+    cache.set(clave, datos, SEGUNDOS_CACHE_IA)
+    return JsonResponse({**datos, 'en_cache': False})
 
 
 def busqueda_a_estrella(usuario_id, k=5):

@@ -1,7 +1,7 @@
-"""Pruebas del recomendador con la API de Claude.
+"""Pruebas del recomendador con la API de IA (Claude o Gemini, según settings.IA_PROVEEDOR).
 
     python manage.py probar_ia 21 --simular   # muestra lo que se enviaría; no llama a la API
-    python manage.py probar_ia 21             # llama a la API (necesita ANTHROPIC_API_KEY)
+    python manage.py probar_ia 21             # llama a la API (necesita GEMINI_API_KEY o ANTHROPIC_API_KEY)
     python manage.py probar_ia --todos        # todos los usuarios con compras
 
 Cada llamada real se guarda en muestreos/pruebas-ia/ (está en .gitignore) con la entrada,
@@ -22,7 +22,7 @@ CARPETA = Path(settings.BASE_DIR) / 'muestreos' / 'pruebas-ia'
 
 
 class Command(BaseCommand):
-    help = 'Pide recomendaciones a Claude para uno o varios usuarios (o las simula sin gastar).'
+    help = 'Pide recomendaciones a la IA para uno o varios usuarios (o las simula sin gastar).'
 
     def add_arguments(self, parser):
         parser.add_argument('usuarios', nargs='*', type=int)
@@ -37,9 +37,10 @@ class Command(BaseCommand):
             raise CommandError('Indica uno o más usuarios (ej. probar_ia 21) o usa --todos.')
 
         if not simular and not ia.ia_configurada():
-            raise CommandError('Falta ANTHROPIC_API_KEY en el archivo .env. Usa --simular para probar sin llave.')
+            llave = ia.LLAVES.get(ia.proveedor(), 'la llave')
+            raise CommandError(f'Falta {llave} en el archivo .env. Usa --simular para probar sin llave.')
 
-        self.stdout.write(f'Modelo: {settings.IA_MODELO} · esfuerzo: {settings.IA_ESFUERZO}\n')
+        self.stdout.write(f'{ia.descripcion_modelo()}\n')
         costo_total = Decimal(0)
         for usuario_id in usuarios:
             self.stdout.write(self.style.MIGRATE_HEADING(f'Usuario_{usuario_id}'))
@@ -92,8 +93,9 @@ class Command(BaseCommand):
         datos = {
             'fecha': ahora.isoformat(),
             'usuario': f'Usuario_{resultado.usuario_id}',
+            'proveedor': ia.proveedor(),
             'modelo': resultado.modelo,
-            'esfuerzo': settings.IA_ESFUERZO,
+            'esfuerzo': settings.IA_ESFUERZO if ia.proveedor() == 'claude' else None,
             'resumen_perfil': resultado.resumen_perfil,
             'recomendaciones': [
                 {'producto_id': r.producto.id, 'nombre': r.producto.nombre, 'categoria': r.producto.categoria,

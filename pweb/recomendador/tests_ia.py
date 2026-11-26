@@ -1,6 +1,9 @@
-"""Pruebas de la integración con Claude. Nunca llaman a la API real: usan un cliente falso."""
+"""Pruebas de la integración con la IA (Claude y Gemini). Nunca llaman a la API real: usan
+clientes falsos."""
+import io
 import json
 import os
+import urllib.error
 from decimal import Decimal
 from io import StringIO
 from types import SimpleNamespace
@@ -41,6 +44,7 @@ class ClienteFalso:
         self.beta = SimpleNamespace(messages=SimpleNamespace(create=crear))
 
 
+@override_settings(IA_PROVEEDOR='claude')
 class SolicitudTests(SimpleTestCase):
 
     def test_solicitud_con_esquema_y_respaldo(self):
@@ -63,6 +67,7 @@ class SolicitudTests(SimpleTestCase):
         self.assertEqual(resultado.costo_estimado, Decimal('0.014'))  # 1000*4/1M + 500*20/1M
 
 
+@override_settings(IA_PROVEEDOR='claude')
 class InterpretarRespuestaTests(SimpleTestCase):
 
     def test_valida_productos_y_respeta_el_limite(self):
@@ -98,6 +103,7 @@ class InterpretarRespuestaTests(SimpleTestCase):
                 ia.recomendar_con_ia(1)
 
 
+@override_settings(IA_PROVEEDOR='claude')
 class RecomendarConBaseTests(TestCase):
 
     def setUp(self):
@@ -139,3 +145,106 @@ class RecomendarConBaseTests(TestCase):
                 call_command('probar_ia', str(self.comprador), stdout=StringIO())
         self.assertIn('1 candidatos', salida.getvalue())
         self.assertIn('Audifonos', salida.getvalue())
+
+    @override_settings(IA_PROVEEDOR='gemini', IA_GEMINI_MODELOS=['modelo-a'])
+    def test_recomendar_con_gemini_falso(self):
+        abrir = AbrirFalso([respuesta_gemini({
+            'resumen_perfil': 'Compra tecnología.',
+            'recomendaciones': [
+                {'producto_id': self.ajeno, 'razon': 'Va con tus cables.', 'confianza': 'alta'},
+                {'producto_id': self.propio, 'razon': 'Es suyo.', 'confianza': 'baja'},
+            ],
+        })])
+        cliente = ia.ClienteGemini('llave-falsa', ['modelo-a'], abrir=abrir)
+        resultado = ia.recomendar_con_ia(self.comprador, cliente=cliente)
+        self.assertEqual([r.producto.id for r in resultado.recomendaciones], [self.ajeno])
+        self.assertEqual(resultado.descartadas, [self.propio])           # R20 también manda sobre Gemini
+        self.assertEqual(resultado.modelo, 'modelo-a')
+        enviado = abrir.cuerpos[0]['contents'][0]['parts'][0]['text']
+        self.assertNotIn('Ana Lopez', enviado)
+        self.assertNotIn('comprador@test.com', enviado)
+
+
+class AbrirFalso:
+    """Imita urllib.request.urlopen: regresa (o lanza) lo que se le indique, en orden."""
+
+    def __init__(self, resultados):
+        self.resultados = list(resultados)
+        self.urls, self.cuerpos, self.llaves = [], [], []
+
+    def __call__(self, peticion, timeout=None):
+        self.urls.append(peticion.full_url)
+        self.cuerpos.append(json.loads(peticion.data))
+        self.llaves.append(peticion.get_header('X-goog-api-key'))
+        resultado = self.resultados.pop(0)
+        if isinstance(resultado, Exception):
+            raise resultado
+        return io.BytesIO(json.dumps(resultado).encode())
+
+
+def respuesta_gemini(datos, fin='STOP'):
+    return {
+        'candidates': [{'content': {'parts': [{'text': json.dumps(datos)}]}, 'finishReason': fin}],
+        'usageMetadata': {'promptTokenCount': 900, 'candidatesTokenCount': 120},
+    }
+
+
+def error_http(codigo):
+    return urllib.error.HTTPError('https://gemini', codigo, 'error', {}, io.BytesIO(b'{}'))
+
+
+class GeminiTests(SimpleTestCase):
+
+    def solicitud(self):
+        with override_settings(IA_PROVEEDOR='gemini'):
+            return ia.construir_solicitud(construir_perfil(1, []), CANDIDATOS)
+
+    def test_esquema_en_formato_gemini(self):
+        esquema = ia.esquema_gemini(ia.ESQUEMA)
+        self.assertEqual(esquema['type'], 'OBJECT')
+        self.assertEqual(esquema['properties']['recomendaciones']['items']['properties']['producto_id']['type'],
+                         'INTEGER')
+        self.assertNotIn('additionalProperties', json.dumps(esquema))
+
+    def test_cuerpo_lleva_instrucciones_candidatos_y_json(self):
+        cuerpo = ia.ClienteGemini('llave', ['m']).cuerpo(self.solicitud())
+        self.assertIn('Campus Go', cuerpo['systemInstruction']['parts'][0]['text'])
+        self.assertIn('"producto_id":21', cuerpo['contents'][0]['parts'][0]['text'])
+        self.assertEqual(cuerpo['generationConfig']['responseMimeType'], 'application/json')
+
+    def test_si_el_primer_modelo_esta_saturado_usa_el_siguiente(self):
+        abrir = AbrirFalso([error_http(503), respuesta_gemini({'recomendaciones': [], 'resumen_perfil': ''})])
+        cliente = ia.ClienteGemini('llave-falsa', ['rapido', 'ligero'], abrir=abrir)
+        resp = cliente.generar(self.solicitud())
+        self.assertEqual(resp.model, 'ligero')
+        self.assertEqual(cliente.intentos, [('rapido', 503), ('ligero', 'ok')])
+        self.assertIn('/models/ligero:generateContent', abrir.urls[1])
+        self.assertEqual(abrir.llaves, ['llave-falsa', 'llave-falsa'])   # la llave va en el encabezado
+        self.assertNotIn('llave-falsa', abrir.urls[0])                     # nunca en la URL
+
+    def test_todos_saturados_o_llave_invalida_es_error(self):
+        cliente = ia.ClienteGemini('x', ['a', 'b'], abrir=AbrirFalso([error_http(503), error_http(429)]))
+        with self.assertRaises(ia.ErrorIA):
+            cliente.generar(self.solicitud())
+        cliente = ia.ClienteGemini('x', ['a', 'b'], abrir=AbrirFalso([error_http(403)]))
+        with self.assertRaisesRegex(ia.ErrorIA, 'GEMINI_API_KEY'):
+            cliente.generar(self.solicitud())
+
+    def test_normaliza_rechazo_corte_y_tokens(self):
+        resp = ia.ClienteGemini.normalizar({'promptFeedback': {'blockReason': 'SAFETY'}}, 'm')
+        self.assertEqual(resp.stop_reason, 'refusal')
+        resp = ia.ClienteGemini.normalizar(respuesta_gemini({}, fin='MAX_TOKENS'), 'm')
+        self.assertEqual(resp.stop_reason, 'max_tokens')
+        resp = ia.ClienteGemini.normalizar(respuesta_gemini({'recomendaciones': []}), 'm')
+        self.assertEqual((resp.usage.input_tokens, resp.usage.output_tokens), (900, 120))
+
+    @override_settings(IA_PROVEEDOR='gemini')
+    def test_configurada_segun_el_proveedor(self):
+        with mock.patch.dict(os.environ):
+            os.environ.pop('GEMINI_API_KEY', None)
+            os.environ['ANTHROPIC_API_KEY'] = 'algo'
+            self.assertFalse(ia.ia_configurada())
+            with self.assertRaisesRegex(ia.IANoConfigurada, 'GEMINI_API_KEY'):
+                ia.recomendar_con_ia(1)
+            os.environ['GEMINI_API_KEY'] = 'algo'
+            self.assertTrue(ia.ia_configurada())
