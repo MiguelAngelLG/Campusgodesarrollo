@@ -4,6 +4,9 @@ Los datos están en proyectof/datos/catalogo_simulado.csv (vendedor A o B, categ
 precio, inventario, descripción). Se puede correr varias veces: un vendedor se busca por correo
 y un producto por vendedor y nombre, así que lo que ya existe no se duplica.
 
+Cada producto sin imagen recibe su foto de proyectof/datos/imagenes/<slug>.jpg, copiada a
+MEDIA_ROOT/productos/.
+
 Las contraseñas de los vendedores nuevos son aleatorias. No se imprimen: se guardan en un archivo
 con permisos 600 (por omisión ~/.campusgo_vendedores_simulados) para quien administra la página.
 
@@ -11,21 +14,45 @@ con permisos 600 (por omisión ~/.campusgo_vendedores_simulados) para quien admi
 """
 import csv
 import os
+import re
 import secrets
+import shutil
+import unicodedata
 from decimal import Decimal
 from pathlib import Path
 
 import bcrypt
+from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 
 RUTA_CSV = Path(__file__).resolve().parents[2] / 'datos' / 'catalogo_simulado.csv'
+# Fotos de stock con licencia CC0 o de dominio público (ver datos/imagenes/CREDITOS.csv)
+RUTA_IMAGENES = Path(__file__).resolve().parents[2] / 'datos' / 'imagenes'
 CATEGORIAS = {'tecnologia', 'libros', 'comida', 'ropa', 'servicios', 'otros'}
 
 VENDEDORES = {
     'A': {'nombre': 'TecnoPapelería Campus', 'email': 'tecnopapeleria@campusgo.test'},
     'B': {'nombre': 'Tienda del Campus', 'email': 'tiendadelcampus@campusgo.test'},
 }
+
+
+def slug(texto):
+    """'Café de olla' → 'cafe-de-olla': nombre del archivo de su foto en datos/imagenes/."""
+    texto = unicodedata.normalize('NFKD', texto).encode('ascii', 'ignore').decode().lower()
+    return re.sub('[^a-z0-9]+', '-', texto).strip('-')
+
+
+def copiar_foto(nombre, carpeta=None):
+    """Copia la foto del producto a MEDIA_ROOT/productos/ y regresa la ruta para la base (o None)."""
+    origen = Path(carpeta or RUTA_IMAGENES) / f'{slug(nombre)}.jpg'
+    if not origen.exists():
+        return None
+    destino = Path(settings.MEDIA_ROOT) / 'productos'
+    destino.mkdir(parents=True, exist_ok=True)
+    archivo = f'cata_{slug(nombre)}.jpg'
+    shutil.copyfile(origen, destino / archivo)
+    return f'uploads/productos/{archivo}'
 
 
 def leer_catalogo(ruta=RUTA_CSV):
@@ -76,28 +103,36 @@ class Command(BaseCommand):
                 ids[clave] = cursor.lastrowid
                 claves_nuevas[vendedor['email']] = password
 
-            creados = 0
+            creados = fotos = 0
             for p in productos:
                 vendedor_id = ids[p['vendedor']]
                 cursor.execute(
-                    'SELECT 1 FROM productos WHERE vendedor_id = %s AND nombre = %s',
+                    'SELECT id, imagen FROM productos WHERE vendedor_id = %s AND nombre = %s',
                     [vendedor_id, p['nombre']],
                 )
-                if cursor.fetchone():
-                    continue
-                cursor.execute(
-                    "INSERT INTO productos (vendedor_id, nombre, descripcion, precio, categoria, "
-                    "inventario, estado, activo) VALUES (%s, %s, %s, %s, %s, %s, 'disponible', 1)",
-                    [vendedor_id, p['nombre'], p['descripcion'], p['precio'], p['categoria'], p['inventario']],
-                )
-                creados += 1
+                fila = cursor.fetchone()
+                if fila:
+                    producto_id, imagen = fila
+                else:
+                    cursor.execute(
+                        "INSERT INTO productos (vendedor_id, nombre, descripcion, precio, categoria, "
+                        "inventario, estado, activo) VALUES (%s, %s, %s, %s, %s, %s, 'disponible', 1)",
+                        [vendedor_id, p['nombre'], p['descripcion'], p['precio'], p['categoria'], p['inventario']],
+                    )
+                    producto_id, imagen = cursor.lastrowid, None
+                    creados += 1
+                if not imagen:
+                    ruta = copiar_foto(p['nombre'])
+                    if ruta:
+                        cursor.execute('UPDATE productos SET imagen = %s WHERE id = %s', [ruta, producto_id])
+                        fotos += 1
 
         if claves_nuevas:
             self._guardar_claves(Path(opciones['claves']), claves_nuevas)
 
         self.stdout.write(self.style.SUCCESS(
             f'Vendedores: {len(ids)} ({len(claves_nuevas)} nuevos) · '
-            f'productos nuevos: {creados} de {len(productos)}'
+            f'productos nuevos: {creados} de {len(productos)} · fotos asignadas: {fotos}'
         ))
 
     def _guardar_claves(self, ruta, claves):

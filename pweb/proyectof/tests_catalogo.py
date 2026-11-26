@@ -1,4 +1,5 @@
 import os
+import shutil
 import tempfile
 from collections import Counter
 from io import StringIO
@@ -6,9 +7,11 @@ from pathlib import Path
 
 from django.core.management import call_command
 from django.db import connection
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
-from proyectof.management.commands.cargar_catalogo import VENDEDORES, leer_catalogo
+from proyectof.management.commands.cargar_catalogo import (
+    RUTA_IMAGENES, VENDEDORES, leer_catalogo, slug,
+)
 from recomendador.hechos import es_nombre_de_prueba
 
 
@@ -18,11 +21,45 @@ def contar(consulta, parametros=None):
         return cursor.fetchone()[0]
 
 
+MEDIA_TEMPORAL = tempfile.mkdtemp()
+
+
+@override_settings(MEDIA_ROOT=MEDIA_TEMPORAL)
 class CatalogoSimuladoTests(TestCase):
 
     def setUp(self):
         carpeta = tempfile.mkdtemp()
         self.claves = Path(carpeta) / 'claves'
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(MEDIA_TEMPORAL, ignore_errors=True)
+        super().tearDownClass()
+
+    def test_cada_producto_tiene_foto(self):
+        sin_foto = [p['nombre'] for p in leer_catalogo()
+                    if not (RUTA_IMAGENES / f"{slug(p['nombre'])}.jpg").exists()]
+        self.assertEqual(sin_foto, [])
+
+    def test_las_fotos_se_copian_y_se_asignan(self):
+        self.cargar()
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT imagen FROM productos")
+            imagenes = [fila[0] for fila in cursor.fetchall()]
+        self.assertEqual(len(imagenes), 100)
+        for imagen in imagenes:
+            self.assertTrue(imagen.startswith('uploads/productos/cata_'), imagen)
+            archivo = Path(MEDIA_TEMPORAL) / 'productos' / Path(imagen).name
+            self.assertTrue(archivo.exists(), archivo)
+
+    def test_no_cambia_una_foto_que_ya_tiene_el_producto(self):
+        self.cargar()
+        with connection.cursor() as cursor:
+            cursor.execute("UPDATE productos SET imagen = 'uploads/productos/propia.jpg' WHERE id = "
+                           "(SELECT id FROM (SELECT MIN(id) AS id FROM productos) AS t)")
+        self.cargar()
+        self.assertEqual(contar(
+            "SELECT COUNT(*) FROM productos WHERE imagen = 'uploads/productos/propia.jpg'"), 1)
 
     def cargar(self):
         call_command('cargar_catalogo', claves=str(self.claves), stdout=StringIO())

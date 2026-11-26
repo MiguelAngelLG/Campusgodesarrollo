@@ -363,8 +363,13 @@ administrador del equipo, en un entorno controlado:
   Datos en `pweb/proyectof/datos/catalogo_simulado.csv`; se cargan con
   `python manage.py cargar_catalogo` (no duplica si se corre otra vez). Las contraseñas de los
   vendedores son aleatorias y se guardan solo en `~/.campusgo_vendedores_simulados` (permisos 600).
+- **Fotos:** cada producto simulado tiene una foto de stock con licencia **CC0 o de dominio
+  público** (no piden crédito), buscada en Openverse y revisada a mano para que corresponda al
+  producto. Están recortadas a 800×600 en `pweb/proyectof/datos/imagenes/` (5.4 MB) y su origen
+  queda en `imagenes/CREDITOS.csv`. El comando las copia a `MEDIA_ROOT/productos/` y solo las
+  asigna a productos que no tienen imagen.
 - Resultado: **112 productos activos** (23 tecnología, 19 libros, 27 comida, 17 ropa,
-  15 servicios, 11 otros). Pruebas nuevas en `proyectof/tests_catalogo.py`: 92 en total.
+  15 servicios, 11 otros). Pruebas nuevas en `proyectof/tests_catalogo.py`: 95 en total.
 
 Pendiente: compras simuladas para que haya perfiles claros (frecuente de una categoría, variado y
 arranque en frío) y las recomendaciones se puedan evaluar.
