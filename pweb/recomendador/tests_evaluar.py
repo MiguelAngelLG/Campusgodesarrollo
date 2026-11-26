@@ -69,6 +69,13 @@ class EvaluarTests(TestCase):
         self.assertIn('3 de 3', texto)
         self.assertNotIn('Ana Lopez', texto + salida.getvalue())
 
+    def test_hora_fija_para_repetir_la_evaluacion(self):
+        salida = StringIO()
+        call_command('evaluar', str(self.ana), '--hora', '8', stdout=salida)
+        self.assertIn('retención con 3 compras escondidas', salida.getvalue())
+        with self.assertRaises(CommandError):
+            call_command('evaluar', str(self.ana), '--hora', '25', stdout=StringIO())
+
     def test_sin_usuarios_es_error(self):
         with self.assertRaises(CommandError):
             call_command('evaluar', stdout=StringIO())

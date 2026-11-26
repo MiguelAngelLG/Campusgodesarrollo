@@ -149,6 +149,9 @@ AUTH_PASSWORD_VALIDATORS = [
 LANGUAGE_CODE = 'en-us'
 
 TIME_ZONE = 'UTC'
+# Zona del campus para los hechos de horario del recomendador (R23). La base ya guarda y
+# devuelve las fechas en esta zona (ver scripts/raspberry/zona_horaria_tijuana.sh).
+ZONA_CAMPUS = os.environ.get('CAMPUSGO_ZONA', 'America/Tijuana')
 
 USE_I18N = True
 

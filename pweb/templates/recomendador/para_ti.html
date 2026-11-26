@@ -185,9 +185,9 @@
         <section class="card">
             <h2 class="card-title">Cómo se decide</h2>
             <div class="pasos">
-                <div class="paso"><strong>1 · Hechos</strong><span>Tus compras (sin pedidos repetidos ni pruebas), tus favoritos y el catálogo.</span></div>
+                <div class="paso"><strong>1 · Hechos</strong><span>Tus compras (sin pedidos repetidos ni pruebas), tus favoritos, el catálogo y la hora de tu consulta ({{ inferencia.memoria.franja_actual }}).</span></div>
                 <div class="paso"><strong>2 · Diagnóstico</strong><span>Reglas R03–R09: tu categoría principal, lo que compras seguido, tu rango de precio.</span></div>
-                <div class="paso"><strong>3 · Reglas que impulsan</strong><span>R10, R12–R15 y R22: tu categoría, tus favoritos, lo que se compra junto, lo popular y tus otras categorías.</span></div>
+                <div class="paso"><strong>3 · Reglas que impulsan</strong><span>R10, R12–R15, R22 y R23: tu categoría, tus favoritos, lo que se compra junto, lo popular, tus otras categorías y lo que sueles comprar a esta hora.</span></div>
                 <div class="paso"><strong>4 · Vetos</strong><span>R17–R19 y R21: nada sin existencias, de prueba, publicado por ti o que ya compraste (salvo comida y servicios). Mandan sobre cualquier sugerencia, incluso de la IA (R20).</span></div>
                 <div class="paso"><strong>5 · Orden</strong><span>R16: probabilidad de compra por categoría (Bayes); cada regla extra suma. R22: ninguna categoría ocupa más de 3 de 5 lugares.</span></div>
                 <div class="paso"><strong>6 · Búsqueda A*</strong><span>Rutas de menor costo en la red semántica, con una heurística que nunca sobreestima.</span></div>

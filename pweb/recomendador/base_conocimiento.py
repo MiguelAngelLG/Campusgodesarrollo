@@ -1,4 +1,4 @@
-"""Base de conocimiento del sistema experto: reglas R01–R22 escritas como cláusulas.
+"""Base de conocimiento del sistema experto: reglas R01–R23 escritas como cláusulas.
 
 Cada regla se lee como en Prolog. Por ejemplo, R10:
 
@@ -13,7 +13,7 @@ hace memoria.py. Ver docs/recomendador/MOTOR.md.
 Dónde vive cada regla:
 - R01, R02 (limpieza) y R04, R11 (perfil) se aplican al cargar la memoria de trabajo
   (hechos.py y perfil.py); aquí llegan como hechos ya concluidos.
-- R03, R05–R10, R12–R15, R17–R19, R21 y R22 son cláusulas de este archivo.
+- R03, R05–R10, R12–R15, R17–R19 y R21–R23 son cláusulas de este archivo.
 - R16 (Bayes), la parte de ranking de R09 y el cupo por categoría de R22 están en experto.py;
   R20 en ia.py.
 """
@@ -28,7 +28,7 @@ ARCHIVO_REGLAS = Path(__file__).with_name('reglas.csv')
 CATEGORIAS = ['tecnologia', 'libros', 'comida', 'ropa', 'servicios', 'otros']
 CONSUMO_CICLICO = ['comida', 'servicios']  # R08: categorías que se recompran (lluvia de ideas, Campus 2)
 
-U, P, Q, C, N, T, X, R, D = variables('U P Q C N T X R D')
+U, P, Q, C, N, T, X, R, D, F = variables('U P Q C N T X R D F')
 
 
 @dataclass(frozen=True)
@@ -91,6 +91,11 @@ def cargar_conocimiento(motor):
     motor.regla(('fuera_de_rango', U, P),
                 ('ticket_promedio', U, T), ('precio', P, X), ('>', X, ('*', 2, T)),
                 regla='R09')
+    # R23 (diagnóstico de horario): compró el mismo producto de consumo 2+ veces en la misma franja.
+    motor.regla(('habito_horario', U, P, F),
+                ('compra_franja', U, '_', P, F), ('categoria', P, C), ('consumo_ciclico', C),
+                ('contar', N, ('compra_franja', U, '_', P, F)), ('>=', N, 2),
+                regla='R23')
 
     # ---------- Causales: de una condición a una acción (impulsar un producto) ----------
     # impulsa(U, P, Regla, Dato): Dato es lo que va en la explicación ({dato} en reglas.csv).
@@ -109,6 +114,10 @@ def cargar_conocimiento(motor):
     motor.regla(('impulsa', U, P, 'R15', ''),
                 ('arranque_en_frio', U), ('popular', P),
                 regla='R15')
+    # R23 (horario, usa el hecho volátil franja_actual): si es la hora en que suele comprarlo.
+    motor.regla(('impulsa', U, P, 'R23', F),
+                ('franja_actual', F), ('habito_horario', U, P, F),
+                regla='R23')
     # R22 (diversidad): sus otras categorías también cuentan, no solo la dominante. El cupo por
     # categoría en el orden final está en experto.py.
     motor.regla(('impulsa', U, P, 'R22', C),
