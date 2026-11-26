@@ -165,7 +165,15 @@ TEST_RUNNER = 'proyectof.test_runner.CampusGoTestRunner'
 MEDIA_URL ='/uploads/'
 MEDIA_ROOT = os.environ.get('MEDIA_ROOT', '/var/www/html/uploads')
 
-# Recomendador con IA (Claude). La llave va en la variable ANTHROPIC_API_KEY
+# Recomendador con IA (Claude o Gemini). La llave va en ANTHROPIC_API_KEY o GEMINI_API_KEY
 # (archivo .env de la raíz), nunca en el código. Sin llave, la IA queda desactivada.
 IA_MODELO = os.environ.get('CAMPUSGO_IA_MODELO', 'claude-opus-5-5')
 IA_ESFUERZO = os.environ.get('CAMPUSGO_IA_ESFUERZO', 'low')
+
+# Proveedor de IA: 'claude' o 'gemini'. Si no se indica, se usa el que tenga llave en el .env
+# (primero ANTHROPIC_API_KEY, luego GEMINI_API_KEY). Ver docs/recomendador/API-IA.md.
+IA_PROVEEDOR = os.environ.get('CAMPUSGO_IA_PROVEEDOR') or (
+    'gemini' if os.environ.get('GEMINI_API_KEY') and not os.environ.get('ANTHROPIC_API_KEY') else 'claude')
+# Gemini (capa gratuita): se prueba el primer modelo y, si está saturado (503/429), el siguiente.
+IA_GEMINI_MODELOS = [m.strip() for m in os.environ.get(
+    'CAMPUSGO_GEMINI_MODELOS', 'gemini-3.5-flash,gemini-3.5-flash-lite').split(',') if m.strip()]
