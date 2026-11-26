@@ -45,9 +45,11 @@ SECRET_KEY = 'django-insecure-hrrkawwj(9c6erb#w3h78%2wy_z(&jc^a4+bs%uovj-_=d68o2
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-# localhost, la IP de la Raspberry en la red local, los puertos de Codespaces
-# y el túnel temporal de Cloudflare (acceso externo)
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', '192.168.1.76', '.app.github.dev', '.trycloudflare.com']
+# localhost, la IP de la Raspberry en la red local (la .76 anterior y la .78 actual),
+# los puertos de Codespaces y el túnel temporal de Cloudflare (acceso externo)
+ALLOWED_HOSTS = [
+    'localhost', '127.0.0.1', '192.168.1.76', '192.168.1.78', '.app.github.dev', '.trycloudflare.com',
+]
 
 # Codespaces y Cloudflare sirven la página por HTTPS; sin esto fallan los formularios (CSRF)
 CSRF_TRUSTED_ORIGINS = ['https://*.app.github.dev', 'https://*.trycloudflare.com']
