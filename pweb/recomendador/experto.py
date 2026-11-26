@@ -20,6 +20,7 @@ from recomendador.perfil import NOMBRES_CATEGORIA
 MAX_RECOMENDACIONES = 5
 BONO_POR_REGLA = 0.5          # cada regla extra que impulsa el mismo producto suma evidencia
 FACTOR_FUERA_DE_RANGO = 0.5   # R09 baja el puntaje, no veta
+FRACCION_POR_CATEGORIA_NUM, FRACCION_POR_CATEGORIA_DEN = 3, 5  # R22: a lo más 3 de cada 5 lugares
 
 P, R, D, C, X = variables('P R D C X')
 
@@ -126,8 +127,27 @@ def inferir(usuario_id, maximo=MAX_RECOMENDACIONES, trazar=False, ocultar=frozen
         inferencia.recomendaciones.append(rec)
 
     inferencia.recomendaciones.sort(key=lambda r: (-r.puntaje, r.producto_id))
-    inferencia.recomendaciones = inferencia.recomendaciones[:maximo]
+    inferencia.recomendaciones = repartir(inferencia.recomendaciones, maximo)
     return inferencia
+
+
+def repartir(ordenadas, maximo):
+    """R22 (cupo): una categoría ocupa a lo más el 60 % de los lugares (3 de 5) mientras haya
+    candidatos de otras categorías; los lugares que sobren se llenan en el orden de R16."""
+    cupo = max(1, (maximo * FRACCION_POR_CATEGORIA_NUM) // FRACCION_POR_CATEGORIA_DEN)
+    elegidas, por_categoria = [], defaultdict(int)
+    for rec in ordenadas:
+        if len(elegidas) == maximo:
+            break
+        if por_categoria[rec.categoria] < cupo:
+            elegidas.append(rec)
+            por_categoria[rec.categoria] += 1
+    for rec in ordenadas:  # si no hubo suficiente variedad, se completa con las mejores restantes
+        if len(elegidas) == maximo:
+            break
+        if rec not in elegidas:
+            elegidas.append(rec)
+    return sorted(elegidas, key=lambda r: (-r.puntaje, r.producto_id))
 
 
 def candidatos_aprobados(usuario_id):

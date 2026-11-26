@@ -9,7 +9,7 @@ from django.test import SimpleTestCase, TestCase
 
 from proyectof.tests import crear_usuario, sql
 from recomendador.base_conocimiento import REGLAS, cargar_conocimiento
-from recomendador.experto import inferir, por_que_no
+from recomendador.experto import Recomendacion, inferir, por_que_no, repartir
 from recomendador.motor import Motor, variables
 
 X, Y, Z, P, R, D, C = variables('X Y Z P R D C')
@@ -75,7 +75,7 @@ class BaseConocimientoTests(SimpleTestCase):
         return {(s['P'], s['R']) for s in m.consultar(('recomendable', u, P, R, D))}
 
     def test_tabla_completa_y_reglas_usadas_existen(self):
-        self.assertEqual(sorted(REGLAS), [f'R{i:02d}' for i in range(1, 22)])
+        self.assertEqual(sorted(REGLAS), [f'R{i:02d}' for i in range(1, 23)])
         codigo = Path(__file__).with_name('base_conocimiento.py').read_text(encoding='utf-8')
         for regla in set(re.findall(r"regla='(R\d\d)'", codigo)):
             self.assertIn(regla, REGLAS)
@@ -94,6 +94,27 @@ class BaseConocimientoTests(SimpleTestCase):
         self.assertEqual(self.recomendados(m), {(10, 'R10')})
         self.assertEqual({s['R'] for s in m.consultar(('vetado', 1, 14, R))}, {'R19'})
 
+    def test_r22_impulsa_sus_otras_categorias(self):
+        m = motor_con_conocimiento()
+        m.hecho('dominante', 1, 'tecnologia')
+        producto(m, 40, 'tecnologia')
+        producto(m, 41, 'libros')                         # compró libros una vez: R22 lo impulsa
+        producto(m, 42, 'ropa')                           # nunca compró ropa: nadie lo impulsa
+        m.hecho('compra', 1, 1, 'tecnologia', 'sin_producto')
+        m.hecho('compra', 1, 2, 'libros', 'sin_producto')
+        self.assertEqual(self.recomendados(m), {(40, 'R10'), (41, 'R22')})
+
+    def test_r22_cupo_por_categoria(self):
+        def rec(pid, categoria, puntaje):
+            return Recomendacion(pid, f'P{pid}', categoria, Decimal(1), puntaje=puntaje)
+        ordenadas = [rec(1, 'tecnologia', .9), rec(2, 'tecnologia', .8), rec(3, 'tecnologia', .7),
+                     rec(4, 'tecnologia', .6), rec(5, 'tecnologia', .5), rec(6, 'libros', .2)]
+        self.assertEqual([r.producto_id for r in repartir(ordenadas, 5)], [1, 2, 3, 4, 6])
+        solo_una = ordenadas[:5]                          # sin otras categorías, se llena igual
+        self.assertEqual([r.producto_id for r in repartir(solo_una, 5)], [1, 2, 3, 4, 5])
+        # con 4 lugares el cupo es 2; libros entra y el lugar que sobra vuelve a tecnología
+        self.assertEqual([r.producto_id for r in repartir(ordenadas, 4)], [1, 2, 3, 6])
+
     def test_r21_no_vuelve_a_ofrecer_lo_ya_comprado_salvo_consumo(self):
         m = motor_con_conocimiento()
         m.hecho('dominante', 1, 'tecnologia')
@@ -108,7 +129,8 @@ class BaseConocimientoTests(SimpleTestCase):
         m.hecho('comprados_juntos', 30, 32)
         self.assertEqual({s['R'] for s in m.consultar(('vetado', 1, 30, R))}, {'R21'})
         self.assertFalse(m.se_cumple(('vetado', 1, 33, '_')))
-        self.assertEqual(self.recomendados(m), {(31, 'R10'), (33, 'R14')})
+        # 33 es comida: se recompra (R14) y además es otra categoría donde compra (R22)
+        self.assertEqual(self.recomendados(m), {(31, 'R10'), (33, 'R14'), (33, 'R22')})
 
     def test_diagnosticos_y_reglas_causales(self):
         m = motor_con_conocimiento()

@@ -1,4 +1,4 @@
-"""Base de conocimiento del sistema experto: reglas R01–R21 escritas como cláusulas.
+"""Base de conocimiento del sistema experto: reglas R01–R22 escritas como cláusulas.
 
 Cada regla se lee como en Prolog. Por ejemplo, R10:
 
@@ -13,8 +13,9 @@ hace memoria.py. Ver docs/recomendador/MOTOR.md.
 Dónde vive cada regla:
 - R01, R02 (limpieza) y R04, R11 (perfil) se aplican al cargar la memoria de trabajo
   (hechos.py y perfil.py); aquí llegan como hechos ya concluidos.
-- R03, R05–R10, R12–R15, R17–R19 y R21 son cláusulas de este archivo.
-- R16 (Bayes) y la parte de ranking de R09 están en experto.py; R20 en ia.py.
+- R03, R05–R10, R12–R15, R17–R19, R21 y R22 son cláusulas de este archivo.
+- R16 (Bayes), la parte de ranking de R09 y el cupo por categoría de R22 están en experto.py;
+  R20 en ia.py.
 """
 import csv
 from dataclasses import dataclass
@@ -108,6 +109,12 @@ def cargar_conocimiento(motor):
     motor.regla(('impulsa', U, P, 'R15', ''),
                 ('arranque_en_frio', U), ('popular', P),
                 regla='R15')
+    # R22 (diversidad): sus otras categorías también cuentan, no solo la dominante. El cupo por
+    # categoría en el orden final está en experto.py.
+    motor.regla(('impulsa', U, P, 'R22', C),
+                ('dominante', U, D), ('categoria_del_campus', C), ('\\=', C, D), ('compro_en', U, C),
+                ('categoria', P, C),
+                regla='R22')
 
     # ---------- Vetos (P5): anulan cualquier impulso ----------
     motor.regla(('vetado', U, P, 'R17'), ('no', ('disponible', P)), regla='R17')

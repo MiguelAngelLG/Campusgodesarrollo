@@ -89,6 +89,13 @@ class ComprasSimuladasTests(TestCase):
                 if r.nombre in comprados:
                     self.assertIn(r.categoria, ('comida', 'servicios'), f'{clave}: {r.nombre}')
 
+    def test_r22_los_perfiles_con_varias_categorias_reciben_variedad(self):
+        for clave in ('sistemas', 'cafeteria', 'variado'):
+            recomendaciones = inferir(usuario(clave)).recomendaciones
+            self.assertGreaterEqual(len({r.categoria for r in recomendaciones}), 2, clave)
+            self.assertLessEqual(max(sum(1 for r in recomendaciones if r.categoria == c)
+                                     for c in {r.categoria for r in recomendaciones}), 3, clave)
+
     def test_todos_reciben_recomendaciones(self):
         for clave in COMPRADORES:
             self.assertTrue(inferir(usuario(clave)).recomendaciones, clave)

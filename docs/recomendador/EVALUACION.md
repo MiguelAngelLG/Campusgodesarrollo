@@ -69,6 +69,35 @@ corrida; el comando guarda cada una para repetir la comparación.
 segunda categoría frecuente (R03) o el historial es corto, reserve uno o dos lugares para otra
 categoría. Se espera que suba la retención del perfil Variado sin bajar la coherencia.
 
+## Segunda iteración: regla de diversidad R22 (26-nov)
+
+Se implementó la mejora como **R22** (ver [REGLAS.md](../modelado/REGLAS.md)): impulsa productos
+de las otras categorías donde el estudiante compra y, al ordenar, ninguna categoría ocupa más de
+3 de 5 lugares si hay candidatos de otras. Misma evaluación, mismos datos:
+
+| Estudiante | Categorías antes → después | Dominante antes → después | Retención categoría antes → después | Retención producto antes → después |
+|---|---|---|---|---|
+| Usuario_28 · Sistemas | 1 → 2 | 100% → 60% | 6 → 6 de 8 | 2 → 0 de 8 |
+| Usuario_29 · Cafetería | 1 → 2 | 100% → 60% | 8 → 8 de 9 | 5 → 5 de 9 |
+| Usuario_30 · Variado | 1 → 2 | 100% → 60% | **3 → 7 de 10** | 0 → 0 de 10 |
+| Usuario_31 · Primer semestre | 1 → 2 | 100% → 60% | 0 → 0 de 2 | 0 → 0 de 2 |
+| Usuario_32 · Nuevo ingreso | 2 → 2 | — | — | — |
+
+| Promedio | Sin R22 | Con R22 |
+|---|---|---|
+| Coherencia | 100% | **100%** |
+| Repetidas | 0 | **0** |
+| Categorías por estudiante | 1.2 | **2** |
+| Retención por categoría | 59% | **72%** |
+| Retención por producto | 24% | 17% |
+
+**Lectura:** R22 cumple su objetivo: más variedad y **+13 puntos** de acierto por categoría sin
+perder coherencia. El costo es menos acierto exacto de producto, porque la categoría dominante
+tiene menos lugares (el Estudiante de Sistemas pierde los 2 aciertos de tecnología). Es el
+equilibrio clásico entre **precisión y diversidad**. El perfil de primer semestre sigue en 0
+porque, al esconder una de sus 2 compras, le queda una sola categoría: con historial tan corto
+no hay de dónde diversificar (por eso R06 marca confianza baja).
+
 ## Cómo repetirla
 
 ```bash

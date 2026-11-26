@@ -1,4 +1,4 @@
-# Base de conocimiento: reglas de producción R01–R21
+# Base de conocimiento: reglas de producción R01–R22
 
 Las reglas nacen de las ideas de la [lluvia de ideas](lluvia_de_ideas.csv) que sobrevivieron al
 [mapa conceptual](MAPAS.md). Están escritas sobre las ranuras de la red semántica: cada condición
@@ -46,16 +46,22 @@ ID | Prioridad | Tipo | CUANDO (condición sobre hechos) | ENTONCES (acción o c
 | R20 | P5 | Veto (gobernanza) | la IA propone P y P viola R17, R18, R19 o R21, o no está entre los candidatos | **gana la regla**: se descarta P | NexTech R12 | "Revisamos cada sugerencia contra nuestras reglas" |
 | R21 | P5 | Veto | el estudiante ya compró P y la categoría de P no es de consumo (comida o servicios) | **no recomendar** P | Prueba con compradores simulados (26-nov) | "Ya lo compraste; te mostramos otras opciones" |
 
+| R22 | P2 | Causal (diversidad) | el estudiante tiene dominante D, compró en otra categoría C ≠ D y P es de C; en el orden, una categoría ocupa a lo más 3 de 5 lugares si hay candidatos de otras | **recomendar** P y **repartir** los lugares entre sus categorías | Evaluación 26-nov (retención) | "También compras en C; te mostramos algo de ahí" |
+
 > **R21 se agregó el 26-nov** al probar el experto con compradores simulados: R10 y R13 volvían a
 > ofrecer lo que el estudiante ya tenía (la memoria USB, el kit Arduino). En comida y servicios no
 > aplica, porque ahí la recompra es justo lo que buscan R08 y R14.
+>
+> **R22 se agregó el 26-nov** a partir de la [evaluación](../recomendador/EVALUACION.md): el
+> experto solo recomendaba la categoría dominante y fallaba con perfiles variados. Con R22 la
+> retención por categoría subió de 59% a 72%.
 
 ## Resumen por tipo
 
 | Tipo | Reglas | Para el examen U3–U4 |
 |---|---|---|
 | Diagnóstico (9) | R01–R09 | Van de la **evidencia** (compras, favoritos, precios) a una **conclusión probable** sobre el estudiante o sobre los datos |
-| Causal (7) | R10–R16 | Van de una **condición** (perfil, pedido, arranque en frío) a una **acción** (recomendar, ponderar, ordenar) |
+| Causal (8) | R10–R16, R22 | Van de una **condición** (perfil, pedido, arranque en frío, otras categorías) a una **acción** (recomendar, ponderar, ordenar, repartir) |
 | Veto (5) | R17–R21 | **Restricciones** que anulan cualquier impulso, incluso el de la IA |
 
 Las reglas causales se **encadenan** sobre las conclusiones de diagnóstico: R04 → R10,
@@ -76,6 +82,8 @@ más reglas**.
 4. **Al final, el orden (P1).** R16 ordena lo que sobrevivió:
    `puntaje = P(compra | C) × (1 + 0.5 × (reglas que lo impulsan − 1))`, ×0.5 si R09 lo marca
    fuera de rango.
+5. **Cupo por categoría (R22).** Al elegir los primeros lugares, una categoría ocupa a lo más
+   3 de 5 (60 %) mientras haya candidatos de otras; si no hay, se completa con los mejores.
 
 ## Razonamiento no monótono e incertidumbre
 
