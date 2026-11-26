@@ -20,3 +20,4 @@ R18,P5,veto,"nombre de P de prueba","no recomendar P","Examen U1-U2 (R4)","Su no
 R19,P5,veto,"vendedor de P = el estudiante","no recomendar P","Lluvia de ideas","Es una publicación tuya"
 R20,P5,veto de gobernanza,"la IA propone P y P viola R17-R19 o R21 o no es candidato","gana la regla: se descarta P","NexTech R12","Revisamos cada sugerencia contra nuestras reglas"
 R21,P5,veto,"el estudiante ya compró P y la categoría de P no es de consumo (comida o servicios)","no recomendar P","Compras simuladas 26-nov","Ya lo compraste; te mostramos otras opciones"
+R22,P2,causal (diversidad),"el estudiante compró en la categoría C, C no es su dominante y P es de C; en el orden, una categoría ocupa a lo más 3 de 5 lugares si hay candidatos de otras","recomendar P y repartir los lugares entre sus categorías","Evaluación 26-nov (retención)","También compras en {dato}; te mostramos algo de ahí"

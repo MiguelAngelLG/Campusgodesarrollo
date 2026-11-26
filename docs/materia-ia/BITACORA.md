@@ -446,3 +446,18 @@ experto la habría recomendado). Con `--ia` compara contra Gemini.
   R20 no tuvo que descartar nada.
 - Para la prueba se agregó `ocultar` a `cargar_memoria` (no escribe en la base). 6 pruebas
   nuevas; 122 en total. Resultados y conclusiones en `docs/recomendador/EVALUACION.md`.
+
+## 22. Regla de diversidad R22 (26-nov-2026)
+
+Mejora que salió de la evaluación (§21). **R22** (P2, causal) tiene dos partes:
+
+- **Cláusula:** `impulsa(U, P, 'R22', C) :- dominante(U, D), categoria_del_campus(C), C \= D,
+  compro_en(U, C), categoria(P, C).` Sus otras categorías también cuentan.
+- **Cupo en el orden** (`experto.repartir`): una categoría ocupa a lo más 3 de 5 lugares si
+  hay candidatos de otras; si no, se completa con los mejores.
+
+Resultado con `manage.py evaluar --simulados`: 2 categorías por estudiante (antes 1), coherencia
+100%, 0 repetidas, **retención por categoría 59% → 72%** (Variado 3 → 7 de 10) y retención por
+producto 24% → 17% (equilibrio precisión–diversidad). Una prueba del motor cambió: el producto
+de comida que el estudiante recompra ahora llega por R14 y también por R22. 125 pruebas en
+total. Tabla completa en `EVALUACION.md`.
