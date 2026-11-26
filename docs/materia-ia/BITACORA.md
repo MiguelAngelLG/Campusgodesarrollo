@@ -431,3 +431,18 @@ profesor se usó una **API gratuita: Gemini** (Google AI Studio, sin tarjeta).
   agregar al carrito, y la guarda 30 minutos en caché. Si la IA no responde, la página sigue con
   el sistema experto. Se probó en local con el Estudiante de Sistemas: respondió Flash-Lite con
   5 productos de tecnología y servicios, sin descartes. 116 pruebas en total.
+
+## 21. Evaluación del recomendador (26-nov-2026)
+
+Objetivo 7 y etapa 8 del anteproyecto. Nuevo comando `manage.py evaluar` que mide, con los 5
+compradores simulados, la **coherencia**, las **repetidas**, la **explicación**, la
+**variedad** y una **prueba de retención** (*leave-one-out*: esconder cada compra y ver si el
+experto la habría recomendado). Con `--ia` compara contra Gemini.
+
+- Experto: coherencia 100%, 100% explicadas, 0 repetidas; retención 59% por categoría y 24%
+  por producto (29 compras escondidas).
+- Debilidad encontrada: poca variedad (1 categoría por estudiante), por eso falla con el perfil
+  variado y con historial corto. La IA, con los mismos candidatos, mezcla de 2 a 4 categorías y
+  R20 no tuvo que descartar nada.
+- Para la prueba se agregó `ocultar` a `cargar_memoria` (no escribe en la base). 6 pruebas
+  nuevas; 122 en total. Resultados y conclusiones en `docs/recomendador/EVALUACION.md`.
