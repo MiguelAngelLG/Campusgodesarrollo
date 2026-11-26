@@ -58,10 +58,10 @@ def _dato_legible(dato, memoria):
     return dato if isinstance(dato, str) else ''
 
 
-def preparar(usuario_id):
+def preparar(usuario_id, ocultar=frozenset()):
     motor = Motor()
     cargar_conocimiento(motor)
-    memoria = cargar_memoria(motor, usuario_id)
+    memoria = cargar_memoria(motor, usuario_id, ocultar)
     return motor, memoria
 
 
@@ -89,8 +89,8 @@ def _diagnosticos(motor, memoria):
     return resultado
 
 
-def inferir(usuario_id, maximo=MAX_RECOMENDACIONES, trazar=False):
-    motor, memoria = preparar(usuario_id)
+def inferir(usuario_id, maximo=MAX_RECOMENDACIONES, trazar=False, ocultar=frozenset()):
+    motor, memoria = preparar(usuario_id, ocultar)
     inferencia = Inferencia(usuario_id, memoria=memoria)
     inferencia.diagnosticos = _diagnosticos(motor, memoria)
 

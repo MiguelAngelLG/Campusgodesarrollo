@@ -51,7 +51,10 @@ def _indice_por_nombre(productos):
     return indice
 
 
-def cargar_memoria(motor, usuario_id):
+def cargar_memoria(motor, usuario_id, ocultar=frozenset()):
+    """Carga los hechos al motor. `ocultar` son ids de compra que se ignoran, como si no hubieran
+    ocurrido: lo usa la evaluación (manage.py evaluar) para esconder la última compra y ver si el
+    experto la habría recomendado."""
     memoria = Memoria(usuario_id, productos=_catalogo())
     indice = _indice_por_nombre(memoria.productos)
 
@@ -72,6 +75,8 @@ def cargar_memoria(motor, usuario_id):
     # Compras de todo el campus (limpias): comprados juntos y popularidad.
     por_pedido = defaultdict(set)
     for compra in hechos.limpiar(hechos.compras_registradas()).compras:
+        if compra.id in ocultar:
+            continue
         producto = producto_de(compra)
         if producto == SIN_PRODUCTO:
             continue
@@ -84,7 +89,7 @@ def cargar_memoria(motor, usuario_id):
         motor.hecho('popular', producto)
 
     # Hechos del estudiante.
-    historial = hechos.historial(usuario_id)
+    historial = [c for c in hechos.historial(usuario_id) if c.id not in ocultar]
     for compra in historial:
         motor.hecho('compra', usuario_id, compra.id, compra.categoria, producto_de(compra))
     for producto in _favoritos(usuario_id):

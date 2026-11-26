@@ -61,6 +61,10 @@ python manage.py inferir --todos             # todos los usuarios con compras
 
 Las opciones `--profundidad` y `--max-lineas` controlan qué tanto del árbol se imprime.
 
+> **26-nov-2026:** hay 5 casos más con compradores simulados (tecnología, comida con recompra,
+> variado, historial corto y arranque en frío), evaluados con métricas de coherencia y una
+> prueba de retención, y comparados con la IA, en [EVALUACION.md](EVALUACION.md).
+
 ## Tres casos de inferencia (datos reales del 29-oct-2026)
 
 ### Caso 1 · Usuario_13: historial corto, una sola categoría
