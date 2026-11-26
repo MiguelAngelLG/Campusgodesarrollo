@@ -342,3 +342,29 @@ Google Site se quitaron los botones y su script, y una prueba revisa que no vuel
 Para probar ahora se usa la copia de pruebas anonimizada (`docs/PRUEBAS-DEMO.md`). Si esas cuentas
 existen en la base de datos real, su contraseña se cambia aparte, porque estuvo
 publicada en el código de la página.
+
+## 18. Limpieza del catálogo y catálogo simulado (25-nov-2026)
+
+El catálogo real tenía 18 productos activos, varios sin sentido (generados al probar), y solo uno
+en tecnología y uno en libros: el experto casi no tenía de dónde recomendar. Decisión del
+administrador del equipo, en un entorno controlado:
+
+- **Respaldo previo** en la Raspberry: `~/respaldos/campusgo-2026-11-25-2347-antes-limpieza.sql.gz`.
+- **Se desactivaron 10 productos** (`activo = 0`, no se borraron, para conservar ventas,
+  compras y favoritos):
+  - nombres de prueba que R18 ya detecta: 11, 12, 32, 35, 44, 45;
+  - bromas o contenido inapropiado: 13, 14, 42, 47.
+  Es una excepción explícita a la regla 3 del contexto maestro (limpiar al leer): el catálogo es
+  lo que ve el usuario, no solo la entrada del experto.
+- **Catálogo simulado:** 100 productos realistas de campus con precio en pesos, inventario y
+  descripción, de 2 vendedores simulados (`@campusgo.test`):
+  - *TecnoPapelería Campus*: 22 de tecnología, 18 de libros y 10 de otros;
+  - *Tienda del Campus*: 22 de comida, 14 de ropa y 14 de servicios.
+  Datos en `pweb/proyectof/datos/catalogo_simulado.csv`; se cargan con
+  `python manage.py cargar_catalogo` (no duplica si se corre otra vez). Las contraseñas de los
+  vendedores son aleatorias y se guardan solo en `~/.campusgo_vendedores_simulados` (permisos 600).
+- Resultado: **112 productos activos** (23 tecnología, 19 libros, 27 comida, 17 ropa,
+  15 servicios, 11 otros). Pruebas nuevas en `proyectof/tests_catalogo.py`: 92 en total.
+
+Pendiente: compras simuladas para que haya perfiles claros (frecuente de una categoría, variado y
+arranque en frío) y las recomendaciones se puedan evaluar.
