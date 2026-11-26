@@ -95,17 +95,18 @@ class BusquedaConBaseTests(TestCase):
     def test_grafo_real_heuristica_admisible(self):
         grafo = construir_grafo(self.ana)
         self.assertNotIn(('producto', self.agotado), grafo.metas)    # R17
+        self.assertNotIn(('producto', self.cables), grafo.metas)     # R21: ya los compró
         for nodo in grafo.heuristica:
             self.assertLessEqual(grafo.h(nodo), costo_real_a_meta(grafo, nodo) + 1e-9)
         rutas = a_estrella(grafo, k=3).rutas
-        self.assertEqual(rutas[0].producto_id, self.cables)          # tecnología + el más popular
+        self.assertEqual(rutas[0].producto_id, self.mouse)           # su categoría, sin lo ya comprado
         self.assertEqual([r.costo for r in rutas], sorted(r.costo for r in rutas))
 
     def test_comando_y_pagina(self):
         salida = StringIO()
         call_command('astar', str(self.ana), '--traza', stdout=salida)
         self.assertIn('Rutas de menor costo', salida.getvalue())
-        self.assertIn('Tú → 💻 Tecnología → Cables Ethernet', salida.getvalue())
+        self.assertIn('Tú → 💻 Tecnología → Mouse', salida.getvalue())
 
         self.client.post(reverse('login'), {'email': 'ana@test.com', 'password': PASSWORD})
         respuesta = self.client.get(reverse('para_ti'))

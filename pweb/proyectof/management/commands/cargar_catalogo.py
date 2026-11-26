@@ -55,6 +55,14 @@ def copiar_foto(nombre, carpeta=None):
     return f'uploads/productos/{archivo}'
 
 
+def guardar_claves(ruta, claves):
+    """Agrega 'correo contraseña' por línea al archivo de claves y lo deja con permisos 600."""
+    with open(ruta, 'a', encoding='utf-8') as archivo:
+        for email, password in claves.items():
+            archivo.write(f'{email} {password}\n')
+    os.chmod(ruta, 0o600)
+
+
 def leer_catalogo(ruta=RUTA_CSV):
     """Lee y valida el CSV; falla con un mensaje claro si una fila no tiene sentido."""
     productos = []
@@ -128,16 +136,10 @@ class Command(BaseCommand):
                         fotos += 1
 
         if claves_nuevas:
-            self._guardar_claves(Path(opciones['claves']), claves_nuevas)
+            guardar_claves(Path(opciones['claves']), claves_nuevas)
+            self.stdout.write(f"Contraseñas de los vendedores nuevos guardadas en {opciones['claves']}")
 
         self.stdout.write(self.style.SUCCESS(
             f'Vendedores: {len(ids)} ({len(claves_nuevas)} nuevos) · '
             f'productos nuevos: {creados} de {len(productos)} · fotos asignadas: {fotos}'
         ))
-
-    def _guardar_claves(self, ruta, claves):
-        with open(ruta, 'a', encoding='utf-8') as archivo:
-            for email, password in claves.items():
-                archivo.write(f'{email} {password}\n')
-        os.chmod(ruta, 0o600)
-        self.stdout.write(f'Contraseñas de los vendedores nuevos guardadas en {ruta}')

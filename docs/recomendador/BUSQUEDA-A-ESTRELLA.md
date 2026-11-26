@@ -24,7 +24,7 @@ de reglas, y sirve para compararlos.
 | Categoría C → producto P | 1 − 0.5 × popularidad(P) / popularidad máxima | Lo más comprado del campus está más cerca |
 | Producto P → producto Q | 0.4 | Comprados juntos en un pedido (R13) |
 
-- **Meta:** un producto **aprobado por el motor** (sin R17, R18 ni R19).
+- **Meta:** un producto **aprobado por el motor** (sin R17, R18, R19 ni R21).
 - Los productos vetados **se pueden atravesar** pero no son meta. Por ejemplo, un favorito
   agotado lleva a su complemento "comprado junto".
 

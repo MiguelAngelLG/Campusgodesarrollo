@@ -1,4 +1,4 @@
-"""Base de conocimiento del sistema experto: reglas R01–R20 escritas como cláusulas.
+"""Base de conocimiento del sistema experto: reglas R01–R21 escritas como cláusulas.
 
 Cada regla se lee como en Prolog. Por ejemplo, R10:
 
@@ -13,7 +13,7 @@ hace memoria.py. Ver docs/recomendador/MOTOR.md.
 Dónde vive cada regla:
 - R01, R02 (limpieza) y R04, R11 (perfil) se aplican al cargar la memoria de trabajo
   (hechos.py y perfil.py); aquí llegan como hechos ya concluidos.
-- R03, R05–R10, R12–R15, R17–R19 son cláusulas de este archivo.
+- R03, R05–R10, R12–R15, R17–R19 y R21 son cláusulas de este archivo.
 - R16 (Bayes) y la parte de ranking de R09 están en experto.py; R20 en ia.py.
 """
 import csv
@@ -113,6 +113,11 @@ def cargar_conocimiento(motor):
     motor.regla(('vetado', U, P, 'R17'), ('no', ('disponible', P)), regla='R17')
     motor.regla(('vetado', U, P, 'R18'), ('nombre_prueba', P), regla='R18')
     motor.regla(('vetado', U, P, 'R19'), ('vendedor', P, U), regla='R19')
+    # R21: lo que ya compró no se vuelve a ofrecer, salvo lo de consumo (comida y servicios),
+    # que se recompra y lo impulsa R14.
+    motor.regla(('vetado', U, P, 'R21'),
+                ('compro_producto', U, P), ('categoria', P, C), ('no', ('consumo_ciclico', C)),
+                regla='R21')
 
     # ---------- Meta principal ----------
     # recomendable(U, P, R, D) :- impulsa(U, P, R, D), \+ vetado(U, P, _).

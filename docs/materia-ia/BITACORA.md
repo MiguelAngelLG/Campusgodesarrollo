@@ -371,5 +371,39 @@ administrador del equipo, en un entorno controlado:
 - Resultado: **112 productos activos** (23 tecnología, 19 libros, 27 comida, 17 ropa,
   15 servicios, 11 otros). Pruebas nuevas en `proyectof/tests_catalogo.py`: 95 en total.
 
-Pendiente: compras simuladas para que haya perfiles claros (frecuente de una categoría, variado y
-arranque en frío) y las recomendaciones se puedan evaluar.
+## 19. Compradores simulados con perfiles claros (26-nov-2026)
+
+Con el catálogo listo faltaban historiales: casi todos los compradores reales compraron en una
+sola categoría. Se agregan 5 compradores simulados (`@campusgo.test`), cada uno pensado para
+disparar reglas distintas del experto:
+
+| Comprador | Historial | Reglas que dispara |
+|---|---|---|
+| Estudiante de Sistemas | 8 compras (6 de tecnología), un pedido con Kit Arduino + Multímetro, 2 favoritos | R04 y R03 en tecnología, R07, R10, R13 |
+| Estudiante de la Cafetería | 9 compras de comida y una impresión; café americano 3 veces y burrito 2 | R04, R03, R07/R12, R08/R14 (recompra), R13 |
+| Estudiante Variado | 10 compras: 4 de tecnología, 3 de libros, 2 de servicios y 1 de ropa | R03 en tecnología y en libros, R07, R13 (Multímetro, comprado junto al Kit Arduino) |
+| Estudiante de Primer Semestre | 2 compras en un solo pedido | R06 (historial corto, confianza baja) |
+| Estudiante de Nuevo Ingreso | sin compras | R05 y R15 (arranque en frío: lo más comprado) |
+
+- Datos en `pweb/proyectof/datos/compras_simuladas.csv` (fechas de septiembre a noviembre); se
+  cargan con `python manage.py cargar_compras` después de `cargar_catalogo`. No duplica si se
+  corre otra vez.
+- Las compras se registran como en el checkout (`ventas` como *completada* y `compra_realizada`).
+  No se descuenta inventario: es historial anterior a las existencias actuales.
+- Respaldo previo en la Raspberry: `~/respaldos/campusgo-antes-compras-simuladas.sql.gz`.
+- Pruebas en `proyectof/tests_compras.py`: revisan que cada perfil dispare sus reglas.
+  104 pruebas en total.
+
+**Hallazgo y regla nueva R21:** al probar los perfiles, el experto recomendaba productos que el
+estudiante ya compró (la Memoria USB y el Mouse al Estudiante de Sistemas, la Libreta al de
+Primer Semestre): R10 y R13 no revisan el historial. Se agrega el veto **R21** (P5): *si el
+estudiante ya compró P y P no es de consumo (comida o servicios), no recomendar P* — "Ya lo
+compraste; te mostramos otras opciones". En comida y servicios no aplica, porque ahí la recompra
+es lo que buscan R08 y R14.
+
+- Cláusula en `base_conocimiento.py`, fila en `reglas.csv` y en `docs/modelado/REGLAS.md`
+  (ahora 5 vetos: R17–R21). Como es un veto, también lo respetan "¿por qué no?", la búsqueda A*
+  y la lista de candidatos que puede usar la IA (R20).
+- Cuatro pruebas existentes esperaban que a Ana se le recomendaran los cables que ya había
+  comprado; ahora esperan el Mouse y que "¿por qué no?" responda R21. Pruebas nuevas de R21 en
+  `tests_motor.py` y `tests_compras.py`. 106 pruebas en total.

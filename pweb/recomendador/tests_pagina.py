@@ -14,6 +14,7 @@ class PaginaTests(TestCase):
         self.ana = crear_usuario('ana@test.com', nombre='Ana Lopez')
         self.luis = crear_usuario('luis@test.com', rol='vendedor', nombre='Luis Diaz')
         self.cables = self.producto('Cables Ethernet', 'tecnologia')
+        self.mouse = self.producto('Mouse', 'tecnologia')
         self.prueba = self.producto('12321321', 'tecnologia')
         self.pizza = self.producto('Pizza', 'comida')
         sql("INSERT INTO compra_realizada (comprador_id, vendedor_id, nombre, categoria, precio_pagado, cantidad) "
@@ -31,7 +32,7 @@ class PaginaTests(TestCase):
         self.assertContains(respuesta, 'La mayoría de tus compras son de Tecnología')
         self.assertContains(respuesta, '<span class="regla-id">R10</span>', html=True)
         recomendados = [p['id'] for p in respuesta.context['recomendados']]
-        self.assertEqual(recomendados, [self.cables])                       # 12321321 vetado (R18)
+        self.assertEqual(recomendados, [self.mouse])                        # 12321321 (R18) y cables ya comprados (R21)
 
     def test_catalogo_sigue_funcionando_si_el_experto_falla(self):
         with mock.patch('recomendador.views.inferir', side_effect=RuntimeError('falla de prueba')), \
@@ -63,4 +64,4 @@ class PaginaTests(TestCase):
         propio = self.producto('Mis apuntes', 'libros')
         sql("UPDATE productos SET vendedor_id = %s WHERE id = %s", [self.ana, propio])
         ids = {p.id for p in ia.candidatos_para(self.ana)}
-        self.assertEqual(ids, {self.cables, self.pizza})                    # sin R18 (prueba) ni R19 (propio)
+        self.assertEqual(ids, {self.mouse, self.pizza})                     # sin R18 (prueba), R19 (propio) ni R21 (comprado)

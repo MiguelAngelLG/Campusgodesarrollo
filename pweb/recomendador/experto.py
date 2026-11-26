@@ -131,7 +131,7 @@ def inferir(usuario_id, maximo=MAX_RECOMENDACIONES, trazar=False):
 
 
 def candidatos_aprobados(usuario_id):
-    """Productos que ningún veto bloquea (R17, R18, R19). Es la lista que puede usar la IA (R20)."""
+    """Productos que ningún veto bloquea (R17, R18, R19, R21). Es la lista que puede usar la IA (R20)."""
     motor, memoria = preparar(usuario_id)
     return [
         datos for producto_id, datos in sorted(memoria.productos.items())

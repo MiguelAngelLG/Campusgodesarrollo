@@ -75,7 +75,7 @@ class BaseConocimientoTests(SimpleTestCase):
         return {(s['P'], s['R']) for s in m.consultar(('recomendable', u, P, R, D))}
 
     def test_tabla_completa_y_reglas_usadas_existen(self):
-        self.assertEqual(sorted(REGLAS), [f'R{i:02d}' for i in range(1, 21)])
+        self.assertEqual(sorted(REGLAS), [f'R{i:02d}' for i in range(1, 22)])
         codigo = Path(__file__).with_name('base_conocimiento.py').read_text(encoding='utf-8')
         for regla in set(re.findall(r"regla='(R\d\d)'", codigo)):
             self.assertIn(regla, REGLAS)
@@ -93,6 +93,22 @@ class BaseConocimientoTests(SimpleTestCase):
         producto(m, 15, 'comida')                         # otra categoría: nadie lo impulsa
         self.assertEqual(self.recomendados(m), {(10, 'R10')})
         self.assertEqual({s['R'] for s in m.consultar(('vetado', 1, 14, R))}, {'R19'})
+
+    def test_r21_no_vuelve_a_ofrecer_lo_ya_comprado_salvo_consumo(self):
+        m = motor_con_conocimiento()
+        m.hecho('dominante', 1, 'tecnologia')
+        producto(m, 30, 'tecnologia')                     # ya lo compró: R21
+        producto(m, 31, 'tecnologia')                     # no lo ha comprado: R10 lo impulsa
+        producto(m, 32, 'tecnologia')                     # comprado junto a 30 y también ya comprado
+        producto(m, 33, 'comida')                         # comida: se puede recomprar (R14)
+        m.hecho('compra', 1, 1, 'tecnologia', 30)
+        m.hecho('compra', 1, 2, 'tecnologia', 32)
+        m.hecho('compra', 1, 3, 'comida', 33)
+        m.hecho('compra', 1, 4, 'comida', 33)
+        m.hecho('comprados_juntos', 30, 32)
+        self.assertEqual({s['R'] for s in m.consultar(('vetado', 1, 30, R))}, {'R21'})
+        self.assertFalse(m.se_cumple(('vetado', 1, 33, '_')))
+        self.assertEqual(self.recomendados(m), {(31, 'R10'), (33, 'R14')})
 
     def test_diagnosticos_y_reglas_causales(self):
         m = motor_con_conocimiento()
@@ -147,7 +163,8 @@ class ExpertoTests(TestCase):
     def test_inferir_recomienda_y_explica(self):
         resultado = inferir(self.ana)
         ids = [r.producto_id for r in resultado.recomendaciones]
-        self.assertEqual(set(ids), {self.cables, self.mouse})               # ni prueba, ni agotado, ni pizza
+        # ni prueba, ni agotado, ni pizza, ni los cables que ya compró (R21)
+        self.assertEqual(set(ids), {self.mouse})
         self.assertIn(('R06', 'Todavía te conocemos poco; estas sugerencias pueden variar'), resultado.diagnosticos)
         rec = resultado.recomendaciones[0]
         self.assertEqual(rec.reglas, ['R10'])
@@ -159,6 +176,8 @@ class ExpertoTests(TestCase):
         self.assertEqual(por_que_no(self.ana, self.prueba)[0][0], 'R18')
         self.assertEqual(por_que_no(self.ana, self.agotado)[0][0], 'R17')
         self.assertEqual(por_que_no(self.luis, self.pizza)[0][0], 'R19')
+        self.assertEqual(por_que_no(self.ana, self.cables),
+                         [('R21', 'Ya lo compraste; te mostramos otras opciones')])
         self.assertIn('Ninguna regla', por_que_no(self.ana, self.pizza)[0][1])
 
     def test_estudiante_sin_compras_recibe_populares(self):

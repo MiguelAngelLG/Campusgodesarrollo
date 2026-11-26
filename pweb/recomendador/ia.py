@@ -108,7 +108,7 @@ def ia_configurada():
 
 
 def candidatos_para(usuario_id):
-    """R20: la IA solo elige entre los productos que el motor aprobó (sin vetos R17, R18, R19).
+    """R20: la IA solo elige entre los productos que el motor aprobó (sin vetos R17, R18, R19, R21).
 
     Lo que proponga fuera de esta lista se descarta en interpretar_respuesta: gana la regla.
     """

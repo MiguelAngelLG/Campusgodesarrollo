@@ -1,0 +1,34 @@
+comprador,tipo,fecha,producto,cantidad
+sistemas,compra,2026-09-03 10:15,Memoria USB 64 GB,1
+sistemas,compra,2026-09-10 12:40,Kit Arduino Uno para principiantes,1
+sistemas,compra,2026-09-10 12:40,Multímetro digital,1
+sistemas,compra,2026-09-24 09:05,Cable HDMI 2 m,1
+sistemas,compra,2026-10-08 16:20,Mouse inalámbrico,1
+sistemas,compra,2026-10-22 11:30,Fundamentos de programación,1
+sistemas,compra,2026-11-05 13:10,Audífonos con micrófono,1
+sistemas,compra,2026-11-12 08:50,Café americano,1
+sistemas,favorito,,Calculadora graficadora,
+sistemas,favorito,,Raspberry Pi 4 de 4 GB,
+cafeteria,compra,2026-09-02 08:10,Café americano,1
+cafeteria,compra,2026-09-02 13:45,Burrito de asada,1
+cafeteria,compra,2026-09-16 08:05,Café americano,1
+cafeteria,compra,2026-09-16 08:05,Yogurt con granola,1
+cafeteria,compra,2026-09-30 14:10,Chilaquiles verdes,1
+cafeteria,compra,2026-10-07 13:30,Burrito de asada,2
+cafeteria,compra,2026-10-07 13:30,Agua fresca de horchata,1
+cafeteria,compra,2026-10-21 08:15,Café americano,1
+cafeteria,compra,2026-11-04 17:20,Impresión en blanco y negro (20 hojas),1
+cafeteria,favorito,,Tacos de birria (3 piezas),
+variado,compra,2026-09-08 11:00,Calculadora científica Casio fx-82,1
+variado,compra,2026-09-15 15:30,Bases de datos,1
+variado,compra,2026-09-15 15:30,Redes de computadoras,1
+variado,compra,2026-09-29 10:45,Asesoría de programación (1 hora),2
+variado,compra,2026-10-06 12:00,Cargador USB-C 20 W,1
+variado,compra,2026-10-13 09:20,Sistemas operativos,1
+variado,compra,2026-10-20 18:05,Impresión a color (10 hojas),1
+variado,compra,2026-10-27 12:30,Sudadera del Tec con capucha,1
+variado,compra,2026-11-03 16:40,Batería portátil 10000 mAh,1
+variado,compra,2026-11-10 11:15,Kit Arduino Uno para principiantes,1
+variado,favorito,,Inteligencia artificial: un enfoque moderno,
+primersemestre,compra,2026-11-09 09:30,Libreta profesional de cuadro,2
+primersemestre,compra,2026-11-09 09:30,Juego de geometría,1
