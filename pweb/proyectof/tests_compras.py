@@ -1,5 +1,6 @@
 import shutil
 import tempfile
+from datetime import datetime
 from io import StringIO
 from pathlib import Path
 
@@ -95,6 +96,16 @@ class ComprasSimuladasTests(TestCase):
             self.assertGreaterEqual(len({r.categoria for r in recomendaciones}), 2, clave)
             self.assertLessEqual(max(sum(1 for r in recomendaciones if r.categoria == c)
                                      for c in {r.categoria for r in recomendaciones}), 3, clave)
+
+    def test_r23_la_cafeteria_recibe_lo_que_compra_a_esa_hora(self):
+        manana = inferir(usuario('cafeteria'), ahora=datetime(2026, 11, 26, 8))
+        mediodia = inferir(usuario('cafeteria'), ahora=datetime(2026, 11, 26, 13))
+        tarde = inferir(usuario('cafeteria'), ahora=datetime(2026, 11, 26, 17))
+        self.assertEqual(manana.recomendaciones[0].nombre, 'Café americano')
+        self.assertIn('R23', manana.recomendaciones[0].reglas)
+        self.assertEqual(mediodia.recomendaciones[0].nombre, 'Burrito de asada')
+        self.assertIn('R23', mediodia.recomendaciones[0].reglas)
+        self.assertNotIn('R23', {r for rec in tarde.recomendaciones for r in rec.reglas})
 
     def test_todos_reciben_recomendaciones(self):
         for clave in COMPRADORES:

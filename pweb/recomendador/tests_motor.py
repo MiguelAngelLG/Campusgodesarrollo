@@ -10,6 +10,7 @@ from django.test import SimpleTestCase, TestCase
 from proyectof.tests import crear_usuario, sql
 from recomendador.base_conocimiento import REGLAS, cargar_conocimiento
 from recomendador.experto import Recomendacion, inferir, por_que_no, repartir
+from recomendador.memoria import franja_de
 from recomendador.motor import Motor, variables
 
 X, Y, Z, P, R, D, C = variables('X Y Z P R D C')
@@ -75,7 +76,7 @@ class BaseConocimientoTests(SimpleTestCase):
         return {(s['P'], s['R']) for s in m.consultar(('recomendable', u, P, R, D))}
 
     def test_tabla_completa_y_reglas_usadas_existen(self):
-        self.assertEqual(sorted(REGLAS), [f'R{i:02d}' for i in range(1, 23)])
+        self.assertEqual(sorted(REGLAS), [f'R{i:02d}' for i in range(1, 24)])
         codigo = Path(__file__).with_name('base_conocimiento.py').read_text(encoding='utf-8')
         for regla in set(re.findall(r"regla='(R\d\d)'", codigo)):
             self.assertIn(regla, REGLAS)
@@ -93,6 +94,28 @@ class BaseConocimientoTests(SimpleTestCase):
         producto(m, 15, 'comida')                         # otra categoría: nadie lo impulsa
         self.assertEqual(self.recomendados(m), {(10, 'R10')})
         self.assertEqual({s['R'] for s in m.consultar(('vetado', 1, 14, R))}, {'R19'})
+
+    def test_r23_habito_de_horario_depende_de_la_hora(self):
+        m = motor_con_conocimiento()
+        producto(m, 50, 'comida')                         # café: 2 veces en la mañana
+        producto(m, 51, 'comida')                         # burrito: 1 vez en la mañana (no es hábito)
+        producto(m, 52, 'tecnologia')                     # tecnología: no es de consumo
+        for compra, p in [(1, 50), (2, 50), (3, 51), (4, 52), (5, 52)]:
+            m.hecho('compra_franja', 1, compra, p, 'mañana')
+        m.hecho('franja_actual', 'mañana')
+        self.assertEqual({s['P'] for s in m.consultar(('habito_horario', 1, P, 'mañana'))}, {50})
+        self.assertEqual(self.recomendados(m), {(50, 'R23')})
+        m2 = motor_con_conocimiento()                     # misma memoria, otra hora: R23 no aplica
+        producto(m2, 50, 'comida')
+        m2.hecho('compra_franja', 1, 1, 50, 'mañana')
+        m2.hecho('compra_franja', 1, 2, 50, 'mañana')
+        m2.hecho('franja_actual', 'tarde')
+        self.assertEqual(self.recomendados(m2), set())
+
+    def test_franjas_del_dia(self):
+        self.assertEqual([franja_de(h) for h in (0, 5, 6, 10, 11, 14, 15, 19, 20, 23)],
+                         ['noche', 'noche', 'mañana', 'mañana', 'mediodía', 'mediodía', 'tarde', 'tarde',
+                          'noche', 'noche'])
 
     def test_r22_impulsa_sus_otras_categorias(self):
         m = motor_con_conocimiento()

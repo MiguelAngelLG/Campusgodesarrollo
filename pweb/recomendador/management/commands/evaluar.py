@@ -24,7 +24,7 @@ from django.db import connection
 
 from recomendador import hechos, ia
 from recomendador.experto import inferir
-from recomendador.memoria import SIN_PRODUCTO
+from recomendador.memoria import SIN_PRODUCTO, ahora_local
 
 K = 5
 CONSUMO = {'comida', 'servicios'}
@@ -54,7 +54,7 @@ def medir(recomendaciones, historial, dominante, arranque_en_frio, reglas_por_re
     }
 
 
-def retencion(usuario_id, historial):
+def retencion(usuario_id, historial, ahora=None):
     """Esconde cada compra, una a la vez, y revisa si el experto la habría recomendado entre las K.
 
     Regresa cuántas compras escondidas acertó por categoría y por producto.
@@ -63,7 +63,7 @@ def retencion(usuario_id, historial):
         return None
     aciertos_categoria = aciertos_producto = 0
     for compra in historial:
-        inferencia = inferir(usuario_id, maximo=K, ocultar=frozenset({compra.id}))
+        inferencia = inferir(usuario_id, maximo=K, ocultar=frozenset({compra.id}), ahora=ahora)
         escondido = next((pid for pid, p in sorted(inferencia.memoria.productos.items())
                           if p['vendedor_id'] == compra.vendedor_id
                           and hechos.normalizar(p['nombre']) == hechos.normalizar(compra.nombre)), SIN_PRODUCTO)
@@ -72,8 +72,8 @@ def retencion(usuario_id, historial):
     return {'pruebas': len(historial), 'categoria': aciertos_categoria, 'producto': aciertos_producto}
 
 
-def evaluar_usuario(usuario_id, con_ia=False):
-    inferencia = inferir(usuario_id, maximo=K)
+def evaluar_usuario(usuario_id, con_ia=False, ahora=None):
+    inferencia = inferir(usuario_id, maximo=K, ahora=ahora)
     historial = hechos.historial(usuario_id)
     perfil = inferencia.memoria.perfil
     dominante = perfil.dominante.categoria if perfil.dominante else None
@@ -87,7 +87,7 @@ def evaluar_usuario(usuario_id, con_ia=False):
         'experto': medir(recs, historial, dominante, frio, [r.reglas for r in inferencia.recomendaciones]),
         'explicadas': _porcentaje(sum(1 for r in inferencia.recomendaciones if r.razones), len(recs)),
         'recomendados': [nombre for _, nombre, _ in recs],
-        'retencion': retencion(usuario_id, historial),
+        'retencion': retencion(usuario_id, historial, ahora),
         'ia': None,
     }
     if con_ia:
@@ -177,8 +177,11 @@ class Command(BaseCommand):
         parser.add_argument('--simulados', action='store_true', help='Los compradores simulados (@campusgo.test).')
         parser.add_argument('--ia', action='store_true', help='También pedir la sugerencia de la IA (lento).')
         parser.add_argument('--markdown', help='Guardar las tablas en este archivo Markdown.')
+        parser.add_argument('--hora', type=int, choices=range(24), metavar='0-23',
+                            help='Hora del día de la consulta (R23); por omisión, la hora actual.')
 
-    def handle(self, *args, usuarios=None, simulados=False, ia=False, markdown=None, **opciones):
+    def handle(self, *args, usuarios=None, simulados=False, ia=False, markdown=None, hora=None, **opciones):
+        ahora = None if hora is None else ahora_local().replace(hour=hora, minute=0)
         if simulados:
             usuarios = (usuarios or []) + usuarios_simulados()
         if not usuarios:
@@ -186,7 +189,7 @@ class Command(BaseCommand):
 
         filas = []
         for usuario_id in usuarios:
-            fila = evaluar_usuario(usuario_id, con_ia=ia)
+            fila = evaluar_usuario(usuario_id, con_ia=ia, ahora=ahora)
             filas.append(fila)
             self.stdout.write(self.style.MIGRATE_HEADING(f"{fila['usuario']} · {fila['compras']} compras · {fila['diagnostico']}"))
             self.stdout.write(f"  Experto: {', '.join(fila['recomendados'])}")

@@ -59,10 +59,10 @@ def _dato_legible(dato, memoria):
     return dato if isinstance(dato, str) else ''
 
 
-def preparar(usuario_id, ocultar=frozenset()):
+def preparar(usuario_id, ocultar=frozenset(), ahora=None):
     motor = Motor()
     cargar_conocimiento(motor)
-    memoria = cargar_memoria(motor, usuario_id, ocultar)
+    memoria = cargar_memoria(motor, usuario_id, ocultar, ahora)
     return motor, memoria
 
 
@@ -87,11 +87,15 @@ def _diagnosticos(motor, memoria):
         resultado.append(('R07', REGLAS['R07'].explicar(_dato_legible(producto, memoria))))
     for producto in sorted({s['P'] for s in motor.consultar(('recurrente', u, P))}):
         resultado.append(('R08', REGLAS['R08'].explicar(_dato_legible(producto, memoria))))
+    franja = memoria.franja_actual
+    for producto in sorted({s['P'] for s in motor.consultar(('habito_horario', u, P, franja))},
+                           key=str):
+        resultado.append(('R23', f'Sueles comprar {_dato_legible(producto, memoria)} a esta hora ({franja})'))
     return resultado
 
 
-def inferir(usuario_id, maximo=MAX_RECOMENDACIONES, trazar=False, ocultar=frozenset()):
-    motor, memoria = preparar(usuario_id, ocultar)
+def inferir(usuario_id, maximo=MAX_RECOMENDACIONES, trazar=False, ocultar=frozenset(), ahora=None):
+    motor, memoria = preparar(usuario_id, ocultar, ahora)
     inferencia = Inferencia(usuario_id, memoria=memoria)
     inferencia.diagnosticos = _diagnosticos(motor, memoria)
 

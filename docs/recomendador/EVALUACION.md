@@ -98,11 +98,29 @@ equilibrio clásico entre **precisión y diversidad**. El perfil de primer semes
 porque, al esconder una de sus 2 compras, le queda una sola categoría: con historial tan corto
 no hay de dónde diversificar (por eso R06 marca confianza baja).
 
+## Tercera iteración: horarios R23 (26-nov)
+
+R23 recomienda lo que el estudiante suele comprar **a la hora de la consulta**. Con `--hora` se
+fija la hora para que la evaluación sea repetible:
+
+| Hora | Coherencia | Retención categoría | Retención producto | Primer lugar de la Cafetería |
+|---|---|---|---|---|
+| 08:00 (mañana) | 100% | 72% | 17% | **Café americano** (R13, R14, **R23**, R10) |
+| 13:00 (mediodía) | 100% | 72% | 17% | **Burrito de asada** (R13, R14, **R23**, R10) |
+| 17:00 (tarde) | 100% | 72% | 17% | Café americano (R13, R14, R10) |
+
+**Lectura:** R23 no cambia los promedios: no agrega productos nuevos (el café y el burrito ya
+entraban por la recompra, R14), **cambia el orden según la hora**. Su aporte es de contexto: lo
+primero que ve el estudiante es lo que suele comprar a esa hora, con su explicación. Para medir
+ese efecto haría falta registrar a qué hora compra cada recomendación, que queda como trabajo
+futuro.
+
 ## Cómo repetirla
 
 ```bash
 cd pweb
 python manage.py evaluar --simulados                       # solo el experto (segundos)
+python manage.py evaluar --simulados --hora 8              # fija la hora de la consulta (R23)
 python manage.py evaluar --simulados --ia                  # también la IA (≈1 min por estudiante)
 python manage.py evaluar --simulados --markdown ../docs/recomendador/evaluacion-nueva.md
 ```

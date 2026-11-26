@@ -5,13 +5,19 @@ Hechos persistentes (de la base):
     vendedor(P, V)   nombre_prueba(P)   favorito(U, P)   comprados_juntos(P, Q)   popular(P)
 Hechos del estudiante (de su historial limpio y su perfil):
     compra(U, IdCompra, Categoria, P)   dominante(U, C)   ticket_promedio(U, T)
+    compra_franja(U, IdCompra, P, Franja)   (R23: a qué hora del día compra)
+Hechos volátiles (del momento de la consulta; si cambian, no cambia ninguna regla):
+    franja_actual(Franja)   mañana · mediodía · tarde · noche
 
 Las compras ya llegan limpias (R01 autocompras, R02 duplicados, R18 nombres de prueba) y el
 perfil ya trae R04 (dominante) y R11 (peso de las frecuentes).
 """
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
+from django.conf import settings
 from django.db import connection
 
 from recomendador import hechos
@@ -20,6 +26,23 @@ from recomendador.perfil import construir_perfil
 MAX_POPULARES = 5
 SIN_PRODUCTO = 'sin_producto'  # compra cuyo producto ya no se puede identificar en el catálogo
 
+# Franjas del día en el campus (hora de inicio, nombre). La noche va de las 20 a las 6.
+FRANJAS = [(6, 'mañana'), (11, 'mediodía'), (15, 'tarde'), (20, 'noche')]
+
+
+def franja_de(hora):
+    """Hora (0–23) → franja del día."""
+    nombre = 'noche'
+    for inicio, franja in FRANJAS:
+        if hora >= inicio:
+            nombre = franja
+    return nombre
+
+
+def ahora_local():
+    """Hora actual en la zona del campus (settings.ZONA_CAMPUS, Tijuana)."""
+    return datetime.now(ZoneInfo(settings.ZONA_CAMPUS))
+
 
 @dataclass
 class Memoria:
@@ -27,6 +50,7 @@ class Memoria:
     productos: dict = field(default_factory=dict)  # id → dict con nombre, categoria, precio…
     perfil: object = None
     popularidad: Counter = field(default_factory=Counter)
+    franja_actual: str = ''
 
 
 def _catalogo():
@@ -51,11 +75,14 @@ def _indice_por_nombre(productos):
     return indice
 
 
-def cargar_memoria(motor, usuario_id, ocultar=frozenset()):
+def cargar_memoria(motor, usuario_id, ocultar=frozenset(), ahora=None):
     """Carga los hechos al motor. `ocultar` son ids de compra que se ignoran, como si no hubieran
-    ocurrido: lo usa la evaluación (manage.py evaluar) para esconder la última compra y ver si el
-    experto la habría recomendado."""
+    ocurrido: lo usa la evaluación (manage.py evaluar) para esconder una compra y ver si el
+    experto la habría recomendado. `ahora` es la hora de la consulta (por omisión, la actual)."""
     memoria = Memoria(usuario_id, productos=_catalogo())
+    # Hecho volátil: la franja del día en que se hace la consulta.
+    memoria.franja_actual = franja_de((ahora or ahora_local()).hour)
+    motor.hecho('franja_actual', memoria.franja_actual)
     indice = _indice_por_nombre(memoria.productos)
 
     def producto_de(compra):
@@ -92,6 +119,8 @@ def cargar_memoria(motor, usuario_id, ocultar=frozenset()):
     historial = [c for c in hechos.historial(usuario_id) if c.id not in ocultar]
     for compra in historial:
         motor.hecho('compra', usuario_id, compra.id, compra.categoria, producto_de(compra))
+        # La base devuelve la hora local del campus (MariaDB en la zona de Tijuana): se usa tal cual.
+        motor.hecho('compra_franja', usuario_id, compra.id, producto_de(compra), franja_de(compra.fecha.hour))
     for producto in _favoritos(usuario_id):
         motor.hecho('favorito', usuario_id, producto)
 

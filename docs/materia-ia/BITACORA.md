@@ -461,3 +461,21 @@ Resultado con `manage.py evaluar --simulados`: 2 categorías por estudiante (ant
 producto 24% → 17% (equilibrio precisión–diversidad). Una prueba del motor cambió: el producto
 de comida que el estudiante recompra ahora llega por R14 y también por R22. 125 pruebas en
 total. Tabla completa en `EVALUACION.md`.
+
+## 23. Factor de horarios R23 y primer hecho volátil (26-nov-2026)
+
+El anteproyecto pide considerar "progresivamente factores como… **horarios**". Se agrega:
+
+- **Hecho volátil** `franja_actual(F)`: la franja del día de la consulta (mañana 6–11,
+  mediodía 11–15, tarde 15–20, noche 20–6), en la zona del campus (`ZONA_CAMPUS`,
+  America/Tijuana). Es el primer hecho que no sale de la base, como pide el contexto maestro.
+- **Hecho** `compra_franja(U, Id, P, F)` por cada compra, con la hora tal como la guarda la base
+  (MariaDB ya está en la zona de Tijuana).
+- **R23** (P3, diagnóstico y causal): si compró el mismo producto de comida o servicios 2+ veces
+  en la franja F y la consulta es en F, se impulsa P: "Sueles comprarlo a esta hora (F)". También
+  aparece en el diagnóstico de *Para ti*, y el paso "Hechos" muestra la franja de la consulta.
+
+Ejemplo: la Estudiante de la Cafetería recibe primero el café a las 8 y el burrito a la 1; en la
+tarde R23 no aplica. Es razonamiento **no monótono** con un hecho que cambia con el tiempo. Los
+promedios de la evaluación no cambian (R23 reordena, no agrega); `evaluar --hora` permite
+repetirla a una hora fija. 129 pruebas en total.

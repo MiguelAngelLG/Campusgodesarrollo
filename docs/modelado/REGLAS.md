@@ -1,4 +1,4 @@
-# Base de conocimiento: reglas de producción R01–R22
+# Base de conocimiento: reglas de producción R01–R23
 
 Las reglas nacen de las ideas de la [lluvia de ideas](lluvia_de_ideas.csv) que sobrevivieron al
 [mapa conceptual](MAPAS.md). Están escritas sobre las ranuras de la red semántica: cada condición
@@ -48,6 +48,8 @@ ID | Prioridad | Tipo | CUANDO (condición sobre hechos) | ENTONCES (acción o c
 
 | R22 | P2 | Causal (diversidad) | el estudiante tiene dominante D, compró en otra categoría C ≠ D y P es de C; en el orden, una categoría ocupa a lo más 3 de 5 lugares si hay candidatos de otras | **recomendar** P y **repartir** los lugares entre sus categorías | Evaluación 26-nov (retención) | "También compras en C; te mostramos algo de ahí" |
 
+| R23 | P3 | Diagnóstico y causal (horario) | el estudiante compró P (comida o servicios) 2 o más veces en la franja F (mañana, mediodía, tarde o noche) **y** la consulta ocurre en la franja F | **hábito de horario**: recomendar P a esa hora | Anteproyecto (factor "horarios") | "Sueles comprarlo a esta hora (F)" |
+
 > **R21 se agregó el 26-nov** al probar el experto con compradores simulados: R10 y R13 volvían a
 > ofrecer lo que el estudiante ya tenía (la memoria USB, el kit Arduino). En comida y servicios no
 > aplica, porque ahí la recompra es justo lo que buscan R08 y R14.
@@ -55,6 +57,11 @@ ID | Prioridad | Tipo | CUANDO (condición sobre hechos) | ENTONCES (acción o c
 > **R22 se agregó el 26-nov** a partir de la [evaluación](../recomendador/EVALUACION.md): el
 > experto solo recomendaba la categoría dominante y fallaba con perfiles variados. Con R22 la
 > retención por categoría subió de 59% a 72%.
+>
+> **R23 se agregó el 26-nov** para cubrir el factor **horarios** del anteproyecto. Usa el primer
+> **hecho volátil** del sistema, `franja_actual(F)`, que sale de la hora de la consulta y no de la
+> base: la misma memoria con otra hora da otra conclusión (razonamiento no monótono). Ejemplo:
+> la Estudiante de la Cafetería recibe primero el café a las 8 y el burrito a la 1.
 
 ## Resumen por tipo
 
@@ -62,6 +69,7 @@ ID | Prioridad | Tipo | CUANDO (condición sobre hechos) | ENTONCES (acción o c
 |---|---|---|
 | Diagnóstico (9) | R01–R09 | Van de la **evidencia** (compras, favoritos, precios) a una **conclusión probable** sobre el estudiante o sobre los datos |
 | Causal (8) | R10–R16, R22 | Van de una **condición** (perfil, pedido, arranque en frío, otras categorías) a una **acción** (recomendar, ponderar, ordenar, repartir) |
+| Diagnóstico + causal (1) | R23 | Del **hábito** (a qué hora compra) y la **hora actual** (hecho volátil) a una **acción** (recomendar a esa hora) |
 | Veto (5) | R17–R21 | **Restricciones** que anulan cualquier impulso, incluso el de la IA |
 
 Las reglas causales se **encadenan** sobre las conclusiones de diagnóstico: R04 → R10,
