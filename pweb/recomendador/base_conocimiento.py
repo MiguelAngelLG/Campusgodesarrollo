@@ -1,4 +1,4 @@
-"""Base de conocimiento del sistema experto: reglas R01–R23 escritas como cláusulas.
+"""Base de conocimiento del sistema experto: reglas R01–R25 escritas como cláusulas.
 
 Cada regla se lee como en Prolog. Por ejemplo, R10:
 
@@ -13,7 +13,7 @@ hace memoria.py. Ver docs/recomendador/MOTOR.md.
 Dónde vive cada regla:
 - R01, R02 (limpieza) y R04, R11 (perfil) se aplican al cargar la memoria de trabajo
   (hechos.py y perfil.py); aquí llegan como hechos ya concluidos.
-- R03, R05–R10, R12–R15, R17–R19 y R21–R23 son cláusulas de este archivo.
+- R03, R05–R10, R12–R15, R17–R19 y R21–R25 son cláusulas de este archivo.
 - R16 (Bayes), la parte de ranking de R09 y el cupo por categoría de R22 están en experto.py;
   R20 en ia.py.
 """
@@ -114,6 +114,10 @@ def cargar_conocimiento(motor):
     motor.regla(('impulsa', U, P, 'R15', ''),
                 ('arranque_en_frio', U), ('popular', P),
                 regla='R15')
+    # R24 (carrito, hecho volátil): lo que se suele comprar junto con algo que ya tiene en el carrito.
+    motor.regla(('impulsa', U, Q, 'R24', P),
+                ('en_carrito', U, P), ('comprados_juntos', P, Q), ('\\=', Q, P),
+                regla='R24')
     # R23 (horario, usa el hecho volátil franja_actual): si es la hora en que suele comprarlo.
     motor.regla(('impulsa', U, P, 'R23', F),
                 ('franja_actual', F), ('habito_horario', U, P, F),
@@ -134,6 +138,8 @@ def cargar_conocimiento(motor):
     motor.regla(('vetado', U, P, 'R21'),
                 ('compro_producto', U, P), ('categoria', P, C), ('no', ('consumo_ciclico', C)),
                 regla='R21')
+    # R25: lo que ya está en su carrito no se le recomienda (hecho volátil).
+    motor.regla(('vetado', U, P, 'R25'), ('en_carrito', U, P), regla='R25')
 
     # ---------- Meta principal ----------
     # recomendable(U, P, R, D) :- impulsa(U, P, R, D), \+ vetado(U, P, _).

@@ -107,6 +107,21 @@ class ComprasSimuladasTests(TestCase):
         self.assertIn('R23', mediodia.recomendaciones[0].reglas)
         self.assertNotIn('R23', {r for rec in tarde.recomendaciones for r in rec.reglas})
 
+    def test_r24_el_carrito_cambia_la_recomendacion(self):
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT nombre, id FROM productos WHERE nombre IN ('Kit Arduino Uno para principiantes', "
+                           "'Multímetro digital')")
+            ids = dict(cursor.fetchall())
+        kit, multimetro = ids['Kit Arduino Uno para principiantes'], ids['Multímetro digital']
+        nuevo = usuario('nuevoingreso')
+        sin_carrito = inferir(nuevo, maximo=10)
+        con_carrito = inferir(nuevo, maximo=10, carrito=frozenset({kit}))
+        self.assertNotIn(multimetro, [r.producto_id for r in sin_carrito.recomendaciones])
+        rec = next(r for r in con_carrito.recomendaciones if r.producto_id == multimetro)
+        self.assertIn('R24', rec.reglas)
+        self.assertIn('Va con Kit Arduino Uno para principiantes, que tienes en tu carrito', rec.razones)
+        self.assertNotIn(kit, [r.producto_id for r in con_carrito.recomendaciones])  # R25
+
     def test_todos_reciben_recomendaciones(self):
         for clave in COMPRADORES:
             self.assertTrue(inferir(usuario(clave)).recomendaciones, clave)

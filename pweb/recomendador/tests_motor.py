@@ -76,7 +76,7 @@ class BaseConocimientoTests(SimpleTestCase):
         return {(s['P'], s['R']) for s in m.consultar(('recomendable', u, P, R, D))}
 
     def test_tabla_completa_y_reglas_usadas_existen(self):
-        self.assertEqual(sorted(REGLAS), [f'R{i:02d}' for i in range(1, 24)])
+        self.assertEqual(sorted(REGLAS), [f'R{i:02d}' for i in range(1, 26)])
         codigo = Path(__file__).with_name('base_conocimiento.py').read_text(encoding='utf-8')
         for regla in set(re.findall(r"regla='(R\d\d)'", codigo)):
             self.assertIn(regla, REGLAS)
@@ -111,6 +111,19 @@ class BaseConocimientoTests(SimpleTestCase):
         m2.hecho('compra_franja', 1, 2, 50, 'mañana')
         m2.hecho('franja_actual', 'tarde')
         self.assertEqual(self.recomendados(m2), set())
+
+    def test_r24_complemento_del_carrito_y_r25_veto(self):
+        m = motor_con_conocimiento()
+        producto(m, 60, 'tecnologia')                     # Kit Arduino, en el carrito
+        producto(m, 61, 'tecnologia')                     # Multímetro: se compró junto al kit
+        producto(m, 62, 'tecnologia')                     # Protoboard: también va con el kit, pero ya está en el carrito
+        m.hecho('comprados_juntos', 60, 61)
+        m.hecho('comprados_juntos', 60, 62)
+        m.hecho('en_carrito', 1, 60)
+        m.hecho('en_carrito', 1, 62)
+        self.assertEqual(self.recomendados(m), {(61, 'R24')})
+        self.assertEqual({s['R'] for s in m.consultar(('vetado', 1, 62, R))}, {'R25'})
+        self.assertEqual({s['R'] for s in m.consultar(('vetado', 1, 60, R))}, {'R25'})
 
     def test_franjas_del_dia(self):
         self.assertEqual([franja_de(h) for h in (0, 5, 6, 10, 11, 14, 15, 19, 20, 23)],

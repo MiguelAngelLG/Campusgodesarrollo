@@ -13,7 +13,7 @@ from django.shortcuts import render, redirect
 from django.urls import reverse
 
 from recomendador.perfil import perfil_de_consumo
-from recomendador.views import productos_activos, recomendaciones_para
+from recomendador.views import carrito_de_sesion, productos_activos, recomendaciones_para
 
 from .models import Usuarios
 
@@ -252,7 +252,8 @@ def catalogo(request):
         return redirect('login')
 
     productos = productos_activos(request.session['usuario_id'])
-    _, recomendados = recomendaciones_para(request.session['usuario_id'], productos)
+    _, recomendados = recomendaciones_para(request.session['usuario_id'], productos,
+                                           carrito=carrito_de_sesion(request))
 
     return render(request, 'proyectof/catalogo.html', {
         'usuario_rol': usuario_rol,
@@ -602,6 +603,7 @@ def checkout(request):
                             producto_id
                         ])
 
+            request.session['carrito_ids'] = []  # el carrito ya se compró: deja de ser hecho volátil
             messages.success(request, '¡Compra realizada! Ya aparece en tu historial.')
             return redirect('mis_compras')
 
