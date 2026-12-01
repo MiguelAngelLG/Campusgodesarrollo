@@ -1,5 +1,9 @@
 # Campus Go
 
+> **📘 Profesor: empiece aquí → [Guía para revisar el código](GUIA_PROFESOR.md)**
+> (punto de entrada del programa, motor de inferencia estilo Prolog, base de conocimiento
+> R01–R25, A\*, pruebas y documentación, con enlaces a la línea exacta de cada parte).
+
 Marketplace universitario donde los estudiantes compran y venden productos entre ellos.
 Proyecto de la materia de **Inteligencia Artificial** (ISC, Instituto Tecnológico de Tijuana) del
 **Equipo 2 — Los Zonicos**.
